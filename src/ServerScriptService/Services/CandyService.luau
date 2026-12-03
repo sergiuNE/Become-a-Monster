@@ -1,0 +1,104 @@
+--!strict
+-- Snoep in de wereld: spawnt op het terrein, de server beslist wie het oppakt.
+-- Bonus komt van het monster (attribuut CandyBonus), bereik van de kracht (attribuut PickupRadius).
+
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+local Net = require(ReplicatedStorage.Shared.Net)
+local DataService = require(script.Parent.DataService)
+
+local C = Config.Candy
+local CandyService = {}
+local active: { BasePart } = {}
+local folder: Folder
+local rng = Random.new()
+local rayParams = RaycastParams.new()
+rayParams.FilterType = Enum.RaycastFilterType.Include
+rayParams.FilterDescendantsInstances = { workspace.Terrain }
+
+local function findSpot(): Vector3?
+	for _ = 1, 12 do
+		local a = rng:NextNumber(0, math.pi * 2)
+		local d = math.sqrt(rng:NextNumber()) * C.spawnRadius
+		local x, z = math.cos(a) * d, math.sin(a) * d
+		local hit = workspace:Raycast(Vector3.new(x, 400, z), Vector3.new(0, -500, 0), rayParams)
+		if hit and hit.Material ~= Enum.Material.Water and hit.Position.Y > C.minGroundY then
+			-- niet in een gebouw: kijk of er geen part boven de grond hangt
+			local above = workspace:Raycast(hit.Position + Vector3.new(0, 30, 0), Vector3.new(0, -29, 0))
+			if not above or above.Instance == workspace.Terrain then
+				return hit.Position + Vector3.new(0, 2, 0)
+			end
+		end
+	end
+	return nil
+end
+
+local function spawnOne()
+	local pos = findSpot()
+	if not pos then
+		return
+	end
+	local p = Instance.new("Part")
+	p.Name = "Candy"
+	p.Shape = Enum.PartType.Ball
+	p.Size = Vector3.new(1.6, 1.6, 1.6)
+	p.Color = C.colors[rng:NextInteger(1, #C.colors)]
+	p.Material = Enum.Material.SmoothPlastic
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.CastShadow = false
+	p.Position = pos
+	CollectionService:AddTag(p, "Candy")
+	p.Parent = folder
+	table.insert(active, p)
+end
+
+local function collect(player: Player, candy: BasePart, index: number)
+	table.remove(active, index)
+	local bonus = (player:GetAttribute("CandyBonus") :: number?) or 1
+	local amount = math.max(1, math.floor(C.value * bonus + 0.5))
+	DataService.addCandy(player, amount)
+	Net.get("CandyPop"):FireClient(player, candy.Position, amount, candy.Color)
+	candy:Destroy()
+	task.delay(C.respawnSeconds, spawnOne)
+end
+
+function CandyService.init()
+	folder = Instance.new("Folder")
+	folder.Name = "CandyDrops"
+	folder.Parent = workspace
+	for _ = 1, C.maxActive do
+		spawnOne()
+	end
+	local acc = 0
+	RunService.Heartbeat:Connect(function(dt)
+		acc += dt
+		if acc < 0.1 then
+			return
+		end
+		acc = 0
+		for _, player in Players:GetPlayers() do
+			local char = player.Character
+			local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+			if not root or not DataService.get(player) then
+				continue
+			end
+			local r = (player:GetAttribute("PickupRadius") :: number?) or C.pickupRadius
+			local pos = root.Position
+			for i = #active, 1, -1 do
+				local c = active[i]
+				if (c.Position - pos).Magnitude <= r + 1.5 then
+					collect(player, c, i)
+				end
+			end
+		end
+	end)
+end
+
+return CandyService

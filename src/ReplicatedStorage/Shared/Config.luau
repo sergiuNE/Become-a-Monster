@@ -99,4 +99,45 @@ Config.Monsters = {
 	BabyDragon = { zone = "CandyCastle", rarity = "Mythic", power = "Fly" },
 }
 
+-- Snoep in de wereld (fase 1: alleen Pumpkin Town)
+Config.Candy = {
+	value = 1, -- basiswaarde per snoepje, maal de bonus van je monster
+	maxActive = 80,
+	respawnSeconds = 1.5,
+	pickupRadius = 4.5,
+	spawnRadius = 195, -- rond het midden van de hub
+	minGroundY = 54, -- niet in of vlak bij het water (wereldhoogte)
+	colors = {
+		Color3.fromRGB(255, 95, 168),
+		Color3.fromRGB(91, 227, 26),
+		Color3.fromRGB(255, 196, 20),
+		Color3.fromRGB(155, 92, 255),
+		Color3.fromRGB(56, 214, 255),
+	},
+}
+
+-- Wat elke kracht doet met de speler. Ontbrekende velden = Roblox-standaard.
+Config.PowerStats = {
+	Bounce = { jumpHeight = 22 },
+	Roll = { walkSpeed = 26 },
+	Magnet = { pickupRadius = 14 },
+	Float = { fallSpeed = 10 },
+	Glide = { fallSpeed = 6, walkSpeed = 22 },
+	Smash = { walkSpeed = 18 },
+	Sprint = { walkSpeed = 32 },
+	IceSlide = { walkSpeed = 26 },
+	BroomHop = { extraJumps = 1, jumpHeight = 10 },
+	Swim = { walkSpeed = 20 },
+	Fly = { fallSpeed = 0, extraJumps = 3, walkSpeed = 24 },
+	MoonSprint = { walkSpeed = 36 },
+	DragonFly = { fallSpeed = 0, extraJumps = 4, walkSpeed = 26 },
+}
+
+Config.Default = { walkSpeed = 16, jumpHeight = 7.2 }
+
+Config.Save = {
+	storeName = "BecomeAMonster_v1",
+	autosaveSeconds = 60,
+}
+
 return Config

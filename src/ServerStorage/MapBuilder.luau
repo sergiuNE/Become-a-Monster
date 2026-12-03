@@ -75,7 +75,12 @@ function MapBuilder.BuildTerrain(t: any)
 			end
 			local x0 = t.x0 + cx * CH * V
 			local z0 = t.z0 + cz * CH * V
-			T:WriteVoxels(Region3.new(Vector3.new(x0, floorY, z0), Vector3.new(x0 + cnx * V, floorY + ny * V, z0 + cnz * V)), V, mat, occ)
+			T:WriteVoxels(
+				Region3.new(Vector3.new(x0, floorY, z0), Vector3.new(x0 + cnx * V, floorY + ny * V, z0 + cnz * V)),
+				V,
+				mat,
+				occ
+			)
 			done += 1
 			T:SetAttribute("BuildProgress", math.floor(done / total * 85))
 			task.wait()
@@ -99,8 +104,16 @@ function MapBuilder.BuildTerrain(t: any)
 		for x = -R, R - 1, TILE do
 			if x + TILE <= gx0 or x >= gx1 or z + TILE <= gz0 or z >= gz1 then
 				local h = level - floorY
-				T:FillBlock(CFrame.new(x + TILE / 2, floorY + 4, z + TILE / 2), Vector3.new(TILE, 8, TILE), Enum.Material.Sand)
-				T:FillBlock(CFrame.new(x + TILE / 2, floorY + 8 + (h - 8) / 2, z + TILE / 2), Vector3.new(TILE, h - 8, TILE), Enum.Material.Water)
+				T:FillBlock(
+					CFrame.new(x + TILE / 2, floorY + 4, z + TILE / 2),
+					Vector3.new(TILE, 8, TILE),
+					Enum.Material.Sand
+				)
+				T:FillBlock(
+					CFrame.new(x + TILE / 2, floorY + 8 + (h - 8) / 2, z + TILE / 2),
+					Vector3.new(TILE, h - 8, TILE),
+					Enum.Material.Water
+				)
 			end
 		end
 		task.wait()

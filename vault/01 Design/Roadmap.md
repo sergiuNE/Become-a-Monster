@@ -3,19 +3,23 @@ tags: [design, roadmap]
 ---
 # Roadmap
 
-## Fase 0: Opzet (nu)
+## Fase 0: Opzet
 - [x] Repo, README, CLAUDE.md, skills, vault
-- [ ] Map-idee via Gemini, terug naar Claude
-- [ ] UI-mockups in Figma
-- [ ] Eerste 3 monsters in Blender (Slimey, BattyVamp, WolfyPup)
+- [x] Map-idee via Gemini, terug naar Claude
+- [x] UI-mockups (Gemini, `assets/ui/mockups/gemini/`)
+- [ ] Eerste 3 monsters in Blender: Slimey klaar, Batty Vamp en Wolfy Pup nog
 
 ## Fase 1: Kernlus (MVP)
-- [ ] Data en saves (Snoep, monsters, huidige monster, zones)
-- [ ] Pumpkin Town met snoep zoeken
-- [ ] Potion Lab: drankje kopen, rarity-roll, transformatie-effect
-- [ ] Monster Book (index) en wisselen
-- [ ] 3 krachten werkend: Bounce, Glide, Sprint
-- [ ] HUD en Folk Stud UI-schermen
+- [x] Data en saves (Snoep, monsters, huidige monster, zones) - getest, blijft bewaard
+- [x] Pumpkin Town (map met brick-props, zie `docs/map-pumpkin-town.md`)
+- [x] Snoep zoeken: 80 snoepjes, oppakken op de server
+- [x] Potion Lab: brouwen bij de groene ketel, rarity-roll, transformatie (tijdelijke reveal)
+- [ ] Monster Book (index) en wisselen (server klaar: EquipRequest; UI ontbreekt)
+- [~] Krachten: Bounce getest; Float/Glide/extra sprong gecodeerd, nog niet in Play getest
+- [ ] HUD en Folk Stud UI-schermen (nu tijdelijke teller)
+- [ ] Roltrack en andere activiteiten
+- [ ] Modellen voor de andere 8 Pumpkin Town-monsters (nu gloed + naam)
+- [ ] Geluid
 - [ ] Playtest met 2 tot 3 kinderen
 
 ## Fase 2: Meer inhoud

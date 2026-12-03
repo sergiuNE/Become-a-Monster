@@ -1,0 +1,6 @@
+exclude = ["src/ServerStorage/MapData/*"]
+std = "roblox"
+
+[rules]
+unused_variable = "warn"
+deprecated = "deny"

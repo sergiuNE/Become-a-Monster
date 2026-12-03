@@ -192,7 +192,7 @@ spec = {
     "volume": {"bounds": [[-B, -40, -B], [B, 220, B]], "killPlane": -60, "lift": 8},
     "terrain": terrain,
     "parts": parts,
-    "spawns": [[0, 73, 14]],
+    "spawns": [[0, 73, 32]],
     "intent": {"reachable": ["RollStart"]},
     "sightlines": {"minClearFraction": 0.0, "maxClearFraction": 1.0},
 }

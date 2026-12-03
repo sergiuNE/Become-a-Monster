@@ -1,0 +1,93 @@
+--!strict
+-- Drankjes brouwen: ProximityPrompt bij de ketel van de Potion Lab (server-side, geen remote nodig).
+-- Server controleert zone en snoep, rolt het monster en zet het in de collectie.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+local Net = require(ReplicatedStorage.Shared.Net)
+local Roll = require(ReplicatedStorage.Shared.Core.Roll)
+local DataService = require(script.Parent.DataService)
+local MonsterService = require(script.Parent.MonsterService)
+
+local PotionService = {}
+local rng = Random.new()
+local busy: { [Player]: boolean } = {}
+
+local function zoneDef(zoneId: string)
+	for _, z in Config.Zones do
+		if z.id == zoneId then
+			return z
+		end
+	end
+	return nil
+end
+
+function PotionService.brew(player: Player, zoneId: string): (boolean, string)
+	if busy[player] then
+		return false, "busy"
+	end
+	local d = DataService.get(player)
+	local z = zoneDef(zoneId)
+	if not d or not z then
+		return false, "nodata"
+	end
+	if not d.zones[zoneId] then
+		return false, "locked"
+	end
+	if d.candy < z.potionPrice then
+		return false, "candy"
+	end
+	busy[player] = true
+	d.candy -= z.potionPrice
+	player:SetAttribute("Candy", d.candy)
+	local name = Roll.potion(Config.Rarities, Config.Monsters, zoneId, rng:NextNumber(), rng:NextNumber())
+	local isNew = (d.owned[name] or 0) == 0
+	d.owned[name] = (d.owned[name] or 0) + 1
+	Net.get("BrewResult"):FireClient(player, name, Config.Monsters[name].rarity, isNew)
+	DataService.sync(player)
+	-- de reveal op de client duurt even; daarna transformeren
+	task.delay(2.2, function()
+		if player.Parent then
+			MonsterService.equip(player, name)
+		end
+		busy[player] = nil
+	end)
+	return true, name
+end
+
+local function addPrompt(parent: Instance, zoneId: string)
+	local z = zoneDef(zoneId)
+	if not z then
+		return
+	end
+	local p = Instance.new("ProximityPrompt")
+	p.Name = "BrewPrompt"
+	p.ActionText = "Brew potion"
+	p.ObjectText = ("%d Candy"):format(z.potionPrice)
+	p.HoldDuration = 0.35
+	p.MaxActivationDistance = 16
+	p.RequiresLineOfSight = false
+	p.Parent = parent
+	p.Triggered:Connect(function(player)
+		local ok, why = PotionService.brew(player, zoneId)
+		if not ok and why == "candy" then
+			Net.get("BrewResult"):FireClient(player, nil, "NotEnough", false)
+		end
+	end)
+end
+
+function PotionService.init()
+	task.spawn(function()
+		local map = workspace:WaitForChild("PumpkinTown", 30)
+		local props = map and map:WaitForChild("Props", 30)
+		local cauldron = props and props:WaitForChild("BigGreenCauldron", 30)
+		if cauldron then
+			addPrompt(cauldron, "PumpkinTown")
+		else
+			warn("[PotionService] geen BigGreenCauldron in PumpkinTown.Props, geen brouwplek")
+		end
+	end)
+end
+
+return PotionService

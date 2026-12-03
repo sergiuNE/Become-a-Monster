@@ -149,7 +149,7 @@ part("Part", "BarrierE", 4, 120, 596, 300, 68, 0, 0, 163, 162, 165, "SmoothPlast
 local spawns = Instance.new("Folder")
 spawns.Name = "Spawns"
 spawns.Parent = root
-do local sp = Instance.new("SpawnLocation") sp.Name = "Spawn1" sp.Size = Vector3.new(6, 1, 6) sp.CFrame = CFrame.new(0, 81.5, 14) sp.Anchored = true sp.CanCollide = false sp.Transparency = 1 sp.Duration = 0 sp.Neutral = true sp.Parent = spawns end
+do local sp = Instance.new("SpawnLocation") sp.Name = "Spawn1" sp.Size = Vector3.new(6, 1, 6) sp.CFrame = CFrame.new(0, 81.5, 32) sp.Anchored = true sp.CanCollide = false sp.Transparency = 1 sp.Duration = 0 sp.Neutral = true sp.Parent = spawns end
 
 do local kp = Instance.new("Part") kp.Name = "KillPlane" kp.Size = Vector3.new(1800, 1, 1800) kp.CFrame = CFrame.new(0, -60, 0) kp.Anchored = true kp.CanCollide = false kp.Transparency = 1 kp:SetAttribute("RingOutOffset", 0) game:GetService("CollectionService"):AddTag(kp, "KillPlane") kp.Parent = root end
 
