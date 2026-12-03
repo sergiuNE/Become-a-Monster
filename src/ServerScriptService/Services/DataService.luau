@@ -14,6 +14,10 @@ export type Data = {
 	owned: { [string]: number }, -- monster -> aantal keer gekregen
 	equipped: string?,
 	zones: { [string]: boolean },
+	swords: { [string]: boolean }, -- zwaarden die je hebt
+	sword: string, -- zwaard in je hand
+	pets: { [string]: number }, -- getemde wezens -> aantal
+	pet: string?, -- huisdier dat meeloopt
 }
 
 local DataService = {}
@@ -21,7 +25,16 @@ local profiles: { [Player]: Data } = {}
 local store: DataStore? = nil
 
 local function default(): Data
-	return { candy = 0, owned = {}, equipped = nil, zones = { PumpkinTown = true } }
+	return {
+		candy = 0,
+		owned = {},
+		equipped = nil,
+		zones = { PumpkinTown = true },
+		swords = { WoodenSword = true },
+		sword = "WoodenSword",
+		pets = {},
+		pet = nil,
+	}
 end
 
 local function key(player: Player): string
@@ -43,6 +56,10 @@ local function load(player: Player): Data
 				d.owned = type(result.owned) == "table" and result.owned or {}
 				d.equipped = type(result.equipped) == "string" and result.equipped or nil
 				d.zones = type(result.zones) == "table" and result.zones or d.zones
+				d.swords = type(result.swords) == "table" and result.swords or d.swords
+				d.sword = type(result.sword) == "string" and result.sword or d.sword
+				d.pets = type(result.pets) == "table" and result.pets or d.pets
+				d.pet = type(result.pet) == "string" and result.pet or nil
 			end
 			return d
 		end
@@ -60,7 +77,16 @@ local function save(player: Player)
 	end
 	local ok, err = pcall(function()
 		(store :: DataStore):UpdateAsync(key(player), function()
-			return { candy = d.candy, owned = d.owned, equipped = d.equipped, zones = d.zones }
+			return {
+				candy = d.candy,
+				owned = d.owned,
+				equipped = d.equipped,
+				zones = d.zones,
+				swords = d.swords,
+				sword = d.sword,
+				pets = d.pets,
+				pet = d.pet,
+			}
 		end)
 	end)
 	if not ok then
@@ -75,7 +101,10 @@ end
 function DataService.sync(player: Player)
 	local d = profiles[player]
 	if d then
-		Net.get("StateSync"):FireClient(player, { candy = d.candy, owned = d.owned, equipped = d.equipped })
+		Net.get("StateSync"):FireClient(
+			player,
+			{ candy = d.candy, owned = d.owned, equipped = d.equipped, sword = d.sword, pets = d.pets, pet = d.pet }
+		)
 		player:SetAttribute("Candy", d.candy)
 	end
 end
@@ -87,6 +116,17 @@ function DataService.addCandy(player: Player, amount: number)
 	end
 	d.candy += amount
 	player:SetAttribute("Candy", d.candy)
+end
+
+-- Betaal snoep; false als je te weinig hebt (er verandert dan niets).
+function DataService.spendCandy(player: Player, amount: number): boolean
+	local d = profiles[player]
+	if not d or d.candy < amount then
+		return false
+	end
+	d.candy -= amount
+	player:SetAttribute("Candy", d.candy)
+	return true
 end
 
 DataService.loaded = Instance.new("BindableEvent") -- (player)

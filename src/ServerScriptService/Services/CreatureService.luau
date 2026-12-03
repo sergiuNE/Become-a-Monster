@@ -1,0 +1,514 @@
+--!strict
+-- Wilde wezens in Pumpkin Town: rondlopen, tikken, verslaan (poef, geen bloed), krachtbol, temmen.
+-- Ligt er een model in ServerStorage.Creatures[naam], dan wordt dat gebruikt; anders een schattig
+-- blokjes-model (grote ogen, ronde vormen) tot de Blender-versie klaar is.
+
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local ServerStorage = game:GetService("ServerStorage")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+local Net = require(ReplicatedStorage.Shared.Net)
+local Combat = require(ReplicatedStorage.Shared.Core.Combat)
+local DataService = require(script.Parent.DataService)
+local MonsterService = require(script.Parent.MonsterService)
+
+local CreatureService = {}
+
+type Creature = {
+	kind: string,
+	model: Model,
+	root: BasePart,
+	hum: Humanoid?,
+	hp: number,
+	state: string, -- "alive" | "dizzy" | "gone"
+	home: Vector3,
+	nextWander: number,
+}
+
+local creatures: { [Model]: Creature } = {}
+local lastSwing: { [Player]: number } = {}
+local folder: Folder
+local orbFolder: Folder
+local rng = Random.new()
+local W = Config.CreatureWorld
+
+local WHITE = Color3.fromRGB(255, 255, 255)
+local INK = Color3.fromRGB(35, 25, 45)
+
+local function part(parent: Instance, size: Vector3, cf: CFrame, color: Color3, shape: string?): BasePart
+	local p = Instance.new("Part")
+	p.Size = size
+	p.CFrame = cf
+	p.Color = color
+	p.Material = Enum.Material.SmoothPlastic
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.Massless = true
+	p.CastShadow = false
+	if shape == "ball" then
+		p.Shape = Enum.PartType.Ball
+	elseif shape == "egg" then
+		local m = Instance.new("SpecialMesh")
+		m.MeshType = Enum.MeshType.Sphere
+		m.Parent = p
+	end
+	p.Parent = parent
+	return p
+end
+
+-- Blokjes-placeholder. Alles relatief aan de romp; vooruit = -Z.
+local function buildPlaceholder(kind: string, s: number, color: Color3, root: BasePart, model: Model)
+	local c = root.CFrame
+	local function add(size: Vector3, offset: CFrame, col: Color3, shape: string?)
+		local p = part(model, size, c * offset, col, shape)
+		local w = Instance.new("WeldConstraint")
+		w.Part0 = root
+		w.Part1 = p
+		w.Parent = p
+		return p
+	end
+	if kind == "CandyGolem" then
+		add(Vector3.new(s * 0.8, s * 0.8, s * 0.7), CFrame.new(), color)
+		add(Vector3.new(s * 0.82, s * 0.12, s * 0.72), CFrame.new(0, s * 0.15, 0), WHITE) -- streep
+		add(Vector3.new(s * 0.22, s * 0.5, s * 0.25), CFrame.new(-s * 0.52, -s * 0.05, 0), color)
+		add(Vector3.new(s * 0.22, s * 0.5, s * 0.25), CFrame.new(s * 0.52, -s * 0.05, 0), color)
+	elseif kind == "Jelly" then
+		local body = add(Vector3.new(s, s * 0.8, s), CFrame.new(0, -s * 0.05, 0), color, "egg")
+		body.Transparency = 0.12
+		body.Material = Enum.Material.Glass
+	else
+		add(Vector3.new(s, s * 0.9, s), CFrame.new(), color, "egg")
+	end
+	if kind == "PumpkinPup" then
+		add(Vector3.new(s * 0.12, s * 0.3, s * 0.12), CFrame.new(0, s * 0.5, 0), Color3.fromRGB(80, 160, 40))
+		add(
+			Vector3.new(s * 0.22, s * 0.32, s * 0.12),
+			CFrame.new(-s * 0.3, s * 0.42, 0) * CFrame.Angles(0, 0, 0.4),
+			color
+		)
+		add(
+			Vector3.new(s * 0.22, s * 0.32, s * 0.12),
+			CFrame.new(s * 0.3, s * 0.42, 0) * CFrame.Angles(0, 0, -0.4),
+			color
+		)
+	elseif kind == "BatBuddy" then
+		local wing = Color3.fromRGB(110, 60, 200)
+		add(
+			Vector3.new(s * 0.9, s * 0.08, s * 0.5),
+			CFrame.new(-s * 0.75, s * 0.1, 0.1) * CFrame.Angles(0, 0, 0.35),
+			wing
+		)
+		add(
+			Vector3.new(s * 0.9, s * 0.08, s * 0.5),
+			CFrame.new(s * 0.75, s * 0.1, 0.1) * CFrame.Angles(0, 0, -0.35),
+			wing
+		)
+	end
+	-- Grote, vriendelijke ogen met een lichtpuntje.
+	local eye = s * (kind == "CandyGolem" and 0.18 or 0.3)
+	local ez = -s * (kind == "CandyGolem" and 0.36 or 0.4)
+	local ey = s * (kind == "CandyGolem" and 0.12 or 0.08)
+	for _, side in { -1, 1 } do
+		local ex = side * s * 0.2
+		add(Vector3.one * eye, CFrame.new(ex, ey, ez), WHITE, "ball")
+		add(Vector3.one * eye * 0.55, CFrame.new(ex, ey - eye * 0.05, ez - eye * 0.3), INK, "ball")
+		add(Vector3.one * eye * 0.18, CFrame.new(ex + eye * 0.1, ey + eye * 0.08, ez - eye * 0.5), WHITE, "ball")
+	end
+end
+
+-- Bouwt een wezen. withHumanoid = false voor huisdieren.
+function CreatureService.build(kind: string, scale: number, withHumanoid: boolean): Model
+	local def = Config.Creatures[kind]
+	local s = def.size * scale
+	local model = Instance.new("Model")
+	model.Name = kind
+	local root = Instance.new("Part")
+	root.Name = "HumanoidRootPart"
+	root.Size = Vector3.new(s * 0.8, s * 0.5, s * 0.8)
+	root.Transparency = 1
+	root.CanCollide = true
+	root.CanTouch = false
+	root.CFrame = CFrame.new()
+	root.Parent = model
+	model.PrimaryPart = root
+
+	local lib = ServerStorage:FindFirstChild("Creatures")
+	local custom = lib and lib:FindFirstChild(kind)
+	if custom and custom:IsA("Model") then
+		local c = custom:Clone()
+		c:ScaleTo(scale)
+		c:PivotTo(root.CFrame)
+		for _, d in c:GetDescendants() do
+			if d:IsA("BasePart") then
+				d.Anchored = false
+				d.CanCollide = false
+				d.Massless = true
+				local w = Instance.new("WeldConstraint")
+				w.Part0 = root
+				w.Part1 = d
+				w.Parent = d
+			end
+		end
+		c.Parent = model
+	else
+		buildPlaceholder(kind, s, def.color, root, model)
+	end
+
+	if withHumanoid then
+		local hum = Instance.new("Humanoid")
+		hum.HipHeight = s * 0.25
+		hum.WalkSpeed = def.speed
+		hum.MaxHealth = math.huge
+		hum.Health = math.huge
+		hum.BreakJointsOnDeath = false
+		hum.RequiresNeck = false
+		hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+		hum.Parent = model
+	end
+	return model
+end
+
+local function healthBar(model: Model, def: any): BillboardGui
+	local bb = Instance.new("BillboardGui")
+	bb.Name = "HealthBar"
+	bb.Size = UDim2.fromOffset(90, 14)
+	bb.StudsOffsetWorldSpace = Vector3.new(0, def.size * 0.75 + 1, 0)
+	bb.MaxDistance = 90
+	bb.Enabled = false
+	local back = Instance.new("Frame")
+	back.Size = UDim2.fromScale(1, 1)
+	back.BackgroundColor3 = INK
+	back.Parent = bb
+	Instance.new("UICorner", back).CornerRadius = UDim.new(1, 0)
+	local fill = Instance.new("Frame")
+	fill.Name = "Fill"
+	fill.Size = UDim2.fromScale(1, 1)
+	fill.BackgroundColor3 = Color3.fromRGB(91, 227, 26)
+	fill.Parent = back
+	Instance.new("UICorner", fill).CornerRadius = UDim.new(1, 0)
+	local stroke = Instance.new("UIStroke")
+	stroke.Thickness = 2.5
+	stroke.Parent = back
+	bb.Adornee = model.PrimaryPart
+	bb.Parent = model
+	return bb
+end
+
+local rayParams = RaycastParams.new()
+rayParams.FilterType = Enum.RaycastFilterType.Exclude
+
+local function groundAt(x: number, z: number): Vector3?
+	local list: { Instance } = { folder, orbFolder }
+	local candy = workspace:FindFirstChild("CandyDrops")
+	if candy then
+		table.insert(list, candy)
+	end
+	for _, p in Players:GetPlayers() do
+		if p.Character then
+			table.insert(list, p.Character)
+		end
+	end
+	rayParams.FilterDescendantsInstances = list
+	local hit = workspace:Raycast(Vector3.new(x, 400, z), Vector3.new(0, -500, 0), rayParams)
+	if not hit or hit.Material == Enum.Material.Water or hit.Position.Y < W.minGroundY then
+		return nil
+	end
+	return hit.Position
+end
+
+local function randomSpot(): Vector3?
+	for _ = 1, 30 do
+		local a = rng:NextNumber(0, math.pi * 2)
+		local r = rng:NextNumber(W.avoidRadius, W.spawnRadius)
+		local pos = groundAt(math.cos(a) * r, math.sin(a) * r)
+		if pos then
+			return pos
+		end
+	end
+	return nil
+end
+
+local function spawnOne(kind: string)
+	local def = Config.Creatures[kind]
+	local pos = randomSpot()
+	if not pos then
+		task.delay(W.respawnSeconds, spawnOne, kind)
+		return
+	end
+	local model = CreatureService.build(kind, 1, true)
+	local s = def.size
+	model:PivotTo(CFrame.new(pos + Vector3.new(0, s * 0.5 + 0.5, 0)) * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0))
+	healthBar(model, def)
+	model:SetAttribute("Kind", kind)
+	model:SetAttribute("HpFraction", 1)
+	CollectionService:AddTag(model, "Creature")
+	model.Parent = folder
+	local root = model.PrimaryPart :: BasePart
+	root:SetNetworkOwner(nil)
+	creatures[model] = {
+		kind = kind,
+		model = model,
+		root = root,
+		hum = model:FindFirstChildOfClass("Humanoid"),
+		hp = def.hp,
+		state = "alive",
+		home = pos,
+		nextWander = os.clock() + rng:NextNumber(0, 2),
+	}
+end
+
+local function despawn(c: Creature)
+	c.state = "gone"
+	creatures[c.model] = nil
+	c.model:Destroy()
+	task.delay(W.respawnSeconds, spawnOne, c.kind)
+end
+
+local function dropOrb(pos: Vector3, kind: string)
+	local def = Config.Creatures[kind]
+	local orb = Instance.new("Part")
+	orb.Name = "PowerOrb"
+	orb.Shape = Enum.PartType.Ball
+	orb.Size = Vector3.one * 1.8
+	orb.Material = Enum.Material.Neon
+	orb.Color = def.color
+	orb.Anchored = true
+	orb.CanCollide = false
+	orb.CanQuery = false
+	orb.CastShadow = false
+	orb.Position = pos + Vector3.new(0, 1.5, 0)
+	orb:SetAttribute("Power", def.power)
+	local light = Instance.new("PointLight")
+	light.Color = def.color
+	light.Range = 10
+	light.Brightness = 2
+	light.Parent = orb
+	CollectionService:AddTag(orb, "PowerOrb")
+	orb.Parent = orbFolder
+	task.delay(Config.PowerOrb.lifetime, function()
+		if orb.Parent then
+			orb:Destroy()
+		end
+	end)
+end
+
+-- Verslagen: altijd snoep voor wie tikte. Tembaar = eerst duizelig met een Tame-prompt.
+local function defeat(c: Creature, attacker: Player)
+	local def = Config.Creatures[c.kind]
+	local pos = c.root.Position
+	local bonus = ((attacker:GetAttribute("CandyBonus") :: number?) or 1)
+		* ((attacker:GetAttribute("PetBonus") :: number?) or 1)
+	local amount = math.max(1, math.floor(def.candy * bonus + 0.5))
+	DataService.addCandy(attacker, amount)
+	Net.get("CandyPop"):FireClient(attacker, pos + Vector3.new(0, def.size * 0.6, 0), amount, def.color)
+
+	if not def.tameable then
+		Net.get("CreatureDefeated"):FireAllClients(pos, c.kind, def.color, attacker)
+		dropOrb(pos, c.kind)
+		despawn(c)
+		return
+	end
+
+	c.state = "dizzy"
+	c.model:SetAttribute("Dizzy", true)
+	if c.hum then
+		c.hum.WalkSpeed = 0
+		c.hum:Move(Vector3.zero)
+	end
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.ActionText = "Tame"
+	prompt.ObjectText = c.kind
+	prompt.HoldDuration = 0.5
+	prompt.MaxActivationDistance = 12
+	prompt.RequiresLineOfSight = false
+	prompt.Parent = c.root
+	local done = false
+	prompt.Triggered:Connect(function(player)
+		if done or c.state ~= "dizzy" then
+			return
+		end
+		done = true
+		local d = DataService.get(player)
+		if d then
+			d.pets[c.kind] = (d.pets[c.kind] or 0) + 1
+			d.pet = c.kind
+			DataService.sync(player)
+			Net.get("Tamed"):FireClient(player, c.kind)
+			CreatureService.petChanged:Fire(player)
+		end
+		Net.get("CreatureDefeated"):FireAllClients(c.root.Position, c.kind, def.color, player)
+		despawn(c)
+	end)
+	task.delay(Config.Tame.windowSeconds, function()
+		if done or c.state ~= "dizzy" then
+			return
+		end
+		done = true
+		Net.get("CreatureDefeated"):FireAllClients(c.root.Position, c.kind, def.color, attacker)
+		dropOrb(c.root.Position, c.kind)
+		despawn(c)
+	end)
+end
+
+-- Een zwaai: de server beslist wat raak is (afstand, richting, cooldown).
+function CreatureService.swing(player: Player): number
+	local now = os.clock()
+	if not Combat.cooldownOk(lastSwing[player], now, Config.Combat.cooldown) then
+		return 0
+	end
+	lastSwing[player] = now
+	local char = player.Character
+	local hrp = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	if not hrp or not hum or hum.Health <= 0 then
+		return 0
+	end
+	local tool = char:FindFirstChild("Sword")
+	if not tool then
+		return 0 -- zwaard moet in je hand zijn
+	end
+	Net.get("Swing"):FireAllClients(player)
+	local d = DataService.get(player)
+	local swordDamage = 1
+	for _, s in Config.Swords do
+		if d and s.id == d.sword then
+			swordDamage = s.damage
+		end
+	end
+	local dmg = Combat.damage(swordDamage, (player:GetAttribute("CandyBonus") :: number?) or 1)
+	local look = hrp.CFrame.LookVector
+	local hits = 0
+	for _, c in creatures do
+		if c.state ~= "alive" then
+			continue
+		end
+		local def = Config.Creatures[c.kind]
+		local off = c.root.Position - hrp.Position
+		if math.abs(off.Y) > def.size + 6 then
+			continue
+		end
+		if
+			not Combat.inReach(off.X, off.Z, look.X, look.Z, Config.Combat.reach + def.size * 0.5, Config.Combat.arcDot)
+		then
+			continue
+		end
+		hits += 1
+		local left, done = Combat.hit(c.hp, dmg)
+		c.hp = left
+		local frac = left / def.hp
+		c.model:SetAttribute("HpFraction", frac)
+		local bar = c.model:FindFirstChild("HealthBar") :: BillboardGui?
+		if bar then
+			bar.Enabled = true
+			local fill = bar:FindFirstChild("Fill", true) :: Frame?
+			if fill then
+				fill.Size = UDim2.fromScale(math.max(frac, 0.02), 1)
+			end
+		end
+		-- Wegduwen, weg van de speler (bazen schuiven minder).
+		local flat = Vector3.new(off.X, 0, off.Z)
+		local dir = flat.Magnitude > 0.01 and flat.Unit or look
+		local push = Config.Combat.knockback / math.max(1, def.size / 3)
+		c.root.AssemblyLinearVelocity = dir * push + Vector3.new(0, push * 0.5, 0)
+		Net.get("CreatureHit"):FireAllClients(c.model, dmg, frac, player)
+		if done then
+			defeat(c, player)
+		else
+			-- Even weglopen van de speler: voelt levend.
+			if c.hum then
+				c.hum:MoveTo(c.root.Position + dir * 14)
+			end
+			c.nextWander = now + 1.5
+		end
+	end
+	return hits
+end
+
+-- Dichtstbijzijnde levende wezen (voor de tutorialpijl en tests).
+function CreatureService.nearest(pos: Vector3): Model?
+	local best, bestD = nil, math.huge
+	for m, c in creatures do
+		if c.state == "alive" then
+			local dist = (c.root.Position - pos).Magnitude
+			if dist < bestD then
+				best, bestD = m, dist
+			end
+		end
+	end
+	return best
+end
+
+CreatureService.petChanged = Instance.new("BindableEvent") -- (player)
+
+function CreatureService.init()
+	folder = Instance.new("Folder")
+	folder.Name = "Creatures"
+	folder.Parent = workspace
+	orbFolder = Instance.new("Folder")
+	orbFolder.Name = "PowerOrbs"
+	orbFolder.Parent = workspace
+
+	Net.get("SwingRequest").OnServerEvent:Connect(function(player)
+		CreatureService.swing(player)
+	end)
+	Players.PlayerRemoving:Connect(function(p)
+		lastSwing[p] = nil
+	end)
+
+	-- Wacht kort op de map (terrein en props) voor de eerste spawn.
+	task.spawn(function()
+		local map = workspace:WaitForChild("PumpkinTown", 30)
+		if map then
+			map:WaitForChild("Props", 10)
+		end
+		for kind, def in Config.Creatures do
+			for _ = 1, def.count do
+				spawnOne(kind)
+			end
+		end
+	end)
+
+	-- Rondlopen en krachtbollen oppakken, 10 keer per seconde.
+	local acc = 0
+	RunService.Heartbeat:Connect(function(dt)
+		acc += dt
+		if acc < 0.1 then
+			return
+		end
+		acc = 0
+		local now = os.clock()
+		for _, c in creatures do
+			if c.state ~= "alive" or not c.hum or now < c.nextWander then
+				continue
+			end
+			local a = rng:NextNumber(0, math.pi * 2)
+			local r = rng:NextNumber(4, W.wanderDistance)
+			local target = c.home + Vector3.new(math.cos(a) * r, 0, math.sin(a) * r)
+			c.hum:MoveTo(target)
+			c.nextWander = now + rng:NextNumber(W.wanderEvery[1], W.wanderEvery[2])
+		end
+		for _, orb in orbFolder:GetChildren() do
+			if not orb:IsA("BasePart") then
+				continue
+			end
+			for _, p in Players:GetPlayers() do
+				local hrp = p.Character and p.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+				if hrp and (hrp.Position - orb.Position).Magnitude <= Config.PowerOrb.pickupRadius then
+					local power = orb:GetAttribute("Power") :: string
+					orb:Destroy()
+					MonsterService.boost(p, power, Config.PowerOrb.seconds)
+					Net.get("PowerBoost"):FireClient(p, power, Config.PowerOrb.seconds)
+					break
+				end
+			end
+		end
+	end)
+end
+
+return CreatureService

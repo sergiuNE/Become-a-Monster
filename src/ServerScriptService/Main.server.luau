@@ -3,7 +3,15 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 require(ReplicatedStorage.Shared.Net) -- maakt de RemoteEvents
 
 local Services = script.Parent.Services
-local order = { "DataService", "MonsterService", "CandyService", "PotionService" }
+local order = {
+	"DataService",
+	"MonsterService",
+	"CandyService",
+	"PotionService",
+	"CreatureService",
+	"PetService",
+	"SwordService",
+}
 for _, name in order do
 	local ok, err = pcall(function()
 		require(Services[name]).init()
@@ -30,6 +38,21 @@ if game:GetService("RunService"):IsStudio() then
 			return require(Services.PotionService).brew(p, (...) or "PumpkinTown")
 		elseif cmd == "equip" then
 			return require(Services.MonsterService).equip(p, ...)
+		elseif cmd == "swing" then
+			return require(Services.CreatureService).swing(p)
+		elseif cmd == "upgrade" then
+			return require(Services.SwordService).upgrade(p)
+		elseif cmd == "face" then
+			-- Zet de speler vlak voor het dichtstbijzijnde wezen, ernaar kijkend.
+			local hrp = p.Character and p.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+			local m = hrp and require(Services.CreatureService).nearest(hrp.Position)
+			if not (hrp and m and m.PrimaryPart) then
+				return "geen wezen"
+			end
+			local t = m.PrimaryPart.Position
+			local from = t + Vector3.new(0, 1, 6)
+			hrp.CFrame = CFrame.lookAt(from, Vector3.new(t.X, from.Y, t.Z))
+			return m.Name
 		elseif cmd == "state" then
 			local d = DataService.get(p)
 			return game:GetService("HttpService"):JSONEncode(d or {})
@@ -38,4 +61,4 @@ if game:GetService("RunService"):IsStudio() then
 	end
 	bf.Parent = game:GetService("ServerStorage")
 end
-print("[BecomeAMonster] server build 2026-12-03 kernlus v1")
+print("[BecomeAMonster] server build 2026-12-03 creatures v1")

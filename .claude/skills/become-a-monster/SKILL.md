@@ -6,19 +6,20 @@ description: Stijl- en inhoudsregels voor de Roblox-game Become a Monster. Gebru
 # Become a Monster: game bible
 
 ## Concept in een zin
-Doe leuke activiteiten, verdien Snoep, brouw een drankje, word een schattig monster met een eigen kracht.
+Doe leuke activiteiten, verdien Snoep, brouw een drankje, word een monster met een eigen kracht.
 
-## Toon: schattig, nooit eng
+## Toon: spannend, nooit gruwelijk (sinds 3 dec 2026)
+Niet alles is schattig. Kleine wezens en Commons zijn schattig; vampiers, zombies, bazen en hogere rarities mogen stoer en gemeen kijken.
+
 | Wel | Niet |
 |---|---|
-| Grote glanzende ogen, ronde vormen, korte pootjes | Rode of lege ogen, scherpe tanden in beeld |
-| Vampier = vleermuiskind met te grote cape en hoektandje | Bloed, beten, doodskisten |
-| Weerwolf = pluizige pup die achter zijn staart rent | Grommen, klauwen naar de camera |
-| Mummie = losse verbandjes, struikelt | Rottend, zombie-achtig |
-| Knock-out = sterretjes en een "bonk" | Doodgaan, ragdoll met geluid van pijn |
+| Commons: grote glanzende ogen, ronde vormen | Bloed, wonden, gore, lichaamsdelen |
+| Bazen en Epic+: gemene blik, gloeiende ogen, hoektanden, stekels | Horror-jumpscares, gillen van pijn |
+| Vampier met cape en hoektanden, zombie met losse verbanden | Rottend vlees, open monden vol bloed |
+| Verslaan = tik, sterretjes, poef, krachtbol | Doodgaan met lichaam, ragdoll |
 | Schemer: paars-roze lucht met warme lantaarns | Pikdonker, mist waar je niks ziet |
 
-Toets bij twijfel: zou een kind van 6 het een knuffel willen? Zo nee, aanpassen.
+Toets bij twijfel: zou een kind van 8 het spannend vinden of er nachtmerries van krijgen? Spannend = goed.
 
 ## Kleur
 - Felle snoepkleuren, nooit pastel en nooit grijs (zelfde regel als Folk Stud UI).
@@ -35,7 +36,7 @@ Toets bij twijfel: zou een kind van 6 het een knuffel willen? Zo nee, aanpassen.
 - In Roblox: grove brick-vormen als geometrie, studs en naden via texture en normal map (anders te zwaar).
 - Modelleren in Blender (MCP) en Kiln (`assets/models/kiln/`, server `kiln_workspace`).
 - Morph moet R15-compatibel blijven (rig en animaties delen).
-- Stoer en indrukwekkend mag, eng niet: geen bloed, geen horror, geen holle ogen.
+- Stoer, gemeen en indrukwekkend mag; gruwelijk niet: geen bloed, geen gore.
 
 ## Inhoud
 - Monsterlijst en krachten: `src/ReplicatedStorage/Shared/Config.luau` en `vault/02 Monsters/Monsters.md`.

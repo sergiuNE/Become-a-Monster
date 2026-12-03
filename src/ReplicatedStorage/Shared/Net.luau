@@ -10,6 +10,13 @@ local NAMES = {
 	"CandyPop", -- S->C (position, amount) snoep opgepakt, voor het effect
 	"BrewResult", -- S->C (monsterName, rarity, isNew) uitkomst van een drankje
 	"EquipRequest", -- C->S (monsterName) wissel naar een monster dat je hebt
+	"SwingRequest", -- C->S () ik zwaai mijn zwaard; de server zoekt zelf wat raak is
+	"Swing", -- S->C (player) iemand zwaaide, voor de animatie bij anderen
+	"CreatureHit", -- S->C (model, damage, hpFraction, attacker) voor flits, cijfer en schok
+	"CreatureDefeated", -- S->C (position, kind, color, attacker) poef, sterren, confetti
+	"PowerBoost", -- S->C (power, seconds) je kreeg een kracht van een krachtbol
+	"Tamed", -- S->C (kind) je hebt een wezen getemd
+	"ShopResult", -- S->C (ok, swordName, price) uitkomst van een zwaard-upgrade
 }
 
 local Net = {}

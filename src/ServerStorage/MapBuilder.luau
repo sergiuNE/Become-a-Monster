@@ -307,8 +307,9 @@ function MapBuilder.Dress(name: string)
 			m.Size *= s
 		end
 		placeOnBase(m, base, yaw)
-		m.CollisionFidelity = Enum.CollisionFidelity.Box
-		m.CanCollide = not (key == "Pumpkin" or key == "Lantern")
+		-- Hull volgt de vorm (geen onzichtbare doos rond een boomkruin); alles is massief.
+		m.CollisionFidelity = Enum.CollisionFidelity.Hull
+		m.CanCollide = true
 		m.CastShadow = m.Size.Magnitude > 8
 		local l = LIGHTS[meshName]
 		if l then

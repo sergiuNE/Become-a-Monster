@@ -8,8 +8,8 @@ Eigen Roblox-game (geen schoolproject). Doelgroep: alle leeftijden, focus 6 tot 
 - `.claude/skills/become-a-monster/SKILL.md`: stijl- en inhoudsregels.
 
 ## Harde regels
-- **Niet eng**: geen bloed, geen tanden in close-up, geen rode ogen, geen donkere zones. Monsters zijn schattig en grappig (grote ogen, ronde vormen, kleine cape).
-- **Geen vermoorden of stelen**: conflict = tikken, knock-out (sterretjes boven het hoofd), respawn. Snoep wordt "verloren" als confetti, niet gestolen.
+- **Spannend, niet gruwelijk** (sinds 3 dec 2026): niet alles hoeft schattig. Vampiers, zombies en bazen mogen gemeen kijken, gloeiende ogen en hoektanden hebben. Nooit: bloed, gore, wonden, lichaamsdelen, horror-jumpscares, pikdonkere zones. Kleine wezens en Commons blijven schattig.
+- **Verslaan, niet vermoorden**: tikken met een zwaard, sterretjes, het wezen verdwijnt in een poef en laat snoep en een krachtbol achter. Tembare wezens worden je huisdier. Spelers onderling: knock-out en respawn, snoep valt als confetti.
 - **Simpel**: één munt in fase 1 (Snoep). Een nieuwe mechaniek pas als de kernlus af is en getest.
 - **Eén place**: hub en zones in dezelfde place (zie `vault/03 Map/Map Brief.md`).
 - **UI**: altijd de `folk-stud-ui` skill en kit. Geen nieuwe stijl verzinnen.

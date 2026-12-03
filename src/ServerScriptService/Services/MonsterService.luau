@@ -13,6 +13,7 @@ local DataService = require(script.Parent.DataService)
 
 local MonsterService = {}
 local MORPH = "MonsterMorph"
+local setPower: (Player, Humanoid, string?) -> ()
 
 local function rarityDef(id: string)
 	for _, r in Config.Rarities do
@@ -88,6 +89,57 @@ local function nameTag(char: Model, name: string, color: Color3)
 	return bb
 end
 
+-- Zet de kracht op de speler. Een actieve krachtbol (Boost) wint van de kracht van je monster.
+local boostEnds: { [Player]: number } = {}
+
+setPower = function(player: Player, hum: Humanoid, monsterPower: string?)
+	local power = monsterPower
+	if boostEnds[player] and os.clock() < boostEnds[player] then
+		power = player:GetAttribute("BoostPower") :: string?
+	end
+	local stats = power and Config.PowerStats[power] or {}
+	hum.UseJumpPower = false
+	hum.WalkSpeed = stats.walkSpeed or Config.Default.walkSpeed
+	hum.JumpHeight = stats.jumpHeight or Config.Default.jumpHeight
+	player:SetAttribute("Power", power)
+	player:SetAttribute("PickupRadius", stats.pickupRadius or Config.Candy.pickupRadius)
+	player:SetAttribute("FallSpeed", stats.fallSpeed)
+	player:SetAttribute("ExtraJumps", stats.extraJumps or 0)
+end
+
+local function monsterPower(player: Player): string?
+	local d = DataService.get(player)
+	local def = d and d.equipped and Config.Monsters[d.equipped :: string]
+	return def and def.power or nil
+end
+
+-- Krachtbol: geef even de kracht van een verslagen wezen, daarna terug naar je monster.
+function MonsterService.boost(player: Player, power: string, seconds: number)
+	local char = player.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	if not hum or not Config.PowerStats[power] then
+		return
+	end
+	local ends = os.clock() + seconds
+	boostEnds[player] = ends
+	player:SetAttribute("BoostPower", power)
+	player:SetAttribute("BoostEnds", workspace:GetServerTimeNow() + seconds)
+	setPower(player, hum, monsterPower(player))
+	task.delay(seconds, function()
+		if boostEnds[player] ~= ends then
+			return -- intussen een nieuwe bol gepakt
+		end
+		boostEnds[player] = nil
+		player:SetAttribute("BoostPower", nil)
+		player:SetAttribute("BoostEnds", nil)
+		local c = player.Character
+		local h = c and c:FindFirstChildOfClass("Humanoid")
+		if h then
+			setPower(player, h, monsterPower(player))
+		end
+	end)
+end
+
 local function applyMorph(player: Player, char: Model, name: string)
 	local def = Config.Monsters[name]
 	local hum = char:FindFirstChildOfClass("Humanoid")
@@ -145,16 +197,9 @@ local function applyMorph(player: Player, char: Model, name: string)
 		tag.Adornee = hrp
 	end
 
-	local stats = Config.PowerStats[def.power] or {}
-	hum.UseJumpPower = false
-	hum.WalkSpeed = stats.walkSpeed or Config.Default.walkSpeed
-	hum.JumpHeight = stats.jumpHeight or Config.Default.jumpHeight
 	player:SetAttribute("Monster", name)
-	player:SetAttribute("Power", def.power)
 	player:SetAttribute("CandyBonus", rarity.bonus * zoneBonus(def.zone))
-	player:SetAttribute("PickupRadius", stats.pickupRadius or Config.Candy.pickupRadius)
-	player:SetAttribute("FallSpeed", stats.fallSpeed)
-	player:SetAttribute("ExtraJumps", stats.extraJumps or 0)
+	setPower(player, hum, def.power)
 end
 
 function MonsterService.equip(player: Player, name: string): boolean
@@ -192,6 +237,9 @@ function MonsterService.init()
 		end)
 	end
 	Players.PlayerAdded:Connect(hook)
+	Players.PlayerRemoving:Connect(function(p)
+		boostEnds[p] = nil
+	end)
 	for _, p in Players:GetPlayers() do
 		hook(p)
 	end
