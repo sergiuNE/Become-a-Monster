@@ -1,7 +1,16 @@
 -- Start de client-controllers. Elk faalt los (cosmetica breekt nooit gameplay).
 local controllers = script.Parent:WaitForChild("Controllers")
 for _, name in
-	{ "HudController", "CandyController", "BrewController", "PowerController", "CombatController", "SoundController" }
+	{
+		"HudController",
+		"CandyController",
+		"BrewController",
+		"PowerController",
+		"CombatController",
+		"SoundController",
+		"UiController",
+		"TutorialController",
+	}
 do
 	task.spawn(function()
 		local ok, err = pcall(function()
@@ -12,4 +21,4 @@ do
 		end
 	end)
 end
-print("[BecomeAMonster] client build 2026-12-03 sound v1")
+print("[BecomeAMonster] client build 2026-12-03 ui v1")

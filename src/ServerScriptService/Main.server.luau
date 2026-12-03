@@ -70,4 +70,4 @@ if game:GetService("RunService"):IsStudio() then
 	end
 	bf.Parent = game:GetService("ServerStorage")
 end
-print("[BecomeAMonster] server build 2026-12-03 sound v1")
+print("[BecomeAMonster] server build 2026-12-03 ui v1")

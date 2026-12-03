@@ -1,16 +1,19 @@
 --!strict
--- Tijdelijke HUD (deel UI vervangt dit door de Folk Stud-versie): snoepteller en monsterbadge.
+-- HUD in Folk Stud-stijl: snoepteller bovenaan (wit noppenvlak, dikke zwarte rand) en monsterbadge.
 
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 
 local player = Players.LocalPlayer
+local FONT = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Heavy)
+local STUD = "rbxassetid://3014551673"
 local HudController = {}
 
 local function stroke(parent: Instance, t: number)
 	local s = Instance.new("UIStroke")
 	s.Thickness = t
 	s.LineJoinMode = Enum.LineJoinMode.Bevel
+	s.Name = "UIStroke"
 	s.Parent = parent
 	return s
 end
@@ -36,9 +39,19 @@ function HudController.init()
 	pill.AnchorPoint = Vector2.new(0.5, 0)
 	pill.Position = UDim2.new(0.5, 0, 0, 10)
 	pill.Size = UDim2.fromOffset(190, 52)
-	pill.BackgroundColor3 = Color3.fromRGB(255, 150, 20)
+	pill.BackgroundColor3 = Color3.new(1, 1, 1)
 	pill.Parent = gui
 	Instance.new("UICorner", pill).CornerRadius = UDim.new(1, 0)
+	local studs = Instance.new("ImageLabel")
+	studs.Name = "Studs"
+	studs.BackgroundTransparency = 1
+	studs.Image = STUD
+	studs.ScaleType = Enum.ScaleType.Tile
+	studs.TileSize = UDim2.fromOffset(50, 46)
+	studs.ImageTransparency = 0.8
+	studs.Size = UDim2.fromScale(1, 1)
+	studs.Parent = pill
+	Instance.new("UICorner", studs).CornerRadius = UDim.new(1, 0)
 	local ps = stroke(pill, 4)
 	ps.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	local scale = Instance.new("UIScale")
@@ -56,7 +69,7 @@ function HudController.init()
 	label.BackgroundTransparency = 1
 	label.Position = UDim2.fromOffset(54, 4)
 	label.Size = UDim2.new(1, -62, 1, -8)
-	label.Font = Enum.Font.FredokaOne
+	label.FontFace = FONT
 	label.TextScaled = true
 	label.TextColor3 = Color3.new(1, 1, 1)
 	label.TextXAlignment = Enum.TextXAlignment.Left
@@ -70,7 +83,7 @@ function HudController.init()
 	badge.Position = UDim2.new(0, 14, 1, -14)
 	badge.Size = UDim2.fromOffset(220, 40)
 	badge.BackgroundTransparency = 1
-	badge.Font = Enum.Font.FredokaOne
+	badge.FontFace = FONT
 	badge.TextScaled = true
 	badge.TextColor3 = Color3.new(1, 1, 1)
 	badge.TextXAlignment = Enum.TextXAlignment.Left

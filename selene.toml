@@ -1,4 +1,4 @@
-exclude = ["src/ServerStorage/MapData/*"]
+exclude = ["src/ServerStorage/MapData/*", "src/ReplicatedStorage/FolkStudUI.luau"]
 std = "roblox"
 
 [rules]

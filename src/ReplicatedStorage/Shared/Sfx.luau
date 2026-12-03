@@ -26,6 +26,24 @@ local function templates(): Folder
 	return folder :: Folder
 end
 
+-- Twee volumeknoppen voor Instellingen: Music (muziek en sfeer) en Effects (al de rest).
+local function group(role: string): SoundGroup
+	local name = (string.sub(role, 1, 6) == "music_" or role == "ambience") and "Music" or "Effects"
+	local g = SoundService:FindFirstChild(name)
+	if not g then
+		g = Instance.new("SoundGroup")
+		g.Name = name
+		g.Parent = SoundService
+	end
+	return g :: SoundGroup
+end
+
+function Sfx.setVolume(groupName: string, volume: number)
+	pcall(function()
+		group(if groupName == "Music" then "music_x" else "fx").Volume = math.clamp(volume, 0, 1)
+	end)
+end
+
 local function template(role: string): Sound?
 	local entry = SoundBank[role]
 	if not entry then
@@ -42,6 +60,7 @@ local function template(role: string): Sound?
 	sound.SoundId = `rbxassetid://{entry.id}`
 	sound.Volume = entry.volume
 	sound.Looped = entry.looped
+	sound.SoundGroup = group(role)
 	sound.Parent = folder
 	return sound
 end

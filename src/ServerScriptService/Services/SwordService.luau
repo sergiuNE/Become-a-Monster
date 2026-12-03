@@ -106,7 +106,38 @@ function SwordService.upgrade(player: Player): (boolean, string?, number?)
 	return true, def.name, def.price
 end
 
+-- Koop een bepaald zwaard met snoep, of trek het aan als je het al hebt. Geeft (ok, naam, prijs).
+function SwordService.buy(player: Player, id: string): (boolean, string?, number?)
+	local d = DataService.get(player)
+	local def
+	for _, s in Config.Swords do
+		if s.id == id then
+			def = s
+		end
+	end
+	if not d or not def then
+		return false
+	end
+	if not d.swords[id] then
+		if not DataService.spendCandy(player, def.price) then
+			return false, def.name, def.price
+		end
+		d.swords[id] = true
+	end
+	d.sword = id
+	DataService.sync(player)
+	SwordService.give(player)
+	return true, def.name, def.price
+end
+
 function SwordService.init()
+	Net.get("BuySword").OnServerEvent:Connect(function(player, id)
+		if typeof(id) ~= "string" then
+			return
+		end
+		local ok, name, price = SwordService.buy(player, id)
+		Net.get("ShopResult"):FireClient(player, ok, name, price)
+	end)
 	local function hook(player: Player)
 		player.CharacterAdded:Connect(function()
 			SwordService.give(player)

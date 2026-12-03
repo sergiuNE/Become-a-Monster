@@ -16,7 +16,9 @@ local NAMES = {
 	"CreatureDefeated", -- S->C (position, kind, color, attacker) poef, sterren, confetti
 	"PowerBoost", -- S->C (power, seconds) je kreeg een kracht van een krachtbol
 	"Tamed", -- S->C (kind) je hebt een wezen getemd
-	"ShopResult", -- S->C (ok, swordName, price) uitkomst van een zwaard-upgrade
+	"ShopResult", -- S->C (ok, swordName, price) uitkomst van een zwaard-upgrade of -aankoop
+	"StateRequest", -- C->S () stuur mijn staat opnieuw (UI die later laadt)
+	"BuySword", -- C->S (swordId) koop dit zwaard met snoep, of trek het aan als je het al hebt
 }
 
 local Net = {}

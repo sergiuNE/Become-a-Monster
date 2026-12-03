@@ -101,10 +101,15 @@ end
 function DataService.sync(player: Player)
 	local d = profiles[player]
 	if d then
-		Net.get("StateSync"):FireClient(
-			player,
-			{ candy = d.candy, owned = d.owned, equipped = d.equipped, sword = d.sword, pets = d.pets, pet = d.pet }
-		)
+		Net.get("StateSync"):FireClient(player, {
+			candy = d.candy,
+			owned = d.owned,
+			equipped = d.equipped,
+			sword = d.sword,
+			swords = d.swords,
+			pets = d.pets,
+			pet = d.pet,
+		})
 		player:SetAttribute("Candy", d.candy)
 	end
 end
@@ -141,6 +146,9 @@ function DataService.init()
 		warn("[DataService] geen DataStore (" .. tostring(s) .. "), spelen zonder opslaan")
 	end
 
+	Net.get("StateRequest").OnServerEvent:Connect(function(player)
+		DataService.sync(player)
+	end)
 	local function onJoin(player: Player)
 		local d = load(player)
 		if player.Parent then
