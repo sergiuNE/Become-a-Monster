@@ -1,0 +1,136 @@
+{
+ "name": "become_a_monster",
+ "roles": [
+  {
+   "name": "music_hub",
+   "query": "happy halloween music",
+   "kind": "Music",
+   "min_len": 30,
+   "max_len": 400,
+   "volume": 0.22,
+   "looped": true
+  },
+  {
+   "name": "music_boss",
+   "query": "boss battle music",
+   "kind": "Music",
+   "min_len": 30,
+   "max_len": 400,
+   "volume": 0.25,
+   "looped": true
+  },
+  {
+   "name": "ambience",
+   "query": "forest birds ambience",
+   "kind": "SoundEffect",
+   "min_len": 8,
+   "max_len": 300,
+   "volume": 0.15,
+   "looped": true
+  },
+  {
+   "name": "candy_pickup",
+   "query": "coin pickup",
+   "kind": "SoundEffect",
+   "min_len": 0.05,
+   "max_len": 1.2,
+   "volume": 0.45
+  },
+  {
+   "name": "sword_swing",
+   "query": "sword swing whoosh",
+   "kind": "SoundEffect",
+   "min_len": 0.1,
+   "max_len": 1.2,
+   "volume": 0.5
+  },
+  {
+   "name": "hit",
+   "query": "cartoon punch hit",
+   "kind": "SoundEffect",
+   "min_len": 0.05,
+   "max_len": 1.2,
+   "volume": 0.55
+  },
+  {
+   "name": "poof",
+   "query": "cartoon poof",
+   "kind": "SoundEffect",
+   "min_len": 0.1,
+   "max_len": 2.0,
+   "volume": 0.6
+  },
+  {
+   "name": "orb_pickup",
+   "query": "power up",
+   "kind": "SoundEffect",
+   "min_len": 0.2,
+   "max_len": 2.5,
+   "volume": 0.55
+  },
+  {
+   "name": "tame",
+   "query": "magic sparkle chime",
+   "kind": "SoundEffect",
+   "min_len": 0.2,
+   "max_len": 3.0,
+   "volume": 0.55
+  },
+  {
+   "name": "brew",
+   "query": "bubbling cauldron",
+   "kind": "SoundEffect",
+   "min_len": 0.5,
+   "max_len": 5.0,
+   "volume": 0.5
+  },
+  {
+   "name": "reveal",
+   "query": "victory fanfare",
+   "kind": "SoundEffect",
+   "min_len": 0.5,
+   "max_len": 6.0,
+   "volume": 0.55
+  },
+  {
+   "name": "transform",
+   "query": "magic transformation",
+   "kind": "SoundEffect",
+   "min_len": 0.3,
+   "max_len": 4.0,
+   "volume": 0.55
+  },
+  {
+   "name": "boss_roar",
+   "query": "monster roar",
+   "kind": "SoundEffect",
+   "min_len": 0.4,
+   "max_len": 4.0,
+   "volume": 0.6
+  },
+  {
+   "name": "ui_click",
+   "query": "ui click",
+   "kind": "SoundEffect",
+   "min_len": 0.02,
+   "max_len": 0.6,
+   "volume": 0.5
+  },
+  {
+   "name": "ui_error",
+   "query": "error buzz",
+   "kind": "SoundEffect",
+   "min_len": 0.1,
+   "max_len": 1.5,
+   "volume": 0.4
+  },
+  {
+   "name": "purchase",
+   "query": "cash register",
+   "kind": "SoundEffect",
+   "min_len": 0.2,
+   "max_len": 2.5,
+   "volume": 0.5
+  }
+ ]
+}

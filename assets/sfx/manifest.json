@@ -1,0 +1,232 @@
+{
+ "name": "become_a_monster",
+ "sounds": [
+  {
+   "role": "music_hub",
+   "id": 124476357052829,
+   "name": "HAPPY HALLOWEEN WITH ME (Horror Song)",
+   "creator": "DistrokidOfficial",
+   "length": 176.88,
+   "volume": 0.22,
+   "looped": true,
+   "kind": "Music",
+   "source": "Roblox Creator Store, free, inserted by id. No upload."
+  },
+  {
+   "role": "music_boss",
+   "id": 98757689536447,
+   "name": "BOSS BATTLE (OR MOVIE) CHASE SEQUENCE THEME MUSIC",
+   "creator": "DistrokidOfficial",
+   "length": 198.832,
+   "volume": 0.25,
+   "looped": true,
+   "kind": "Music",
+   "source": "Roblox Creator Store, free, inserted by id. No upload."
+  },
+  {
+   "role": "ambience",
+   "id": 138404826425077,
+   "name": "Forest Lullaby",
+   "creator": "DistrokidOfficial",
+   "length": 172.408,
+   "volume": 0.15,
+   "looped": true,
+   "kind": "SoundEffect",
+   "source": "Roblox Creator Store, free, inserted by id. No upload."
+  },
+  {
+   "role": "candy_pickup",
+   "id": 93529351909119,
+   "name": "retro coin pickup sound effect powerup",
+   "creator": "Greengem353",
+   "length": 0.478,
+   "volume": 0.45,
+   "looped": false,
+   "kind": "SoundEffect",
+   "source": "Roblox Creator Store, free, inserted by id. No upload.",
+   "listing_was_wrong": "listing said 0.0s, Studio measured 0.478s"
+  },
+  {
+   "role": "sword_swing",
+   "id": 135315310485417,
+   "name": "sword-swing-whoosh-sound-effect-1-full-pack",
+   "creator": "Akin_TR",
+   "length": 0.653,
+   "volume": 0.5,
+   "looped": false,
+   "kind": "SoundEffect",
+   "source": "Roblox Creator Store, free, inserted by id. No upload.",
+   "listing_was_wrong": "listing said 1.0s, Studio measured 0.653s"
+  },
+  {
+   "role": "hit",
+   "id": 115965818546764,
+   "name": "se_cloud_hit_s",
+   "creator": "Chickenfromhotline",
+   "length": 0.609,
+   "volume": 0.55,
+   "looped": false,
+   "kind": "SoundEffect",
+   "source": "Roblox Creator Store, free, inserted by id. No upload.",
+   "listing_was_wrong": "listing said 1.0s, Studio measured 0.609s"
+  },
+  {
+   "role": "poof",
+   "id": 101988252664265,
+   "name": "Poof Cartoon",
+   "creator": "oscarmeloaren",
+   "length": 0.26,
+   "volume": 0.6,
+   "looped": false,
+   "kind": "SoundEffect",
+   "source": "Roblox Creator Store, free, inserted by id. No upload.",
+   "listing_was_wrong": "listing said 0.0s, Studio measured 0.260s"
+  },
+  {
+   "role": "orb_pickup",
+   "id": 3406813517,
+   "name": "Power_Up",
+   "creator": "thienbao2109",
+   "length": 1.895,
+   "volume": 0.55,
+   "looped": false,
+   "kind": "SoundEffect",
+   "source": "Roblox Creator Store, free, inserted by id. No upload."
+  },
+  {
+   "role": "tame",
+   "id": 108737612201173,
+   "name": "flag_celestial",
+   "creator": "kvakushechko",
+   "length": 2.901,
+   "volume": 0.55,
+   "looped": false,
+   "kind": "SoundEffect",
+   "source": "Roblox Creator Store, free, inserted by id. No upload."
+  },
+  {
+   "role": "brew",
+   "id": 9120341147,
+   "name": "Underwater Movement 803 (SFX)",
+   "creator": "ProSoundEffects",
+   "length": 2.411,
+   "volume": 0.5,
+   "looped": false,
+   "kind": "SoundEffect",
+   "source": "Roblox Creator Store, free, inserted by id. No upload."
+  },
+  {
+   "role": "reveal",
+   "id": 3454671965,
+   "name": "Badge Fanfare (victory.wav) - ROBLOX",
+   "creator": "blepod",
+   "length": 5.062,
+   "volume": 0.55,
+   "looped": false,
+   "kind": "SoundEffect",
+   "source": "Roblox Creator Store, free, inserted by id. No upload."
+  },
+  {
+   "role": "transform",
+   "id": 104896783166331,
+   "name": "Dark magic's Transformation SFX",
+   "creator": "noobykevinsi",
+   "length": 3.397,
+   "volume": 0.55,
+   "looped": false,
+   "kind": "SoundEffect",
+   "source": "Roblox Creator Store, free, inserted by id. No upload."
+  },
+  {
+   "role": "boss_roar",
+   "id": 110716346002611,
+   "name": "monster roar",
+   "creator": "jj_kaiju",
+   "length": 3.318,
+   "volume": 0.6,
+   "looped": false,
+   "kind": "SoundEffect",
+   "source": "Roblox Creator Store, free, inserted by id. No upload."
+  },
+  {
+   "role": "ui_click",
+   "id": 15675059323,
+   "name": "Roblox_UI_Bright_Click",
+   "creator": "Roblox",
+   "length": 0.371,
+   "volume": 0.5,
+   "looped": false,
+   "kind": "SoundEffect",
+   "source": "Roblox Creator Store, free, inserted by id. No upload.",
+   "listing_was_wrong": "listing said 0.0s, Studio measured 0.371s"
+  },
+  {
+   "role": "ui_error",
+   "id": 91501650514390,
+   "name": "Error Buzz - Daily Sounds",
+   "creator": "DailySoundsFX",
+   "length": 0.688,
+   "volume": 0.4,
+   "looped": false,
+   "kind": "SoundEffect",
+   "source": "Roblox Creator Store, free, inserted by id. No upload.",
+   "listing_was_wrong": "listing said 1.0s, Studio measured 0.688s"
+  },
+  {
+   "role": "purchase",
+   "id": 120891770644830,
+   "name": "cash-register-sound-fx",
+   "creator": "hotmoldybanana",
+   "length": 1.045,
+   "volume": 0.5,
+   "looped": false,
+   "kind": "SoundEffect",
+   "source": "Roblox Creator Store, free, inserted by id. No upload."
+  }
+ ],
+ "unfilled": [],
+ "rejected": [
+  {
+   "role": "hit",
+   "id": 130310699595980,
+   "name": "[CRAB/PHYSICS] Metal hit",
+   "reason": "length 1.254s outside the 0.05-1.2s band for this role"
+  },
+  {
+   "role": "tame",
+   "id": 124113820339492,
+   "name": "INSTRUMENT Wind Chime",
+   "reason": "length 3.049s outside the 0.2-3.0s band for this role"
+  },
+  {
+   "role": "tame",
+   "id": 106443875576213,
+   "name": "FFPS - Twinkle",
+   "reason": "length 3.249s outside the 0.2-3.0s band for this role"
+  },
+  {
+   "role": "brew",
+   "id": 9113603652,
+   "name": "Bubble Pass By 2 (SFX)",
+   "reason": "length 7.403s outside the 0.5-5.0s band for this role"
+  },
+  {
+   "role": "brew",
+   "id": 9120305560,
+   "name": "Underwater Bubbles 7 (SFX)",
+   "reason": "length 6.069s outside the 0.5-5.0s band for this role"
+  },
+  {
+   "role": "boss_roar",
+   "id": 133651202885353,
+   "name": "Monster Roar ",
+   "reason": "length 4.272s outside the 0.4-4.0s band for this role"
+  },
+  {
+   "role": "boss_roar",
+   "id": 116576934219692,
+   "name": "Distant Reverbed Monster Roar ",
+   "reason": "length 9.257s outside the 0.4-4.0s band for this role"
+  }
+ ]
+}
