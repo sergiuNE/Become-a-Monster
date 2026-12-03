@@ -69,11 +69,11 @@ local SoundBank: { [string]: Entry } = {
 		creator = "DistrokidOfficial",
 	},
 	["music_hub"] = {
-		id = 80068427437158,
-		length = 205.2,
+		id = 136141556207006,
+		length = 93.8,
 		volume = 0.22,
 		looped = true,
-		name = "Happy Happy Halloween (DjTorsten), gekozen boven de horror-song",
+		name = "Cute Cat Adventure V (gekozen door Sergiu)",
 		creator = "DistrokidOfficial",
 	},
 	["orb_pickup"] = {

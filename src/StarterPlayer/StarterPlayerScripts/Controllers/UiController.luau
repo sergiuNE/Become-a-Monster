@@ -52,7 +52,7 @@ local function swordOffer(i: number, s: any): any
 		rank = SWORD_RANK[i] or "LEGEND",
 		name = s.name,
 		color = M.COLOR[({ "green", "red", "purple", "gold" })[i] or "gold"],
-		art = { id = M.ART.sword.id, rot = 40, scale = 1.1 },
+		art = { id = Config.SwordModels.icon[s.id] or M.ART.sword.id, rot = 30, scale = 1.25 },
 		price = fmt(s.price),
 		currency = "candy",
 		owned = owned,

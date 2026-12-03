@@ -244,6 +244,33 @@ Config.Swords = {
 	{ id = "StarBlade", name = "Star Blade", damage = 8, price = 15000, color = Color3.fromRGB(255, 205, 40) },
 }
 
+-- 3D-zwaardmodellen (ServerStorage.Swords[id], uit assets/models/swords). gripFrac = hoogte van het
+-- midden van de greep als deel van de totale hoogte (berekend uit het voxelmodel).
+Config.SwordModels = {
+	height = 5.5, -- studs, van pommel tot punt
+	-- winkelplaatjes (gerenderd in Blender, assets/ui/icons/swords)
+	icon = {
+		WoodenSword = "rbxassetid://117116140618118",
+		CandyCane = "rbxassetid://88455974381829",
+		Lollipop = "rbxassetid://119611831752306",
+		StarBlade = "rbxassetid://87957937524478",
+		FrostFang = "rbxassetid://135268515115855",
+		LavaEdge = "rbxassetid://116505134512082",
+		GalaxyBlade = "rbxassetid://78980266830306",
+		RainbowDragon = "rbxassetid://112263792065941",
+	},
+	gripFrac = {
+		WoodenSword = 0.1537,
+		CandyCane = 0.1567,
+		Lollipop = 0.1524,
+		StarBlade = 0.1584,
+		FrostFang = 0.1593,
+		LavaEdge = 0.158,
+		GalaxyBlade = 0.1609,
+		RainbowDragon = 0.1453,
+	},
+}
+
 Config.Combat = {
 	reach = 10, -- studs vanaf je romp
 	arcDot = 0.2, -- hoe ver opzij nog raak is (1 = recht vooruit, 0 = 90 graden)

@@ -3,6 +3,7 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -39,8 +40,85 @@ local function piece(tool: Tool, handle: BasePart, size: Vector3, z: number, col
 	return p
 end
 
+-- Zwaaispoor van onder naar boven langs het lemmet (de client zet het aan tijdens de hak).
+local function addTrail(parent: BasePart, from: Vector3, to: Vector3, color: Color3)
+	local a0 = Instance.new("Attachment")
+	a0.Position = from
+	a0.Parent = parent
+	local a1 = Instance.new("Attachment")
+	a1.Position = to
+	a1.Parent = parent
+	local trail = Instance.new("Trail")
+	trail.Name = "SwingTrail"
+	trail.Attachment0 = a0
+	trail.Attachment1 = a1
+	trail.Lifetime = 0.16
+	trail.LightEmission = 0.8
+	trail.FaceCamera = true
+	trail.Color = ColorSequence.new(Color3.new(1, 1, 1), color)
+	trail.Transparency = NumberSequence.new(0.15, 1)
+	trail.Enabled = false
+	trail.Parent = parent
+end
+
+-- Echt 3D-model: onzichtbaar handvat in de hand, het model eraan gelast met de greep op het handvat.
+-- Het model staat rechtop (+Y); het handvat wil het lemmet langs +Z, dus 90 graden kantelen.
+local function modelTool(id: string, src: Instance): Tool?
+	local mesh = if src:IsA("BasePart") then src else src:FindFirstChildWhichIsA("BasePart", true)
+	if not mesh then
+		return nil
+	end
+	local def = swordDef(id)
+	local tool = Instance.new("Tool")
+	tool.Name = "Sword"
+	tool.ToolTip = def.name
+	tool.CanBeDropped = false
+	tool.RequiresHandle = true
+	tool:SetAttribute("SwordId", id)
+	tool.GripPos = Vector3.zero
+	tool.GripForward = Vector3.new(-1, 0, 0)
+	tool.GripRight = Vector3.new(0, 1, 0)
+	tool.GripUp = Vector3.new(0, 0, 1)
+	local handle = Instance.new("Part")
+	handle.Name = "Handle"
+	handle.Size = Vector3.new(0.4, 0.4, 1.2)
+	handle.Transparency = 1
+	handle.CanCollide = false
+	handle.CanTouch = false
+	handle.Massless = true
+	handle.CFrame = CFrame.new()
+	handle.Parent = tool
+	local m = mesh:Clone()
+	local h = Config.SwordModels.height
+	m.Size = m.Size * (h / m.Size.Y)
+	m.Anchored = false
+	m.CanCollide = false
+	m.CanQuery = false
+	m.CanTouch = false
+	m.Massless = true
+	local gripY = h * (Config.SwordModels.gripFrac[id] or 0.15)
+	m.CFrame = handle.CFrame * CFrame.Angles(math.pi / 2, 0, 0) * CFrame.new(0, h / 2 - gripY, 0)
+	local w = Instance.new("WeldConstraint")
+	w.Part0 = handle
+	w.Part1 = m
+	w.Parent = m
+	m.Name = "Model"
+	m.Parent = tool
+	addTrail(handle, Vector3.new(0, 0, h * 0.3), Vector3.new(0, 0, h - gripY - 0.2), def.color)
+	return tool
+end
+
 -- Lemmet wijst langs +Z van het handvat; de grip zet dat omhoog in je hand.
 local function makeTool(id: string): Tool
+	local lib = ServerStorage:FindFirstChild("Swords")
+	local src = lib and lib:FindFirstChild(id)
+	if src then
+		local ok, tool = pcall(modelTool, id, src)
+		if ok and tool then
+			return tool
+		end
+		warn("[SwordService] model voor " .. id .. " mislukt, blokzwaard als reserve: " .. tostring(tool))
+	end
 	local def = swordDef(id)
 	local tool = Instance.new("Tool")
 	tool.Name = "Sword"
