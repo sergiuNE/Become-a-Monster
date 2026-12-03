@@ -38,6 +38,15 @@ if game:GetService("RunService"):IsStudio() then
 			return require(Services.PotionService).brew(p, (...) or "PumpkinTown")
 		elseif cmd == "equip" then
 			return require(Services.MonsterService).equip(p, ...)
+		elseif cmd == "give" then
+			-- Studio-test: geef een monster en trek het aan.
+			local name = ...
+			local d = DataService.get(p)
+			if not d or not require(game:GetService("ReplicatedStorage").Shared.Config).Monsters[name] then
+				return "onbekend monster"
+			end
+			d.owned[name] = (d.owned[name] or 0) + 1
+			return require(Services.MonsterService).equip(p, name)
 		elseif cmd == "swing" then
 			return require(Services.CreatureService).swing(p)
 		elseif cmd == "upgrade" then

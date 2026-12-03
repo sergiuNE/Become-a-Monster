@@ -18,12 +18,14 @@ Config.Rarities = {
 }
 
 -- Zones in volgorde. candyBonus van een monster = rarity.bonus * zone.bonus.
+-- Elke zone = 1 referentiesheet (vault/02 Monsters/references/extra/sheet-*.webp) + 2 bazen.
 Config.Zones = {
 	{ id = "PumpkinTown", unlockPrice = 0, potion = "OrangePotion", potionPrice = 50, bonus = 1.0 },
-	{ id = "GlowWoods", unlockPrice = 500, potion = "PurplePotion", potionPrice = 600, bonus = 1.5 },
-	{ id = "MoonMeadow", unlockPrice = 5000, potion = "PinkPotion", potionPrice = 6000, bonus = 2.25 },
+	{ id = "CrystalCaves", unlockPrice = 500, potion = "PurplePotion", potionPrice = 600, bonus = 1.5 },
+	{ id = "SunnyDunes", unlockPrice = 5000, potion = "GoldPotion", potionPrice = 6000, bonus = 2.25 },
 	{ id = "FrostyPeaks", unlockPrice = 50000, potion = "BluePotion", potionPrice = 60000, bonus = 3.5 },
-	{ id = "CandyCastle", unlockPrice = 400000, potion = "GoldenPotion", potionPrice = 600000, bonus = 5.0 },
+	{ id = "LavaLand", unlockPrice = 400000, potion = "RedPotion", potionPrice = 500000, bonus = 5.0 },
+	{ id = "CandyCastle", unlockPrice = 3000000, potion = "RainbowPotion", potionPrice = 4000000, bonus = 7.5 },
 }
 
 -- Krachten: bewust weinig soorten, zodat elke kracht goed voelt.
@@ -41,9 +43,9 @@ Config.Powers = {
 	Fly = "Fly freely",
 }
 
--- 8 per zone (3 Common, 2 Uncommon, 1 Rare, 1 Epic, 1 Legendary) + 1 geheime Mythic.
+-- 9 per zone: 3 Common, 2 Uncommon, 1 Rare, 1 Epic, 1 Legendary, 1 geheime Mythic.
 Config.Monsters = {
-	-- Pumpkin Town
+	-- Pumpkin Town (eigen ontwerpen)
 	Slimey = { zone = "PumpkinTown", rarity = "Common", power = "Bounce" },
 	PumpkinPal = { zone = "PumpkinTown", rarity = "Common", power = "Roll" },
 	MiniMummy = { zone = "PumpkinTown", rarity = "Common", power = "Magnet" },
@@ -54,49 +56,147 @@ Config.Monsters = {
 	LittleWitch = { zone = "PumpkinTown", rarity = "Legendary", power = "BroomHop" },
 	PumpkinKing = { zone = "PumpkinTown", rarity = "Mythic", power = "Roll" },
 
-	-- Glow Woods
-	Shroomy = { zone = "GlowWoods", rarity = "Common", power = "Bounce" },
-	Glowbug = { zone = "GlowWoods", rarity = "Common", power = "Float" },
-	Twiggy = { zone = "GlowWoods", rarity = "Common", power = "Roll" },
-	FairyFlick = { zone = "GlowWoods", rarity = "Uncommon", power = "Glide" },
-	WolfyPup = { zone = "GlowWoods", rarity = "Uncommon", power = "Sprint" },
-	WitchKitty = { zone = "GlowWoods", rarity = "Rare", power = "BroomHop" },
-	TreeTot = { zone = "GlowWoods", rarity = "Epic", power = "Smash" },
-	WispyKing = { zone = "GlowWoods", rarity = "Legendary", power = "Fly" },
-	BloomSpirit = { zone = "GlowWoods", rarity = "Mythic", power = "Glide" },
+	-- Crystal Caves (sheet-crystal)
+	EyeOrb = { zone = "CrystalCaves", rarity = "Common", power = "Float" },
+	ChainWisp = { zone = "CrystalCaves", rarity = "Common", power = "Float" },
+	Mimic = { zone = "CrystalCaves", rarity = "Common", power = "Magnet" },
+	GlassWing = { zone = "CrystalCaves", rarity = "Uncommon", power = "Glide" },
+	ShroomElder = { zone = "CrystalCaves", rarity = "Uncommon", power = "Bounce" },
+	GeodeCrawler = { zone = "CrystalCaves", rarity = "Rare", power = "Smash" },
+	Shardback = { zone = "CrystalCaves", rarity = "Epic", power = "Sprint" },
+	RuneGolem = { zone = "CrystalCaves", rarity = "Legendary", power = "Smash" },
+	CrystalOrbit = { zone = "CrystalCaves", rarity = "Mythic", power = "Fly" },
 
-	-- Moon Meadow
-	StarBunny = { zone = "MoonMeadow", rarity = "Common", power = "Bounce" },
-	MoonMoth = { zone = "MoonMeadow", rarity = "Common", power = "Glide" },
-	Blipblob = { zone = "MoonMeadow", rarity = "Common", power = "Magnet" },
-	SleepyOwl = { zone = "MoonMeadow", rarity = "Uncommon", power = "Glide" },
-	CometPup = { zone = "MoonMeadow", rarity = "Uncommon", power = "Sprint" },
-	AstroAlien = { zone = "MoonMeadow", rarity = "Rare", power = "Float" },
-	Lunacorn = { zone = "MoonMeadow", rarity = "Epic", power = "Sprint" },
-	MoonWolf = { zone = "MoonMeadow", rarity = "Legendary", power = "Sprint" },
-	CosmicBlob = { zone = "MoonMeadow", rarity = "Mythic", power = "Fly" },
+	-- Sunny Dunes (sheet-desert)
+	Cacti = { zone = "SunnyDunes", rarity = "Common", power = "Bounce" },
+	FennecFox = { zone = "SunnyDunes", rarity = "Common", power = "Sprint" },
+	SandStinger = { zone = "SunnyDunes", rarity = "Common", power = "Roll" },
+	SandWorm = { zone = "SunnyDunes", rarity = "Uncommon", power = "Swim" },
+	CaravanCamel = { zone = "SunnyDunes", rarity = "Uncommon", power = "Sprint" },
+	DuneSerpent = { zone = "SunnyDunes", rarity = "Rare", power = "Swim" },
+	CactusGolem = { zone = "SunnyDunes", rarity = "Epic", power = "Smash" },
+	SunHawk = { zone = "SunnyDunes", rarity = "Legendary", power = "Fly" },
+	BoneDrake = { zone = "SunnyDunes", rarity = "Mythic", power = "Fly" },
 
-	-- Frosty Peaks
-	Snowpuff = { zone = "FrostyPeaks", rarity = "Common", power = "Roll" },
-	Pengoo = { zone = "FrostyPeaks", rarity = "Common", power = "IceSlide" },
-	FrostFlake = { zone = "FrostyPeaks", rarity = "Common", power = "Float" },
-	YetiYo = { zone = "FrostyPeaks", rarity = "Uncommon", power = "IceSlide" },
-	IcicleImp = { zone = "FrostyPeaks", rarity = "Uncommon", power = "Bounce" },
-	KrakenKid = { zone = "FrostyPeaks", rarity = "Rare", power = "Swim" },
-	MammothMo = { zone = "FrostyPeaks", rarity = "Epic", power = "Smash" },
-	Frostwing = { zone = "FrostyPeaks", rarity = "Legendary", power = "Fly" },
-	RainbowYeti = { zone = "FrostyPeaks", rarity = "Mythic", power = "IceSlide" },
+	-- Frosty Peaks (sheet-ice)
+	PenguinKing = { zone = "FrostyPeaks", rarity = "Common", power = "IceSlide" },
+	SnowOwl = { zone = "FrostyPeaks", rarity = "Common", power = "Glide" },
+	FrostSpider = { zone = "FrostyPeaks", rarity = "Common", power = "Bounce" },
+	FrostWolf = { zone = "FrostyPeaks", rarity = "Uncommon", power = "Sprint" },
+	IceStag = { zone = "FrostyPeaks", rarity = "Uncommon", power = "IceSlide" },
+	PolarBear = { zone = "FrostyPeaks", rarity = "Rare", power = "Smash" },
+	IceGolem = { zone = "FrostyPeaks", rarity = "Epic", power = "Smash" },
+	Yeti = { zone = "FrostyPeaks", rarity = "Legendary", power = "IceSlide" },
+	FrostDrake = { zone = "FrostyPeaks", rarity = "Mythic", power = "Fly" },
 
-	-- Candy Castle
-	GummyGrr = { zone = "CandyCastle", rarity = "Common", power = "Bounce" },
-	CupcakeVamp = { zone = "CandyCastle", rarity = "Common", power = "Glide" },
-	Lolly = { zone = "CandyCastle", rarity = "Common", power = "Smash" },
-	Mallow = { zone = "CandyCastle", rarity = "Uncommon", power = "Float" },
-	ChocoWolf = { zone = "CandyCastle", rarity = "Uncommon", power = "Sprint" },
-	Fluff = { zone = "CandyCastle", rarity = "Rare", power = "Float" },
-	PinataPal = { zone = "CandyCastle", rarity = "Epic", power = "Smash" },
-	CountCuddle = { zone = "CandyCastle", rarity = "Legendary", power = "Fly" },
-	BabyDragon = { zone = "CandyCastle", rarity = "Mythic", power = "Fly" },
+	-- Lava Land (sheet-lava)
+	LavaJelly = { zone = "LavaLand", rarity = "Common", power = "Float" },
+	EmberBat = { zone = "LavaLand", rarity = "Common", power = "Glide" },
+	EmberSpirit = { zone = "LavaLand", rarity = "Common", power = "Float" },
+	LavaTurtle = { zone = "LavaLand", rarity = "Uncommon", power = "Roll" },
+	FlameStag = { zone = "LavaLand", rarity = "Uncommon", power = "Sprint" },
+	LavaRhino = { zone = "LavaLand", rarity = "Rare", power = "Smash" },
+	LavaSerpent = { zone = "LavaLand", rarity = "Epic", power = "Swim" },
+	MagmaGolem = { zone = "LavaLand", rarity = "Legendary", power = "Smash" },
+	Phoenix = { zone = "LavaLand", rarity = "Mythic", power = "Fly" },
+
+	-- Candy Castle (sheet-candy)
+	CandySnail = { zone = "CandyCastle", rarity = "Common", power = "Magnet" },
+	CupcakeOcto = { zone = "CandyCastle", rarity = "Common", power = "Swim" },
+	CupcakeSpider = { zone = "CandyCastle", rarity = "Common", power = "Bounce" },
+	RainbowBird = { zone = "CandyCastle", rarity = "Uncommon", power = "Glide" },
+	CandyReindeer = { zone = "CandyCastle", rarity = "Uncommon", power = "Sprint" },
+	CandyShark = { zone = "CandyCastle", rarity = "Rare", power = "Swim" },
+	CandyUnicorn = { zone = "CandyCastle", rarity = "Epic", power = "Sprint" },
+	ChocoGolem = { zone = "CandyCastle", rarity = "Legendary", power = "Smash" },
+	CandyDragon = { zone = "CandyCastle", rarity = "Mythic", power = "Fly" },
+}
+
+-- Wereldbazen: 2 per zone, verslaan met je zwaard (samen met anderen).
+-- Verslaan = veel snoep + krachtbol; dropChance = kans dat je de baas zelf als monster krijgt.
+-- Referentie: vault/02 Monsters/references/extra/<ref>.webp
+Config.Bosses = {
+	JungleKing = {
+		zone = "PumpkinTown",
+		hp = 400,
+		candy = 1500,
+		power = "Smash",
+		dropChance = 0.02,
+		ref = "jungle-king",
+	},
+	SwampCroc = { zone = "PumpkinTown", hp = 300, candy = 1000, power = "Swim", dropChance = 0.02, ref = "swamp-croc" },
+	AncientGuardian = {
+		zone = "CrystalCaves",
+		hp = 3000,
+		candy = 12000,
+		power = "Smash",
+		dropChance = 0.02,
+		ref = "ancient-guardian",
+	},
+	VenomWidow = {
+		zone = "CrystalCaves",
+		hp = 2500,
+		candy = 10000,
+		power = "Bounce",
+		dropChance = 0.02,
+		ref = "venom-widow",
+	},
+	TyrantRex = {
+		zone = "SunnyDunes",
+		hp = 20000,
+		candy = 120000,
+		power = "Sprint",
+		dropChance = 0.02,
+		ref = "tyrant-rex",
+	},
+	StormGriffin = {
+		zone = "SunnyDunes",
+		hp = 18000,
+		candy = 100000,
+		power = "Fly",
+		dropChance = 0.02,
+		ref = "storm-griffin",
+	},
+	FrostMammoth = {
+		zone = "FrostyPeaks",
+		hp = 150000,
+		candy = 1200000,
+		power = "IceSlide",
+		dropChance = 0.02,
+		ref = "frost-mammoth",
+	},
+	CursedKitsune = {
+		zone = "FrostyPeaks",
+		hp = 130000,
+		candy = 1000000,
+		power = "Sprint",
+		dropChance = 0.02,
+		ref = "cursed-kitsune",
+	},
+	EmberDragon = {
+		zone = "LavaLand",
+		hp = 1000000,
+		candy = 9000000,
+		power = "Fly",
+		dropChance = 0.02,
+		ref = "ember-dragon",
+	},
+	BoneHydra = {
+		zone = "LavaLand",
+		hp = 900000,
+		candy = 8000000,
+		power = "Smash",
+		dropChance = 0.02,
+		ref = "bone-hydra",
+	},
+	KingSlime = {
+		zone = "CandyCastle",
+		hp = 7000000,
+		candy = 60000000,
+		power = "Bounce",
+		dropChance = 0.02,
+		ref = "king-slime",
+	},
 }
 
 -- Snoep in de wereld (fase 1: alleen Pumpkin Town)
@@ -193,6 +293,29 @@ Config.Creatures = {
 		size = 7,
 		speed = 6,
 		color = Color3.fromRGB(255, 95, 168),
+	},
+	-- Wereldbazen van deze zone (model in ServerStorage.Creatures; size = hoogte in studs).
+	JungleKing = {
+		hp = 400,
+		candy = 1500,
+		power = "Smash",
+		tameable = false,
+		count = 1,
+		size = 24,
+		speed = 9,
+		color = Color3.fromRGB(240, 195, 48),
+		boss = true,
+	},
+	SwampCroc = {
+		hp = 300,
+		candy = 1000,
+		power = "Swim",
+		tameable = false,
+		count = 1,
+		size = 10,
+		speed = 8,
+		color = Color3.fromRGB(125, 255, 46),
+		boss = true,
 	},
 }
 

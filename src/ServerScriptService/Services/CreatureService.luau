@@ -143,7 +143,11 @@ function CreatureService.build(kind: string, scale: number, withHumanoid: boolea
 	if custom and custom:IsA("Model") then
 		local c = custom:Clone()
 		c:ScaleTo(scale)
-		c:PivotTo(root.CFrame)
+		-- Onderkant van het model op de grond onder de romp (grond = romp - s/2 door HipHeight).
+		local bb, bsize = c:GetBoundingBox()
+		local want = root.Position - Vector3.new(0, s * 0.5, 0)
+		local have = bb.Position - Vector3.new(0, bsize.Y / 2, 0)
+		c:PivotTo(c:GetPivot() + (want - have))
 		for _, d in c:GetDescendants() do
 			if d:IsA("BasePart") then
 				d.Anchored = false
@@ -179,8 +183,11 @@ local function healthBar(model: Model, def: any): BillboardGui
 	bb.Name = "HealthBar"
 	bb.Size = UDim2.fromOffset(90, 14)
 	bb.StudsOffsetWorldSpace = Vector3.new(0, def.size * 0.75 + 1, 0)
-	bb.MaxDistance = 90
-	bb.Enabled = false
+	bb.MaxDistance = if def.boss then 250 else 90
+	bb.Enabled = def.boss == true -- bazen tonen hun balk altijd
+	if def.boss then
+		bb.Size = UDim2.fromOffset(220, 22)
+	end
 	local back = Instance.new("Frame")
 	back.Size = UDim2.fromScale(1, 1)
 	back.BackgroundColor3 = INK

@@ -49,6 +49,16 @@ function PowerController.init()
 		end
 	end)
 
+	-- Grote monsters: camera verder weg, zodat je niet in je eigen monster kijkt.
+	local function zoom()
+		local h = (player:GetAttribute("MonsterHeight") :: number?) or 0
+		local minZoom = math.max(0.5, h * 1.3)
+		player.CameraMinZoomDistance = minZoom
+		player.CameraMaxZoomDistance = math.max(128, minZoom * 3)
+	end
+	player:GetAttributeChangedSignal("MonsterHeight"):Connect(zoom)
+	zoom()
+
 	RunService.Heartbeat:Connect(function()
 		local fall = player:GetAttribute("FallSpeed") :: number?
 		if fall == nil or not holding then

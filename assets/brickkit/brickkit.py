@@ -7,6 +7,7 @@ import numpy as np
 from mathutils import Matrix, Vector
 
 PLATE = 0.4
+TRI_BUDGET = 16000  # per MeshPart
 NB4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
 
 
@@ -45,6 +46,44 @@ class Vox:
                     if px * px + py * py + pz * pz <= 1:
                         c = fn(px, py, pz) if fn else col
                         self.put(cx + x, cy + y, cz + z, c or col)
+
+    def capsule(self, a, b, r, col, r2=None, fn=None):
+        """Dikke staaf van a naar b (x, y in plates, z). r = straal in cellen (r2 = straal bij b).
+        fn(t, nx, ny, nz) -> kleur; t = 0..1 langs de staaf, n = richting vanaf de as."""
+        r2 = r if r2 is None else r2
+        P = 2.5
+        ax, ay, az = a[0], a[1] / P, a[2]
+        bx, by, bz = b[0], b[1] / P, b[2]
+        R = max(r, r2) + 1
+        dx, dy, dz = bx - ax, by - ay, bz - az
+        L2 = dx * dx + dy * dy + dz * dz or 1e-9
+        for x in range(int(min(ax, bx) - R), int(max(ax, bx) + R) + 1):
+            for yp in range(int((min(ay, by) - R) * P), int((max(ay, by) + R) * P) + 1):
+                y = (yp + 0.5) / P
+                for z in range(int(min(az, bz) - R), int(max(az, bz) + R) + 1):
+                    px, py, pz = x + 0.5 - ax, y - ay, z + 0.5 - az
+                    t = max(0.0, min(1.0, (px * dx + py * dy + pz * dz) / L2))
+                    qx, qy, qz = px - t * dx, py - t * dy, pz - t * dz
+                    rr = r + (r2 - r) * t
+                    d = math.sqrt(qx * qx + qy * qy + qz * qz)
+                    if d <= rr:
+                        c = fn(t, qx / (d or 1), qy / (d or 1), qz / (d or 1)) if fn else col
+                        self.put(x, yp, z, c or col)
+
+    def tri(self, a, b, c, col, fn=None, thick=1):
+        """Vult een driehoek (vleugelvlies). Punten (x, y in plates, z). fn(u, w) -> kleur (barycentrisch)."""
+        P = 2.5
+        A = (a[0], a[1] / P, a[2]); B = (b[0], b[1] / P, b[2]); C = (c[0], c[1] / P, c[2])
+        n = int(max(math.dist(A, B), math.dist(A, C), math.dist(B, C)) * 2.5) + 2
+        for i in range(n + 1):
+            for j in range(n + 1 - i):
+                u, w = i / n, j / n
+                x = A[0] + (B[0] - A[0]) * u + (C[0] - A[0]) * w
+                y = A[1] + (B[1] - A[1]) * u + (C[1] - A[1]) * w
+                z = A[2] + (B[2] - A[2]) * u + (C[2] - A[2]) * w
+                col2 = fn(u, w) if fn else col
+                for k in range(thick):
+                    self.put(int(math.floor(x)), int(math.floor(y * P)) + k, int(math.floor(z)), col2 or col)
 
     def bounds(self):
         xs = [k[0] for k in self.c]
@@ -323,6 +362,19 @@ def make_asset(name, vox, outdir, tex=1024, rough_mix=None, seed=1):
     highs, nb = build_high(name, vox, seed=seed, rough_mix=rough_mix)
     low = build_low(name, vox)
     center_base(highs + [low], vox)
+    # Tris-budget: Roblox weigert >20k per MeshPart; mobiel wil minder. Eerst vlakken samenvoegen, dan collapse.
+    low.data.calc_loop_triangles()
+    n = len(low.data.loop_triangles)
+    if n > TRI_BUDGET:
+        bpy.context.view_layer.objects.active = low
+        d = low.modifiers.new("Budget", "DECIMATE")
+        d.decimate_type = "COLLAPSE"
+        d.ratio = TRI_BUDGET / n
+        bpy.ops.object.select_all(action="DESELECT")
+        low.select_set(True)
+        bpy.ops.object.modifier_apply(modifier="Budget")
+        low.data.calc_loop_triangles()
+        print(name, "decimated", n, "->", len(low.data.loop_triangles))
     unwrap(low)
     bake(low, highs, outdir, tex)
     low.data.calc_loop_triangles()
@@ -335,3 +387,32 @@ def make_asset(name, vox, outdir, tex=1024, rough_mix=None, seed=1):
     low.location = (0, 0, 0)
     low.data.name = name  # Roblox noemt de MeshPart naar de mesh-data
     return low, tris, nb
+
+
+# ---------------- afwerken: klei of eindversie ----------------
+def finish(name, vox, outdir, rough=None, mode="clay", seed=3):
+    """mode "clay": grijze schil om het silhouet met de referentie te vergelijken.
+    mode "final": bricks + bake + GLB naar outdir/<name>.glb."""
+    os.makedirs(outdir, exist_ok=True)
+    for o in list(bpy.data.objects):
+        if o.name == name or o.name.startswith(name + "_"):
+            bpy.data.objects.remove(o, do_unlink=True)
+    x0, x1, y0, y1, z0, z1 = vox.bounds()
+    if mode == "clay":
+        low = build_low(name + "_clay", vox)
+        center_base([low], vox)
+        m = bpy.data.materials.get("CLAY") or bpy.data.materials.new("CLAY")
+        m.diffuse_color = (0.6, 0.6, 0.6, 1)
+        low.data.materials.append(m)
+        for o in bpy.data.objects:
+            o.hide_set(o is not low)
+        print(name, "clay cells", len(vox.c), "w", x1 - x0 + 1, "h", round((y1 - y0 + 1) * PLATE, 1), "d", z1 - z0 + 1)
+        return low
+    low, tris, nb = make_asset(name, vox, outdir, tex=1024, rough_mix=rough, seed=seed)
+    path = os.path.join(outdir, name + ".glb")
+    bpy.ops.object.select_all(action="DESELECT")
+    low.select_set(True)
+    bpy.context.view_layer.objects.active = low
+    bpy.ops.export_scene.gltf(filepath=path, use_selection=True, export_format="GLB")
+    print(name, "final tris", tris, "bricks", nb, "->", path)
+    return low

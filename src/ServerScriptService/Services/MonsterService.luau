@@ -58,6 +58,10 @@ local function clearMorph(char: Model)
 		hl:Destroy()
 	end
 	setAvatarVisible(char, true)
+	local owner = Players:GetPlayerFromCharacter(char)
+	if owner then
+		owner:SetAttribute("MonsterHeight", nil)
+	end
 end
 
 local function nameTag(char: Model, name: string, color: Color3)
@@ -191,10 +195,21 @@ local function applyMorph(player: Player, char: Model, name: string)
 		hl.OutlineColor = rarity.color
 		hl.Parent = hrp
 	end
+	-- Hoogte van het monster: naam erboven, camera schaalt mee (client leest MonsterHeight).
+	local height = 0
+	for _, m in folder:GetChildren() do
+		if m:IsA("BasePart") then
+			height = math.max(height, m.Size.Y)
+		end
+	end
+	player:SetAttribute("MonsterHeight", height > 0 and height or nil)
 	local tag = nameTag(char, name, rarity.color)
 	if tag then
 		tag.Parent = folder
 		tag.Adornee = hrp
+		if height > 0 then
+			tag.StudsOffset = Vector3.new(0, -(hum.HipHeight + hrp.Size.Y / 2) + height + 1.5, 0)
+		end
 	end
 
 	player:SetAttribute("Monster", name)
