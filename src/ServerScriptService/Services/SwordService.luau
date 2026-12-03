@@ -63,7 +63,25 @@ local function makeTool(id: string): Tool
 	handle.CFrame = CFrame.new()
 	handle.Parent = tool
 	piece(tool, handle, Vector3.new(0.45, 1.9, 0.3), 0.85, Color3.fromRGB(255, 200, 40)) -- pareerstang
-	piece(tool, handle, Vector3.new(0.25, 0.9, 4), 3.0, def.color) -- lemmet
+	local blade = piece(tool, handle, Vector3.new(0.25, 0.9, 4), 3.0, def.color) -- lemmet
+	-- Zwaaispoor: de client zet het aan tijdens de hak
+	local a0 = Instance.new("Attachment")
+	a0.Position = Vector3.new(0, 0, -1.6)
+	a0.Parent = blade
+	local a1 = Instance.new("Attachment")
+	a1.Position = Vector3.new(0, 0, 2.4)
+	a1.Parent = blade
+	local trail = Instance.new("Trail")
+	trail.Name = "SwingTrail"
+	trail.Attachment0 = a0
+	trail.Attachment1 = a1
+	trail.Lifetime = 0.16
+	trail.LightEmission = 0.8
+	trail.FaceCamera = true
+	trail.Color = ColorSequence.new(Color3.new(1, 1, 1), def.color)
+	trail.Transparency = NumberSequence.new(0.15, 1)
+	trail.Enabled = false
+	trail.Parent = blade
 	piece(tool, handle, Vector3.new(0.26, 0.5, 0.6), 5.0, Color3.new(1, 1, 1), true) -- glanzende punt
 	local pommel = piece(tool, handle, Vector3.one * 0.6, -0.8, Color3.fromRGB(255, 200, 40))
 	pommel.Shape = Enum.PartType.Ball

@@ -194,27 +194,39 @@ local function poof(pos: Vector3, color: Color3, big: boolean)
 	end)
 end
 
--- Zwaai: lemmet kort naar achter, dan snel naar voren (lokaal, via de grip van de tool).
+-- Zwaai: de greep (RightGrip) maakt een grote hakboog, met een wit spoor op het lemmet.
+-- Lokaal op elke client, dus iedereen ziet elkaars zwaai.
 local swinging: { [Tool]: boolean } = {}
 local function slash(tool: Tool)
 	if swinging[tool] then
 		return
 	end
+	local char = tool.Parent
+	local hand = char and char:FindFirstChild("RightHand")
+	local grip = hand and hand:FindFirstChild("RightGrip") :: Weld?
+	if not grip then
+		return
+	end
 	swinging[tool] = true
-	local base = tool.Grip
-	local wind = TweenService:Create(tool, TweenInfo.new(0.06), { Grip = base * CFrame.Angles(0, 0.9, 0) })
-	local cut = TweenService:Create(
-		tool,
-		TweenInfo.new(0.09, Enum.EasingStyle.Quad),
-		{ Grip = base * CFrame.Angles(0, -1.6, 0) }
-	)
-	local back = TweenService:Create(tool, TweenInfo.new(0.16, Enum.EasingStyle.Back), { Grip = base })
-	wind:Play()
-	wind.Completed:Wait()
-	cut:Play()
-	cut.Completed:Wait()
-	back:Play()
-	back.Completed:Wait()
+	local trail = tool:FindFirstChild("SwingTrail", true) :: Trail?
+	local base = grip.C0
+	local function to(cf: CFrame, secs: number, style: Enum.EasingStyle)
+		local tw = TweenService:Create(grip, TweenInfo.new(secs, style, Enum.EasingDirection.Out), { C0 = cf })
+		tw:Play()
+		tw.Completed:Wait()
+	end
+	to(base * CFrame.Angles(1.4, 0, 0.3), 0.07, Enum.EasingStyle.Quad) -- optillen
+	if trail then
+		trail.Enabled = true
+	end
+	to(base * CFrame.Angles(-1.6, 0, -0.4), 0.1, Enum.EasingStyle.Quad) -- hak
+	if trail then
+		trail.Enabled = false
+	end
+	to(base, 0.18, Enum.EasingStyle.Back) -- terug
+	if grip.Parent then
+		grip.C0 = base
+	end
 	swinging[tool] = nil
 end
 

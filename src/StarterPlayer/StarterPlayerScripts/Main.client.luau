@@ -10,6 +10,7 @@ for _, name in
 		"SoundController",
 		"UiController",
 		"TutorialController",
+		"CreatureAnimController",
 	}
 do
 	task.spawn(function()
@@ -21,4 +22,4 @@ do
 		end
 	end)
 end
-print("[BecomeAMonster] client build 2026-12-03 ui v1")
+print("[BecomeAMonster] client build 2026-12-03 polish v1")

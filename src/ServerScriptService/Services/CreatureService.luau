@@ -68,7 +68,7 @@ local function buildPlaceholder(kind: string, s: number, color: Color3, root: Ba
 	local function add(size: Vector3, offset: CFrame, col: Color3, shape: string?)
 		local p = part(model, size, c * offset, col, shape)
 		local w = Instance.new("WeldConstraint")
-		w.Part0 = root
+		w.Part0 = root -- root = het Visual-deel (zie build)
 		w.Part1 = p
 		w.Parent = p
 		return p
@@ -137,6 +137,24 @@ function CreatureService.build(kind: string, scale: number, withHumanoid: boolea
 	root.CFrame = CFrame.new()
 	root.Parent = model
 	model.PrimaryPart = root
+	-- Alles wat je ziet hangt aan "Visual", dat met een Motor6D aan de romp zit.
+	-- De client zet Motor6D.Transform voor waggelen en dobberen (lokaal, kost de server niets).
+	local visual = Instance.new("Part")
+	visual.Name = "Visual"
+	visual.Size = Vector3.one * 0.2
+	visual.Transparency = 1
+	visual.CanCollide = false
+	visual.CanQuery = false
+	visual.CanTouch = false
+	visual.Massless = true
+	visual.CFrame = root.CFrame
+	visual.Parent = model
+	local motor = Instance.new("Motor6D")
+	motor.Name = "VisualMotor"
+	motor.Part0 = root
+	motor.Part1 = visual
+	motor.Parent = root
+	local footprint = Vector3.new(s, 0, s)
 
 	local lib = ServerStorage:FindFirstChild("Creatures")
 	local custom = lib and lib:FindFirstChild(kind)
@@ -154,15 +172,34 @@ function CreatureService.build(kind: string, scale: number, withHumanoid: boolea
 				d.CanCollide = false
 				d.Massless = true
 				local w = Instance.new("WeldConstraint")
-				w.Part0 = root
+				w.Part0 = visual
 				w.Part1 = d
 				w.Parent = d
 			end
 		end
 		c.Parent = model
+		footprint = Vector3.new(bsize.X, 0, bsize.Z)
 	else
-		buildPlaceholder(kind, s, def.color, root, model)
+		buildPlaceholder(kind, s, def.color, visual, model)
 	end
+	-- Botsing: een onzichtbare doos zo breed en hoog als het dier, zodat spelers er niet door of over lopen.
+	-- Grond ligt op romp - s/2 (HipHeight); de doos begint net boven de grond.
+	local height = math.max(s * 0.85, 4.5) -- hoger dan een speler kan opstappen
+	local hitbox = Instance.new("Part")
+	hitbox.Name = "Hitbox"
+	hitbox.Size = Vector3.new(math.max(footprint.X * 0.85, 1), height, math.max(footprint.Z * 0.85, 1))
+	hitbox.CFrame = root.CFrame * CFrame.new(0, -s * 0.5 + 0.4 + height / 2, 0)
+	hitbox.Transparency = 1
+	hitbox.CanCollide = withHumanoid
+	hitbox.CanQuery = false
+	hitbox.CanTouch = false
+	hitbox.Massless = true
+	local hw = Instance.new("WeldConstraint")
+	hw.Part0 = root
+	hw.Part1 = hitbox
+	hw.Parent = hitbox
+	hitbox.Parent = model
+	model:SetAttribute("AnimScale", s)
 
 	if withHumanoid then
 		local hum = Instance.new("Humanoid")
@@ -183,7 +220,7 @@ local function healthBar(model: Model, def: any): BillboardGui
 	bb.Name = "HealthBar"
 	bb.Size = UDim2.fromOffset(90, 14)
 	bb.StudsOffsetWorldSpace = Vector3.new(0, def.size * 0.75 + 1, 0)
-	bb.MaxDistance = if def.boss then 250 else 90
+	bb.MaxDistance = if def.boss then 120 else 90
 	bb.Enabled = def.boss == true -- bazen tonen hun balk altijd
 	if def.boss then
 		bb.Size = UDim2.fromOffset(220, 22)

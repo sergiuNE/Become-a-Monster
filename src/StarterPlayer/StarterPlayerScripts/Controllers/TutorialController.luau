@@ -1,8 +1,9 @@
 --!strict
--- Tutorial voor de eerste 5 minuten (TikTok-tip): de speler weet altijd wat te doen en waarom.
--- Een gele pijl (Beam + springende pijl boven het doel) wijst de weg, een balk bovenaan zegt wat.
---   1 snoep verzamelen  ->  2 een wezen bonken met je zwaard  ->  3 brouwen bij de groene ketel
---   ->  4 de Shop openen voor een beter zwaard
+-- Tutorial voor de eerste 5 minuten, zonder tekst: gele pijlen OP DE GROND van jou naar het doel
+-- (een lichtgolf loopt erdoorheen), een springende pijl boven het doel, en voor UI-stappen een
+-- springende pijl naast de knop.
+--   1 snoep verzamelen  ->  2 zwaard vasthouden en een wezen bonken  ->  3 brouwen bij de groene ketel
+--   ->  4 de Shop openen
 -- Start vanzelf als je nog geen monster hebt; opnieuw via Settings (attribuut TutorialStep).
 
 local CollectionService = game:GetService("CollectionService")
@@ -17,23 +18,19 @@ local Net = require(ReplicatedStorage.Shared.Net)
 local player = Players.LocalPlayer
 local TutorialController = {}
 
-local ARROW_IMG = "rbxassetid://133041450497410" -- pijl uit de Folk Stud-kit
+local ARROW_IMG = "rbxassetid://133041450497410" -- pijl uit de Folk Stud-kit (wijst naar rechts)
 local YELLOW = Color3.fromRGB(255, 230, 0)
 local CANDY_GOAL = 10
-
-local STEPS = {
-	"Collect %d candy!",
-	"Hold your sword and bonk a creature!",
-	"Brew a potion at the green cauldron!",
-	"Open the Shop for a better sword!",
-}
+local PATH_COUNT = 14
+local PATH_STEP = 6 -- studs tussen pijlen
 
 local gui: ScreenGui
-local banner: TextLabel
-local beam: Beam
-local a0: Attachment
-local a1: Attachment
 local marker: BillboardGui
+local uiArrow: ImageLabel
+local path: { Part } = {}
+local pathFolder: Folder
+local rayParams = RaycastParams.new()
+rayParams.FilterType = Enum.RaycastFilterType.Exclude
 
 local function nearestTagged(tag: string, from: Vector3, filter: ((Instance) -> boolean)?): BasePart?
 	local best, bestD = nil, math.huge
@@ -55,78 +52,104 @@ local function cauldron(): BasePart?
 	return props and props:FindFirstChild("BigGreenCauldron") :: BasePart?
 end
 
-local function setBanner(text: string?)
-	banner.Visible = text ~= nil
-	if text and banner.Text ~= text then
-		banner.Text = text
-		local sc = banner:FindFirstChildOfClass("UIScale") :: UIScale
-		sc.Scale = 0.6
-		TweenService:Create(sc, TweenInfo.new(0.35, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+local function makePath()
+	pathFolder = Instance.new("Folder")
+	pathFolder.Name = "TutorialPath"
+	pathFolder.Parent = workspace
+	for i = 1, PATH_COUNT do
+		local p = Instance.new("Part")
+		p.Name = "Arrow" .. i
+		p.Anchored = true
+		p.CanCollide = false
+		p.CanQuery = false
+		p.CanTouch = false
+		p.Transparency = 1
+		p.Size = Vector3.new(4, 0.1, 4)
+		local d = Instance.new("Decal")
+		d.Face = Enum.NormalId.Top
+		d.Texture = ARROW_IMG
+		d.Color3 = YELLOW
+		d.Parent = p
+		p.Parent = pathFolder
+		path[i] = p
+	end
+end
+
+-- Pijlen over de grond van speler naar doel; ongebruikte pijlen verdwijnen onder de grond.
+local function layPath(from: Vector3, to: Vector3?)
+	local list: { Instance } = { pathFolder }
+	if player.Character then
+		table.insert(list, player.Character)
+	end
+	for _, n in { "Creatures", "Pets", "CandyDrops", "PowerOrbs" } do
+		local f = workspace:FindFirstChild(n)
+		if f then
+			table.insert(list, f)
+		end
+	end
+	rayParams.FilterDescendantsInstances = list
+	local flat = to and Vector3.new(to.X - from.X, 0, to.Z - from.Z) or Vector3.zero
+	local dist = flat.Magnitude
+	local dir = dist > 0.1 and flat.Unit or Vector3.zAxis
+	local used = 0
+	if to then
+		for i = 1, PATH_COUNT do
+			local along = 5 + (i - 1) * PATH_STEP
+			if along > dist - 3 then
+				break
+			end
+			local p = from + dir * along
+			local hit = workspace:Raycast(p + Vector3.new(0, 30, 0), Vector3.new(0, -80, 0), rayParams)
+			if hit then
+				used = i
+				-- Part -Z wijst vooruit; de afbeelding wijst naar rechts, dus 90 graden draaien
+				path[i].CFrame = CFrame.lookAt(
+					hit.Position + Vector3.new(0, 0.2, 0),
+					hit.Position + Vector3.new(0, 0.2, 0) + dir
+				) * CFrame.Angles(0, math.rad(-90), 0)
+			end
+		end
+	end
+	for i = used + 1, PATH_COUNT do
+		path[i].CFrame = CFrame.new(0, -500, 0)
 	end
 end
 
 local function pointAt(target: BasePart?)
 	local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if not target or not hrp then
-		beam.Enabled = false
+		layPath(Vector3.zero, nil)
 		marker.Enabled = false
 		return
 	end
-	a0.Parent = hrp
-	a1.Parent = target
-	a1.WorldPosition = target.Position + Vector3.new(0, target.Size.Y / 2 + 2, 0)
-	beam.Enabled = true
+	layPath(hrp.Position, target.Position)
 	marker.Adornee = target
 	marker.Enabled = true
+end
+
+-- Springende pijl naast een UI-knop (of verborgen met nil).
+local function pointAtUi(guiObject: GuiObject?)
+	if not guiObject then
+		uiArrow.Visible = false
+		return
+	end
+	local p = guiObject.AbsolutePosition + guiObject.AbsoluteSize / 2
+	uiArrow.Position = UDim2.fromOffset(p.X + guiObject.AbsoluteSize.X / 2 + 50, p.Y)
+	uiArrow.Visible = true
 end
 
 function TutorialController.init()
 	gui = Instance.new("ScreenGui")
 	gui.Name = "Tutorial"
 	gui.ResetOnSpawn = false
-	gui.DisplayOrder = 20
+	gui.DisplayOrder = 50
 	gui.Parent = player:WaitForChild("PlayerGui")
 
-	banner = Instance.new("TextLabel")
-	banner.AnchorPoint = Vector2.new(0.5, 0)
-	banner.Position = UDim2.new(0.5, 0, 0, 74)
-	banner.Size = UDim2.fromOffset(0, 46)
-	banner.AutomaticSize = Enum.AutomaticSize.X
-	banner.BackgroundTransparency = 1
-	banner.FontFace = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Heavy)
-	banner.TextSize = 34
-	banner.TextColor3 = YELLOW
-	banner.Visible = false
-	banner.Parent = gui
-	local stroke = Instance.new("UIStroke")
-	stroke.Thickness = 3.7
-	stroke.LineJoinMode = Enum.LineJoinMode.Bevel
-	stroke.Parent = banner
-	Instance.new("UIScale").Parent = banner
-
-	-- 3D-pijl: lichtgevende band van jou naar het doel, met lopende pijltjes
-	a0 = Instance.new("Attachment")
-	a1 = Instance.new("Attachment")
-	beam = Instance.new("Beam")
-	beam.Attachment0 = a0
-	beam.Attachment1 = a1
-	beam.Texture = ARROW_IMG
-	beam.TextureMode = Enum.TextureMode.Static
-	beam.TextureLength = 4
-	beam.TextureSpeed = 1.6
-	beam.Width0 = 2.2
-	beam.Width1 = 2.2
-	beam.FaceCamera = true
-	beam.LightEmission = 0.6
-	beam.Color = ColorSequence.new(YELLOW)
-	beam.Enabled = false
-	beam.Parent = workspace.Terrain
-	a0.Parent = workspace.Terrain
-	a1.Parent = workspace.Terrain
+	makePath()
 
 	-- springende pijl boven het doel
 	marker = Instance.new("BillboardGui")
-	marker.Size = UDim2.fromOffset(90, 90)
+	marker.Size = UDim2.fromOffset(100, 100)
 	marker.StudsOffset = Vector3.new(0, 5, 0)
 	marker.AlwaysOnTop = true
 	marker.Enabled = false
@@ -139,7 +162,23 @@ function TutorialController.init()
 	arrow.ImageColor3 = YELLOW
 	arrow.Parent = marker
 	TweenService:Create(arrow, TweenInfo.new(0.45, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), {
-		Position = UDim2.fromOffset(0, -18),
+		Position = UDim2.fromOffset(0, -20),
+	}):Play()
+
+	-- pijl voor UI-knoppen (wijst naar links, naar de knop)
+	uiArrow = Instance.new("ImageLabel")
+	uiArrow.AnchorPoint = Vector2.new(0.5, 0.5)
+	uiArrow.Size = UDim2.fromOffset(84, 84)
+	uiArrow.BackgroundTransparency = 1
+	uiArrow.Image = ARROW_IMG
+	uiArrow.Rotation = 180
+	uiArrow.ImageColor3 = YELLOW
+	uiArrow.Visible = false
+	uiArrow.Parent = gui
+	local bounce = Instance.new("UIScale")
+	bounce.Parent = uiArrow
+	TweenService:Create(bounce, TweenInfo.new(0.4, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), {
+		Scale = 1.2,
 	}):Play()
 
 	local candyStart = 0
@@ -163,62 +202,71 @@ function TutorialController.init()
 			setStep(1)
 		end
 	end)
-
-	-- Stap 2 klaar: zelf iets verslaan
 	Net.get("CreatureDefeated").OnClientEvent:Connect(function(_pos, _kind, _color, attacker: Player)
 		if attacker == player and player:GetAttribute("TutorialStep") == 2 then
 			setStep(3)
 		end
 	end)
-	-- Stap 3 klaar: je hebt gebrouwen (ook als je hetzelfde monster nog eens krijgt)
 	Net.get("BrewResult").OnClientEvent:Connect(function(name: string?)
 		if name and player:GetAttribute("TutorialStep") == 3 then
 			setStep(4)
-			task.delay(8, function()
-				if player:GetAttribute("TutorialStep") == 4 then
-					setStep(nil)
-				end
-			end)
+		end
+	end)
+
+	local function shopTile(): GuiObject?
+		local hud = player.PlayerGui:FindFirstChild("FolkHud")
+		return hud and hud:FindFirstChild("TileShop", true) :: GuiObject?
+	end
+
+	-- lichtgolf door de grondpijlen
+	RunService.RenderStepped:Connect(function()
+		local t = os.clock()
+		for i, p in path do
+			local d = p:FindFirstChildOfClass("Decal")
+			if d then
+				d.Transparency = 0.05 + 0.55 * (0.5 + 0.5 * math.sin(t * 7 - i * 0.9))
+			end
 		end
 	end)
 
 	local acc = 0
 	RunService.Heartbeat:Connect(function(dt)
 		acc += dt
-		if acc < 0.2 then
+		if acc < 0.15 then
 			return
 		end
 		acc = 0
 		local step = player:GetAttribute("TutorialStep") :: number?
 		local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 		if not step or not hrp then
-			setBanner(nil)
 			pointAt(nil)
+			pointAtUi(nil)
 			return
 		end
 		local candy = (player:GetAttribute("Candy") :: number?) or 0
+		pointAtUi(nil)
 		if step == 1 then
-			local got = candy - candyStart
-			if got >= CANDY_GOAL then
+			if candy - candyStart >= CANDY_GOAL then
 				setStep(2)
 				return
 			end
-			setBanner(STEPS[1]:format(CANDY_GOAL) .. ("  %d/%d"):format(math.max(0, got), CANDY_GOAL))
 			pointAt(nearestTagged("Candy", hrp.Position))
 		elseif step == 2 then
-			local holding = player.Character and player.Character:FindFirstChild("Sword")
-			setBanner(if holding then STEPS[2] else "Press 1 (or tap the sword) to hold it!")
 			pointAt(nearestTagged("Creature", hrp.Position, function(m)
 				local def = Config.Creatures[m.Name]
 				return def ~= nil and not def.boss and not m:GetAttribute("Dizzy")
 			end))
 		elseif step == 3 then
 			local price = Config.Zones[1].potionPrice
-			setBanner(if candy >= price then STEPS[3] else ("Get %d candy, then brew a potion!"):format(price))
 			pointAt(if candy >= price then cauldron() else nearestTagged("Candy", hrp.Position))
 		elseif step == 4 then
-			setBanner(STEPS[4])
 			pointAt(nil)
+			local shop = player.PlayerGui:FindFirstChild("FolkShop") :: ScreenGui?
+			if shop and shop.Enabled then
+				setStep(nil)
+			else
+				pointAtUi(shopTile())
+			end
 		end
 	end)
 end

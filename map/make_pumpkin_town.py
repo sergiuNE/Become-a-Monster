@@ -181,8 +181,8 @@ scatter("Lantern", 24, [2, 10, 2], 40, 190, [255, 220, 120])
 
 # onzichtbare grens in het water
 B = 300
-for nm, size, pos in (("BarrierN", [2 * B + 4, 120, 4], [0, 60, -B]), ("BarrierS", [2 * B + 4, 120, 4], [0, 60, B]),
-                      ("BarrierW", [4, 120, 2 * B - 4], [-B, 60, 0]), ("BarrierE", [4, 120, 2 * B - 4], [B, 60, 0])):
+for nm, size, pos in (("BarrierN", [2 * B + 4, 1000, 4], [0, 500, -B]), ("BarrierS", [2 * B + 4, 1000, 4], [0, 500, B]),
+                      ("BarrierW", [4, 1000, 2 * B - 4], [-B, 500, 0]), ("BarrierE", [4, 1000, 2 * B - 4], [B, 500, 0])):
     parts.append({"id": nm, "size": size, "pos": pos, "roles": ["boundary"], "barrier": True, "visible": False})
 
 spec = {
