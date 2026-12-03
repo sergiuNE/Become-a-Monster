@@ -324,7 +324,8 @@ def bake(low, highs, outdir, tex=1024):
     sc.render.engine = prev
     c = np.array(imgs["color"].pixels[:]).reshape(-1, 4)
     a = np.array(imgs["ao"].pixels[:]).reshape(-1, 4)[:, :1]
-    c[:, :3] *= 0.72 + 0.28 * a
+    ao = globals().get("AO_STRENGTH", 0.28)  # hoeveel AO de kleur donkerder maakt
+    c[:, :3] *= (1 - ao) + ao * a
     imgs["color"].pixels = c.ravel().tolist()
     for kind, img in imgs.items():
         img.filepath_raw = os.path.join(outdir, f"{low.name}_{kind}.png")

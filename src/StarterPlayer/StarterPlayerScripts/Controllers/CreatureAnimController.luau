@@ -1,16 +1,48 @@
 --!strict
--- Wezens en huisdieren leven: lopen = huppen + waggelen + voorover leunen, stilstaan = rustig ademen.
--- Zet alleen Motor6D.Transform van "VisualMotor" (lokaal, geen netwerk, de botsing blijft gelijk).
--- Ver weg = niet animeren (prestaties op mobiel).
+-- Wezens en huisdieren bewegen natuurlijk (alleen Motor6D.Transform van "VisualMotor", lokaal):
+--  * draaien: het lijf volgt de looprichting met een veer, i.p.v. in één frame om te klikken
+--  * lopen <-> stilstaan: zachte overgang (gewicht w), stapritme volgt de snelheid
+--  * leunen: voorover bij optrekken, opzij in bochten
+--  * rust: ademen, af en toe rondkijken en een klein sprongetje
+--  * duizelig: wiebelen; vleermuis: zweven en fladderen
+-- Ver weg = niet animeren (mobiel).
 
 local RunService = game:GetService("RunService")
 
 local CreatureAnimController = {}
 
 local MAX_DIST = 160
-type Entry = { motor: Motor6D, root: BasePart, phase: number, scale: number, flyer: boolean, seed: number }
+
+type Entry = {
+	motor: Motor6D,
+	root: BasePart,
+	scale: number,
+	flyer: boolean,
+	seed: number,
+	phase: number,
+	w: number, -- 0 = staat stil, 1 = loopt
+	yawOff: number, -- visuele draai t.o.v. de romp (veer)
+	yawVel: number,
+	lastYaw: number,
+	lastSpeed: number,
+	lean: number,
+	roll: number,
+	nextIdle: number, -- wanneer de volgende rust-actie start
+	idleKind: string?,
+	idleT: number,
+	glance: number,
+}
 
 local entries: { [Model]: Entry } = {}
+
+local function yawOf(cf: CFrame): number
+	local look = cf.LookVector
+	return math.atan2(-look.X, -look.Z)
+end
+
+local function wrap(a: number): number
+	return (a + math.pi) % (2 * math.pi) - math.pi
+end
 
 local function track(m: Instance)
 	if not m:IsA("Model") then
@@ -25,10 +57,21 @@ local function track(m: Instance)
 		entries[m] = {
 			motor = motor,
 			root = root,
-			phase = math.random() * 6,
 			scale = (m:GetAttribute("AnimScale") :: number?) or 3,
-			flyer = m.Name == "BatBuddy" or string.find(m.Name, "BatBuddy") ~= nil,
+			flyer = string.find(m.Name, "BatBuddy") ~= nil,
 			seed = math.random() * 10,
+			phase = math.random() * 6,
+			w = 0,
+			yawOff = 0,
+			yawVel = 0,
+			lastYaw = yawOf(root.CFrame),
+			lastSpeed = 0,
+			lean = 0,
+			roll = 0,
+			nextIdle = os.clock() + 1 + math.random() * 4,
+			idleKind = nil,
+			idleT = 0,
+			glance = 0,
 		}
 		m.AncestryChanged:Connect(function()
 			if not m:IsDescendantOf(workspace) then
@@ -51,38 +94,94 @@ local function watch(folderName: string)
 	end)
 end
 
+local function approach(a: number, b: number, rate: number, dt: number): number
+	return a + (b - a) * (1 - math.exp(-rate * dt))
+end
+
 function CreatureAnimController.init()
 	watch("Creatures")
 	watch("Pets")
 	RunService.RenderStepped:Connect(function(dt)
+		dt = math.min(dt, 0.05)
 		local cam = workspace.CurrentCamera.CFrame.Position
-		local t = os.clock()
+		local now = os.clock()
 		for m, e in entries do
-			local pos = e.root.Position
-			if (pos - cam).Magnitude > MAX_DIST then
+			local root = e.root
+			if (root.Position - cam).Magnitude > MAX_DIST then
 				continue
 			end
-			local v = e.root.AssemblyLinearVelocity
-			local speed = Vector3.new(v.X, 0, v.Z).Magnitude
 			local s = e.scale
+			local v = root.AssemblyLinearVelocity
+			local speed = Vector3.new(v.X, 0, v.Z).Magnitude
+
+			-- 1) draaien met een veer: als de romp omklikt, blijft het lijf eerst achter en draait dan bij
+			local yaw = yawOf(root.CFrame)
+			local turned = wrap(yaw - e.lastYaw)
+			e.lastYaw = yaw
+			e.yawOff -= turned
+			local k, damp = 60, 11
+			e.yawVel += (-k * e.yawOff - damp * e.yawVel) * dt
+			e.yawOff = math.clamp(e.yawOff + e.yawVel * dt, -1.2, 1.2)
+
+			-- 2) zachte overgang lopen/stilstaan
+			e.w = approach(e.w, if speed > 0.6 then 1 else 0, 7, dt)
+			-- 3) leunen: voorover bij optrekken, opzij in bochten
+			local accel = (speed - e.lastSpeed) / math.max(dt, 1e-3)
+			e.lastSpeed = speed
+			e.lean = approach(e.lean, math.clamp(-accel * 0.01, -0.18, 0.12) - 0.07 * e.w, 6, dt)
+			e.roll = approach(e.roll, math.clamp(e.yawVel * 0.06, -0.22, 0.22), 8, dt)
+
 			if m:GetAttribute("Dizzy") then
-				-- duizelig: wiebelen in een rondje
-				e.motor.Transform = CFrame.Angles(math.sin(t * 6) * 0.25, 0, math.cos(t * 6) * 0.25)
-			elseif e.flyer then
-				-- vleermuis: zweeft op en neer, kantelt in bochten
-				e.motor.Transform = CFrame.new(0, s * 0.35 + math.sin(t * 5 + e.seed) * s * 0.12, 0)
-					* CFrame.Angles(0, 0, math.sin(t * 10 + e.seed) * 0.12)
-			elseif speed > 0.8 then
-				-- lopen: huppen (abs-sinus), waggelen links-rechts, iets voorover
-				e.phase += dt * (4 + speed * 0.55)
-				local hop = math.abs(math.sin(e.phase)) * s * 0.14
-				local waddle = math.sin(e.phase) * 0.16
-				e.motor.Transform = CFrame.new(0, hop, 0) * CFrame.Angles(-0.08, 0, waddle)
-			else
-				-- ademen
-				local breathe = math.sin(t * 2 + e.seed) * s * 0.02
-				e.motor.Transform = CFrame.new(0, breathe, 0) * CFrame.Angles(0, math.sin(t * 0.7 + e.seed) * 0.06, 0)
+				e.motor.Transform = CFrame.Angles(math.sin(now * 6) * 0.25, 0, math.cos(now * 6) * 0.25)
+				continue
 			end
+
+			-- stapritme
+			e.phase += dt * (3 + speed * 0.6) * math.max(e.w, 0.15)
+			local hop = math.abs(math.sin(e.phase)) * s * 0.13 * e.w
+			local waddle = math.sin(e.phase) * 0.14 * e.w
+
+			-- 4) rust: ademen, rondkijken, sprongetje
+			local idleY, idleYaw = 0, 0
+			if e.w < 0.2 then
+				idleY = math.sin(now * 2.1 + e.seed) * s * 0.02
+				if not e.idleKind and now > e.nextIdle then
+					e.idleKind = if math.random() < 0.65 then "glance" else "hop"
+					e.idleT = 0
+					e.glance = (math.random() < 0.5 and -1 or 1) * (0.5 + math.random() * 0.5)
+				end
+				if e.idleKind then
+					e.idleT += dt
+					if e.idleKind == "glance" then
+						-- naar opzij kijken, even blijven, terug
+						local t = e.idleT / 1.6
+						idleYaw = e.glance * math.sin(math.min(t, 1) * math.pi)
+						if t >= 1 then
+							e.idleKind = nil
+						end
+					else
+						local t = e.idleT / 0.45
+						idleY += math.sin(math.min(t, 1) * math.pi) * s * 0.3
+						if t >= 1 then
+							e.idleKind = nil
+						end
+					end
+					if not e.idleKind then
+						e.nextIdle = now + 2 + math.random() * 5
+					end
+				end
+			else
+				e.idleKind = nil
+			end
+
+			local y = hop + idleY
+			if e.flyer then
+				y = s * 0.35 + math.sin(now * 5 + e.seed) * s * 0.12
+				waddle = math.sin(now * 11 + e.seed) * 0.1
+			end
+			e.motor.Transform = CFrame.new(0, y, 0)
+				* CFrame.Angles(0, e.yawOff + idleYaw, 0)
+				* CFrame.Angles(e.lean, 0, waddle + e.roll)
 		end
 	end)
 end

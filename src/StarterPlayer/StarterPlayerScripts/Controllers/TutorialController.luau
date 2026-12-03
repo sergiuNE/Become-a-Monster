@@ -214,8 +214,8 @@ function TutorialController.init()
 	end)
 
 	local function shopTile(): GuiObject?
-		local hud = player.PlayerGui:FindFirstChild("FolkHud")
-		return hud and hud:FindFirstChild("TileShop", true) :: GuiObject?
+		local hud = player.PlayerGui:FindFirstChild("Hud")
+		return hud and hud:FindFirstChild("BtnShop", true) :: GuiObject?
 	end
 
 	-- lichtgolf door de grondpijlen

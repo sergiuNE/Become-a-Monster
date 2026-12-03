@@ -7,6 +7,7 @@ import bpy, math, os, random
 ROOT = r"C:\Users\user1\Desktop\Extras\Roblox\Become-a-Monster\assets"
 exec(open(os.path.join(ROOT, "brickkit", "brickkit.py"), encoding="utf-8").read())
 MODE = globals().get("MODE", "clay")
+AO_STRENGTH = 0.12  # zwaarden: fel, weinig schaduw in de kleur
 SWORD = globals().get("SWORD") or os.environ.get("SWORD", "WoodenSword")
 OUT = os.path.join(ROOT, "models", "swords", "out")
 rnd = random.Random(hash(SWORD) % 1000)
@@ -31,16 +32,22 @@ def disc_xy(v, cx, cc, r, z0, z1, fn):
 
 
 def blade(v, c0, c1, half, z0, z1, fn, tip=4.0):
-    """recht lemmet met punt; fn(x, c, edge) -> kleur"""
+    """lemmet met snijkanten (dun aan de rand, dik in het midden) en een lange spitse punt; fn(x, c, edge) -> kleur"""
+    tip = tip * 1.7
+    zc = (z0 + z1) / 2
     for yp in range(int(c0 * P), int(c1 * P)):
         c = yp / P
-        h = half if c < c1 - tip else half * max(0.0, (c1 - c) / tip)
+        h = half if c < c1 - tip else half * max(0.0, (c1 - c) / tip) ** 0.85
         for x in range(-int(math.ceil(h)), int(math.ceil(h))):
-            if abs(x + 0.5) > h + 0.01:
+            d = abs(x + 0.5)
+            if d > h + 0.01:
                 continue
-            edge = abs(x + 0.5) >= h - 1.0
+            edge = d >= h - 1.0
+            # snijkant: buitenste rij is maar 1 cel dik, daarbinnen 2, kern vol
+            thick = (z1 - z0) / 2 if d < h - 2 else (1 if d >= h - 1 else max(1, (z1 - z0) / 2 - 1))
             for z in range(z0, z1):
-                v.put(x, yp, z, fn(x, c, edge))
+                if abs(z + 0.5 - zc) <= thick:
+                    v.put(x, yp, z, fn(x, c, edge))
 
 
 def grip(v, col, alt=None, r=1):
@@ -52,7 +59,7 @@ def grip(v, col, alt=None, r=1):
 
 # ------------------------------------------------------------------ de zwaarden
 def wooden(v):
-    W, W2, W3, DARK = "#a8642f", "#8c4f22", "#c27a3e", "#5a3216"
+    W, W2, W3, DARK = "#c4702a", "#9c561c", "#e08d3c", "#5a3216"
     B(-2, 2, 0, 3, -2, 2, "#e0a72e", v)  # gouden pommel
     grip(v, "#5a3a22", "#3e2716")
     B(-6, 6, 12, 14.5, -2, 2, DARK, v)
@@ -71,7 +78,7 @@ def wooden(v):
 
 
 def candy_cane(v):
-    RED, WHITE, MINT, MINT_D = "#e8203a", "#fbf7f2", "#7fe0bf", "#5cc7a4"
+    RED, WHITE, MINT, MINT_D = "#ff1030", "#fbf7f2", "#3dffc0", "#18d99a"
     v.ellipsoid(0, int(1.5 * P), 0, 1.8, 4, 1.8, "#ff3fa8!")  # roze edelsteen
     grip(v, MINT, MINT_D)
     # strik-pareerstang: twee kegels + midden, met witte strepen
@@ -97,7 +104,7 @@ def candy_cane(v):
 
 
 def lollipop(v):
-    GOLD, GOLD_D, PU, PU_L, PU_D, PINK = "#f2c02c", "#c9921a", "#b065e8", "#d9a6ff", "#8a44c7", "#ff5ad1"
+    GOLD, GOLD_D, PU, PU_L, PU_D, PINK = "#ffc814", "#c9921a", "#b23dff", "#e7b8ff", "#8418e0", "#ff5ad1"
     B(-2, 2, 0, 3, -2, 2, "#ff2bd6!", v)  # magenta kubus
     grip(v, GOLD, GOLD_D, r=1)
     # pareerstang: gouden midden met swirl + vlindervleugels
@@ -117,7 +124,7 @@ def lollipop(v):
 
 
 def star_blade(v):
-    GOLD, GOLD_L, NAVY, NAVY_D = "#f2c02c", "#ffe16a", "#1b2a6b", "#121b4a"
+    GOLD, GOLD_L, NAVY, NAVY_D = "#ffc814", "#ffe16a", "#1430b8", "#0c1f8a"
     # gouden ster als pommel en als pareerstang
     def star(cc, R, z0, z1):
         def fn(dx, dy, d):
@@ -141,7 +148,7 @@ def star_blade(v):
 
 
 def frost_fang(v):
-    ICE, ICE_L, WHITE, SNOW = "#9fdcff", "#d6f1ff", "#f2fbff", "#e6eef5"
+    ICE, ICE_L, WHITE, SNOW = "#5fd0ff", "#bff0ff", "#f2fbff", "#e6eef5"
     v.ellipsoid(0, int(1.5 * P), 0, 1.8, 4, 1.8, "#3ff2ff!")
     grip(v, ICE, ICE_L)
     # besneeuwde pareerstang (breed, plat, met rijp)
@@ -179,7 +186,7 @@ def lava_edge(v):
 
 
 def galaxy_blade(v):
-    GOLD, GOLD_D = "#f2c02c", "#c9921a"
+    GOLD, GOLD_D = "#ffc814", "#c9921a"
     COLS = ["#3b2a8c", "#5a32b8", "#2a3c9c", "#8a3fd1", "#c25ad8"]
     # planeet met ring als pommel
     v.ellipsoid(0, int(1.5 * P), 0, 2, 5, 2, "#5a32b8")
@@ -207,7 +214,7 @@ def galaxy_blade(v):
 
 
 def rainbow_dragon(v):
-    GOLD, GOLD_L, GOLD_D = "#f2c02c", "#ffd84a", "#c9921a"
+    GOLD, GOLD_L, GOLD_D = "#ffc814", "#ffd84a", "#c9921a"
     RAIN = ["#7a3dd6", "#3b6cff", "#2fc4ff", "#3ccf4e", "#ffe03a", "#ff9a1f", "#ff2e2e"]
     B(-2, 2, 0, 3, -2, 2, GOLD_D, v)
     grip(v, GOLD, GOLD_D)

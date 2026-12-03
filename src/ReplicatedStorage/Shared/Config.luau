@@ -271,6 +271,28 @@ Config.SwordModels = {
 	},
 }
 
+-- UI-iconen (FOLK Icon Pack + eigen Blender-renders in assets/ui/icons). Monsters zonder portret
+-- tonen hun silhouet-icoon.
+Config.Icons = {
+	candy = "rbxassetid://113881776417137",
+	shop = "rbxassetid://73121518268799",
+	book = "rbxassetid://94938962984070",
+	settings = "rbxassetid://88683517043966",
+	invite = "rbxassetid://114343693689731",
+	pets = "rbxassetid://100470246397956",
+	gift = "rbxassetid://122625875420586",
+	quests = "rbxassetid://99743600364014",
+	spin = "rbxassetid://100909908902731",
+	codes = "rbxassetid://71005784686601",
+	trophy = "rbxassetid://96313779922035",
+	plus = "rbxassetid://76788276068940",
+	potion = "rbxassetid://115248593974480",
+	portraits = {
+		Slimey = "rbxassetid://136850256539793",
+		PumpkinKing = "rbxassetid://124415817897211",
+	},
+}
+
 Config.Combat = {
 	reach = 10, -- studs vanaf je romp
 	arcDot = 0.2, -- hoe ver opzij nog raak is (1 = recht vooruit, 0 = 90 graden)

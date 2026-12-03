@@ -97,7 +97,7 @@ local function indexCfg(): any
 					id = name,
 					name = pretty(name),
 					rarity = def.rarity,
-					art = M.ART.star,
+					art = Config.Icons.portraits[name] or Config.Icons.book,
 					found = (state.owned[name] or 0) > 0,
 					desc = Config.Powers[def.power] or def.power,
 					stats = {
@@ -206,14 +206,6 @@ function UiController.init()
 	for _, g in { shop, index, settings } do
 		g.Enabled = false
 	end
-	local hud = M.hud(pg, {
-		buttons = {
-			{ label = "Shop", icon = M.ART.shop, color = M.COLOR.hudShop, opens = "FolkShop" },
-			{ label = "Monsters", icon = M.ART.star, color = M.COLOR.pink, opens = "FolkIndex" },
-			{ label = "Settings", icon = M.ART.star, color = M.COLOR.hudBlue, opens = "FolkSettings" },
-		},
-	})
-
 	M.live(shop, {
 		buy = function(id: string)
 			Net.get("BuySword"):FireServer(id)
@@ -246,8 +238,20 @@ function UiController.init()
 			end
 		end,
 	})
-	M.hudLive(hud, { FolkShop = shop, FolkIndex = index, FolkSettings = settings })
-	UiController.hud = hud
+	-- Openen/sluiten vanuit de HUD: één scherm tegelijk.
+	local screens = { FolkShop = shop, FolkIndex = index, FolkSettings = settings }
+	function UiController.toggle(name: string)
+		local target = screens[name]
+		local opening = target and not target.Enabled
+		for k, g in screens do
+			if k ~= name and g.Enabled then
+				M.show(g, false)
+			end
+		end
+		if target then
+			M.show(target, opening)
+		end
+	end
 	UiController.screens = { shop = shop, index = index }
 
 	Net.get("StateSync").OnClientEvent:Connect(function(s: any)
