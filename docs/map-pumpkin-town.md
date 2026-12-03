@@ -1,0 +1,40 @@
+# Pumpkin Town (hub)
+
+Eiland van smooth terrain in water, gebouwd uit `map/pumpkin_town.json` (gegenereerd door `map/make_pumpkin_town.py`).
+Coordinaten in studs, hub-midden = (0, 0). Hoogtes zonder lift; in Studio + 8 (lift) + ~2 (terreinoppervlak).
+
+| Plek | x, z | Pad-hoogte | Prop |
+|---|---|---|---|
+| Plein + spawn | 0, 0 | 68 | Fountain (x1.5), Chest, 2x Leaderboard, 8 pompoenen |
+| Potion Lab | 0, -135 | 88 | PotionLab, LabCauldron (x0.7) |
+| Monster Gallery | 135, -10 | 64 | Gallery, 9 Pedestals |
+| Big Cauldron | -140, -20 | 60 | BigCauldron, 7 pompoenen (eindpunt roltrack) |
+| Shop | 0, 125 | 64 | ShopStall |
+| Pumpkin Hill (roltrack start) | -125, 120 | 120 | RollStart-platform |
+| Poort Glow Woods | -205, 0 | 48 | GateArch |
+| Poort Moon Meadow | 0, -215 | 48 | GateArch |
+| Poort Frosty Peaks | 210, 0 | 48 | GateArch |
+| Poort Candy Castle | 150, 150 | 48 | GateArch |
+| Brug naar de stad (fase 2) | -60, 195 | 48 | placeholder-part |
+
+Verder: 14 huizen (3 kleuren), 30 herfstbomen, 24 lantaarns, onzichtbare grens op +-300.
+
+## Bouwen
+1. `python map/make_pumpkin_town.py` (twee keer bij terreinwijzigingen: de props lezen de hoogtes van de vorige run)
+2. `python <roblox-map>/scripts/build_map.py map/pumpkin_town.json --out map/build` (bewijst de map)
+3. `python map/to_studio.py` (schrijft `src/ServerStorage/MapData/`)
+4. Rojo verbonden, dan in Studio via MCP:
+   `require(game.ServerStorage.MapBuilder:Clone()).Build("PumpkinTown")`, wachten op terrein, dan `.Dress("PumpkinTown")`
+
+## Props
+Brick-props: `assets/models/pumpkin_town/props.py` + `assets/brickkit/brickkit.py`, export `pumpkin_town_props.glb`
+(eenmalig importeren in Studio; de builder zet ze in `ServerStorage.PropMeshes`). Driehoeken per prop: `assets/models/pumpkin_town/meshes.json`.
+
+## Performance (gemeten 3 dec 2026)
+105 MeshParts, 17 unieke meshes, ongeveer 17k driehoeken aan unieke geometrie, 28 PointLights (zonder schaduw), 16 parts.
+
+## Open
+- Kale steile terreinwanden (T8): brick-rotsen erop.
+- Echte potion-flesjes als prop (nu weggelaten).
+- Roltrack zelf en de activiteiten (deel Kernlus).
+- Brug naar de stad als echte brug.

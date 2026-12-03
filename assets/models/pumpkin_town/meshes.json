@@ -1,0 +1,138 @@
+{
+ "Fountain": {
+  "tris": 2420,
+  "size_studs": [
+   26.0,
+   18.8,
+   26.0
+  ]
+ },
+ "PotionLab": {
+  "tris": 2890,
+  "size_studs": [
+   30.0,
+   43.2,
+   30.0
+  ]
+ },
+ "HousePurple": {
+  "tris": 480,
+  "size_studs": [
+   23.0,
+   23.2,
+   21.0
+  ]
+ },
+ "HouseOrange": {
+  "tris": 480,
+  "size_studs": [
+   23.0,
+   23.2,
+   21.0
+  ]
+ },
+ "HouseTeal": {
+  "tris": 480,
+  "size_studs": [
+   23.0,
+   23.2,
+   21.0
+  ]
+ },
+ "LabCauldron": {
+  "tris": 1248,
+  "size_studs": [
+   16.0,
+   10.8,
+   16.0
+  ]
+ },
+ "BigCauldron": {
+  "tris": 2766,
+  "size_studs": [
+   24.0,
+   16.0,
+   24.0
+  ]
+ },
+ "TreeAutumn1": {
+  "tris": 2612,
+  "size_studs": [
+   20.0,
+   26.8,
+   22.0
+  ]
+ },
+ "TreeAutumn2": {
+  "tris": 2458,
+  "size_studs": [
+   19.0,
+   26.8,
+   20.0
+  ]
+ },
+ "Lantern": {
+  "tris": 52,
+  "size_studs": [
+   5.0,
+   9.6,
+   3.0
+  ]
+ },
+ "Pumpkin": {
+  "tris": 176,
+  "size_studs": [
+   6.0,
+   4.8,
+   6.0
+  ]
+ },
+ "GateArch": {
+  "tris": 312,
+  "size_studs": [
+   30.0,
+   26.8,
+   6.0
+  ]
+ },
+ "Gallery": {
+  "tris": 498,
+  "size_studs": [
+   48.0,
+   26.8,
+   34.0
+  ]
+ },
+ "ShopStall": {
+  "tris": 222,
+  "size_studs": [
+   22.0,
+   18.0,
+   11.0
+  ]
+ },
+ "Chest": {
+  "tris": 82,
+  "size_studs": [
+   10.0,
+   7.2,
+   8.0
+  ]
+ },
+ "Leaderboard": {
+  "tris": 82,
+  "size_studs": [
+   22.0,
+   21.6,
+   3.0
+  ]
+ },
+ "Pedestal": {
+  "tris": 44,
+  "size_studs": [
+   6.0,
+   4.8,
+   6.0
+  ]
+ }
+}

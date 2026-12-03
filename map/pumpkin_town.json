@@ -1,0 +1,3301 @@
+{
+ "name": "PumpkinTown",
+ "profile": "default",
+ "note": "Hub van Become a Monster, fase 1. Gegenereerd door map/make_pumpkin_town.py, niet met de hand aanpassen.",
+ "volume": {
+  "bounds": [
+   [
+    -300,
+    -40,
+    -300
+   ],
+   [
+    300,
+    220,
+    300
+   ]
+  ],
+  "killPlane": -60,
+  "lift": 8
+ },
+ "terrain": {
+  "size": [
+   768,
+   768
+  ],
+  "seed": 31,
+  "seaFloor": -30,
+  "tide": {
+   "low": 40,
+   "high": 40,
+   "periodSeconds": 600
+  },
+  "landforms": [
+   {
+    "name": "island",
+    "center": [
+     0,
+     0
+    ],
+    "radius": [
+     235,
+     225
+    ],
+    "lobes": 5,
+    "lobeAmp": 0.12,
+    "rough": 5,
+    "profile": [
+     [
+      -90,
+      -12
+     ],
+     [
+      -35,
+      30
+     ],
+     [
+      0,
+      41
+     ],
+     [
+      26,
+      45
+     ],
+     [
+      46,
+      48
+     ],
+     [
+      70,
+      58
+     ],
+     [
+      130,
+      66
+     ],
+     [
+      240,
+      72
+     ]
+    ]
+   },
+   {
+    "name": "labrise",
+    "center": [
+     0,
+     -135
+    ],
+    "radius": 60,
+    "rough": 2,
+    "blend": 8,
+    "profile": [
+     [
+      0,
+      62
+     ],
+     [
+      22,
+      84
+     ],
+     [
+      60,
+      88
+     ]
+    ]
+   },
+   {
+    "name": "pumpkinhill",
+    "center": [
+     -125,
+     120
+    ],
+    "radius": 70,
+    "rough": 3,
+    "blend": 8,
+    "profile": [
+     [
+      0,
+      60
+     ],
+     [
+      45,
+      112
+     ],
+     [
+      90,
+      122
+     ]
+    ]
+   },
+   {
+    "name": "nwridge",
+    "center": [
+     -135,
+     -115
+    ],
+    "radius": 85,
+    "rough": 4,
+    "blend": 10,
+    "profile": [
+     [
+      0,
+      62
+     ],
+     [
+      40,
+      108
+     ],
+     [
+      120,
+      114
+     ]
+    ]
+   },
+   {
+    "name": "eastknoll",
+    "center": [
+     150,
+     80
+    ],
+    "radius": 62,
+    "rough": 2,
+    "blend": 6,
+    "profile": [
+     [
+      0,
+      58
+     ],
+     [
+      18,
+      80
+     ],
+     [
+      70,
+      82
+     ]
+    ]
+   }
+  ],
+  "pads": [
+   {
+    "name": "Plaza",
+    "center": [
+     0,
+     0
+    ],
+    "radius": 48,
+    "height": 68,
+    "material": "Cobblestone",
+    "reason": "vlakke grond voor Plaza"
+   },
+   {
+    "name": "PotionLab",
+    "center": [
+     0,
+     -135
+    ],
+    "radius": 34,
+    "height": 88,
+    "material": "Cobblestone",
+    "reason": "vlakke grond voor PotionLab"
+   },
+   {
+    "name": "Gallery",
+    "center": [
+     135,
+     -10
+    ],
+    "radius": 36,
+    "height": 64,
+    "material": "Cobblestone",
+    "reason": "vlakke grond voor Gallery"
+   },
+   {
+    "name": "Cauldron",
+    "center": [
+     -140,
+     -20
+    ],
+    "radius": 30,
+    "height": 60,
+    "material": "Cobblestone",
+    "reason": "vlakke grond voor Cauldron"
+   },
+   {
+    "name": "Shop",
+    "center": [
+     0,
+     125
+    ],
+    "radius": 22,
+    "height": 64,
+    "material": "Cobblestone",
+    "reason": "vlakke grond voor Shop"
+   },
+   {
+    "name": "HillTop",
+    "center": [
+     -125,
+     120
+    ],
+    "radius": 16,
+    "height": 120,
+    "material": "Cobblestone",
+    "reason": "vlakke grond voor HillTop"
+   },
+   {
+    "name": "GateGlow",
+    "center": [
+     -205,
+     0
+    ],
+    "radius": 16,
+    "height": 48,
+    "material": "Cobblestone",
+    "reason": "vlakke grond voor GateGlow"
+   },
+   {
+    "name": "GateMoon",
+    "center": [
+     0,
+     -215
+    ],
+    "radius": 16,
+    "height": 48,
+    "material": "Cobblestone",
+    "reason": "vlakke grond voor GateMoon"
+   },
+   {
+    "name": "GateFrost",
+    "center": [
+     210,
+     0
+    ],
+    "radius": 16,
+    "height": 48,
+    "material": "Cobblestone",
+    "reason": "vlakke grond voor GateFrost"
+   },
+   {
+    "name": "GateCandy",
+    "center": [
+     150,
+     150
+    ],
+    "radius": 16,
+    "height": 48,
+    "material": "Cobblestone",
+    "reason": "vlakke grond voor GateCandy"
+   },
+   {
+    "name": "CityBridge",
+    "center": [
+     -60,
+     195
+    ],
+    "radius": 14,
+    "height": 48,
+    "material": "Cobblestone",
+    "reason": "vlakke grond voor CityBridge"
+   }
+  ],
+  "paths": [
+   {
+    "name": "ToLab",
+    "points": [
+     [
+      0,
+      -46
+     ],
+     [
+      0,
+      -80
+     ],
+     [
+      0,
+      -102
+     ]
+    ],
+    "width": 16,
+    "maxGrade": 24
+   },
+   {
+    "name": "ToGallery",
+    "points": [
+     [
+      46,
+      -4
+     ],
+     [
+      80,
+      -8
+     ],
+     [
+      100,
+      -10
+     ]
+    ],
+    "width": 14,
+    "maxGrade": 24
+   },
+   {
+    "name": "ToCauldron",
+    "points": [
+     [
+      -46,
+      -6
+     ],
+     [
+      -80,
+      -14
+     ],
+     [
+      -112,
+      -20
+     ]
+    ],
+    "width": 14,
+    "maxGrade": 24
+   },
+   {
+    "name": "ToShop",
+    "points": [
+     [
+      0,
+      46
+     ],
+     [
+      0,
+      80
+     ],
+     [
+      0,
+      104
+     ]
+    ],
+    "width": 14,
+    "maxGrade": 24
+   },
+   {
+    "name": "ToGlow",
+    "points": [
+     [
+      -170,
+      -16
+     ],
+     [
+      -190,
+      -6
+     ],
+     [
+      -195,
+      0
+     ]
+    ],
+    "width": 12,
+    "maxGrade": 24
+   },
+   {
+    "name": "ToMoon",
+    "points": [
+     [
+      0,
+      -168
+     ],
+     [
+      0,
+      -190
+     ],
+     [
+      0,
+      -200
+     ]
+    ],
+    "width": 12,
+    "maxGrade": 24
+   },
+   {
+    "name": "ToFrost",
+    "points": [
+     [
+      170,
+      -8
+     ],
+     [
+      190,
+      -2
+     ],
+     [
+      196,
+      0
+     ]
+    ],
+    "width": 12,
+    "maxGrade": 24
+   },
+   {
+    "name": "ToCandy",
+    "points": [
+     [
+      34,
+      34
+     ],
+     [
+      80,
+      80
+     ],
+     [
+      120,
+      122
+     ],
+     [
+      138,
+      138
+     ]
+    ],
+    "width": 12,
+    "maxGrade": 24
+   },
+   {
+    "name": "ToHill",
+    "points": [
+     [
+      -34,
+      34
+     ],
+     [
+      -70,
+      60
+     ],
+     [
+      -100,
+      92
+     ],
+     [
+      -112,
+      108
+     ]
+    ],
+    "width": 12,
+    "maxGrade": 24
+   },
+   {
+    "name": "ToCity",
+    "points": [
+     [
+      -20,
+      44
+     ],
+     [
+      -35,
+      110
+     ],
+     [
+      -50,
+      160
+     ],
+     [
+      -56,
+      182
+     ]
+    ],
+    "width": 12,
+    "maxGrade": 24
+   }
+  ],
+  "zones": [
+   {
+    "name": "Plaza",
+    "center": [
+     0,
+     0
+    ],
+    "radius": 12
+   },
+   {
+    "name": "PotionLab",
+    "center": [
+     0,
+     -135
+    ],
+    "radius": 12
+   },
+   {
+    "name": "Gallery",
+    "center": [
+     135,
+     -10
+    ],
+    "radius": 12
+   },
+   {
+    "name": "Cauldron",
+    "center": [
+     -140,
+     -20
+    ],
+    "radius": 12
+   },
+   {
+    "name": "Shop",
+    "center": [
+     0,
+     125
+    ],
+    "radius": 12
+   },
+   {
+    "name": "HillTop",
+    "center": [
+     -125,
+     120
+    ],
+    "radius": 12
+   },
+   {
+    "name": "GateGlow",
+    "center": [
+     -205,
+     0
+    ],
+    "radius": 12
+   },
+   {
+    "name": "GateMoon",
+    "center": [
+     0,
+     -215
+    ],
+    "radius": 12
+   },
+   {
+    "name": "GateFrost",
+    "center": [
+     210,
+     0
+    ],
+    "radius": 12
+   },
+   {
+    "name": "GateCandy",
+    "center": [
+     150,
+     150
+    ],
+    "radius": 12
+   },
+   {
+    "name": "CityBridge",
+    "center": [
+     -60,
+     195
+    ],
+    "radius": 12
+   }
+  ]
+ },
+ "parts": [
+  {
+   "size": [
+    26,
+    6,
+    26
+   ],
+   "pos": [
+    0,
+    73.0,
+    0
+   ],
+   "id": "FountainBase",
+   "shape": "cylinder",
+   "roles": [
+    "landmark"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    140,
+    30
+   ],
+   "material": "SmoothPlastic"
+  },
+  {
+   "size": [
+    12,
+    12,
+    12
+   ],
+   "pos": [
+    0,
+    82.0,
+    0
+   ],
+   "id": "FountainPumpkin",
+   "shape": "ball",
+   "roles": [
+    "landmark"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    120,
+    0
+   ],
+   "material": "SmoothPlastic"
+  },
+  {
+   "size": [
+    8,
+    6,
+    6
+   ],
+   "pos": [
+    -26,
+    73.0,
+    22
+   ],
+   "id": "DailyChest",
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    200,
+    40
+   ]
+  },
+  {
+   "size": [
+    20,
+    19,
+    4
+   ],
+   "pos": [
+    -30,
+    79.5,
+    -30
+   ],
+   "id": "Leaderboard1",
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "yaw": 45,
+   "color": [
+    120,
+    60,
+    200
+   ]
+  },
+  {
+   "size": [
+    20,
+    19,
+    4
+   ],
+   "pos": [
+    30,
+    79.5,
+    -30
+   ],
+   "id": "Leaderboard2",
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "yaw": -45,
+   "color": [
+    120,
+    60,
+    200
+   ]
+  },
+  {
+   "size": [
+    40,
+    34,
+    34
+   ],
+   "pos": [
+    0,
+    107.0,
+    -141
+   ],
+   "id": "PotionLabHouse",
+   "roles": [
+    "landmark"
+   ],
+   "decor": true,
+   "color": [
+    110,
+    50,
+    170
+   ]
+  },
+  {
+   "size": [
+    16,
+    10,
+    16
+   ],
+   "pos": [
+    22,
+    95.0,
+    -117
+   ],
+   "id": "BigGreenCauldron",
+   "shape": "cylinder",
+   "roles": [
+    "landmark"
+   ],
+   "decor": true,
+   "color": [
+    40,
+    40,
+    60
+   ]
+  },
+  {
+   "size": [
+    48,
+    22,
+    34
+   ],
+   "pos": [
+    143,
+    77.0,
+    -10
+   ],
+   "id": "GalleryHall",
+   "roles": [
+    "landmark"
+   ],
+   "decor": true,
+   "color": [
+    240,
+    230,
+    210
+   ]
+  },
+  {
+   "size": [
+    28,
+    16,
+    28
+   ],
+   "pos": [
+    -146,
+    70.0,
+    -20
+   ],
+   "id": "BigCauldron",
+   "shape": "cylinder",
+   "roles": [
+    "landmark"
+   ],
+   "decor": true,
+   "color": [
+    50,
+    40,
+    70
+   ]
+  },
+  {
+   "size": [
+    22,
+    14,
+    14
+   ],
+   "pos": [
+    0,
+    73.0,
+    131
+   ],
+   "id": "ShopStall",
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    90,
+    60
+   ]
+  },
+  {
+   "size": [
+    12,
+    1,
+    12
+   ],
+   "pos": [
+    -125,
+    122.5,
+    120
+   ],
+   "id": "RollStart",
+   "roles": [
+    "activity"
+   ],
+   "color": [
+    255,
+    170,
+    0
+   ]
+  },
+  {
+   "size": [
+    26,
+    24,
+    4
+   ],
+   "pos": [
+    -205,
+    62.0,
+    0
+   ],
+   "id": "GateGlowArch",
+   "roles": [
+    "gate"
+   ],
+   "decor": true,
+   "yaw": 90,
+   "color": [
+    255,
+    60,
+    60
+   ],
+   "solid": false
+  },
+  {
+   "size": [
+    26,
+    24,
+    4
+   ],
+   "pos": [
+    0,
+    62.0,
+    -215
+   ],
+   "id": "GateMoonArch",
+   "roles": [
+    "gate"
+   ],
+   "decor": true,
+   "yaw": 0,
+   "color": [
+    255,
+    60,
+    60
+   ],
+   "solid": false
+  },
+  {
+   "size": [
+    26,
+    24,
+    4
+   ],
+   "pos": [
+    210,
+    62.0,
+    0
+   ],
+   "id": "GateFrostArch",
+   "roles": [
+    "gate"
+   ],
+   "decor": true,
+   "yaw": 90,
+   "color": [
+    255,
+    60,
+    60
+   ],
+   "solid": false
+  },
+  {
+   "size": [
+    26,
+    24,
+    4
+   ],
+   "pos": [
+    150,
+    62.0,
+    150
+   ],
+   "id": "GateCandyArch",
+   "roles": [
+    "gate"
+   ],
+   "decor": true,
+   "yaw": 45,
+   "color": [
+    255,
+    60,
+    60
+   ],
+   "solid": false
+  },
+  {
+   "size": [
+    14,
+    3,
+    30
+   ],
+   "pos": [
+    -60,
+    51.5,
+    195
+   ],
+   "id": "CityBridgeGate",
+   "roles": [
+    "gate"
+   ],
+   "decor": true,
+   "yaw": -40,
+   "color": [
+    140,
+    90,
+    50
+   ]
+  },
+  {
+   "id": "PumpkinPlaza1",
+   "size": [
+    4,
+    4,
+    4
+   ],
+   "pos": [
+    18.6,
+    72.0,
+    3.8
+   ],
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    120,
+    0
+   ]
+  },
+  {
+   "id": "PumpkinPlaza2",
+   "size": [
+    4,
+    4,
+    4
+   ],
+   "pos": [
+    10.5,
+    72.0,
+    15.8
+   ],
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    120,
+    0
+   ]
+  },
+  {
+   "id": "PumpkinPlaza3",
+   "size": [
+    4,
+    4,
+    4
+   ],
+   "pos": [
+    -3.8,
+    72.0,
+    18.6
+   ],
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    120,
+    0
+   ]
+  },
+  {
+   "id": "PumpkinPlaza4",
+   "size": [
+    4,
+    4,
+    4
+   ],
+   "pos": [
+    -15.8,
+    72.0,
+    10.5
+   ],
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    120,
+    0
+   ]
+  },
+  {
+   "id": "PumpkinPlaza5",
+   "size": [
+    4,
+    4,
+    4
+   ],
+   "pos": [
+    -18.6,
+    72.0,
+    -3.8
+   ],
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    120,
+    0
+   ]
+  },
+  {
+   "id": "PumpkinPlaza6",
+   "size": [
+    4,
+    4,
+    4
+   ],
+   "pos": [
+    -10.5,
+    72.0,
+    -15.8
+   ],
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    120,
+    0
+   ]
+  },
+  {
+   "id": "PumpkinPlaza7",
+   "size": [
+    4,
+    4,
+    4
+   ],
+   "pos": [
+    3.8,
+    72.0,
+    -18.6
+   ],
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    120,
+    0
+   ]
+  },
+  {
+   "id": "PumpkinPlaza8",
+   "size": [
+    4,
+    4,
+    4
+   ],
+   "pos": [
+    15.8,
+    72.0,
+    -10.5
+   ],
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    120,
+    0
+   ]
+  },
+  {
+   "id": "BottlePotionLab1",
+   "size": [
+    2,
+    3,
+    2
+   ],
+   "pos": [
+    36.0,
+    91.5,
+    -117.0
+   ],
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    80,
+    255,
+    80
+   ]
+  },
+  {
+   "id": "BottlePotionLab2",
+   "size": [
+    2,
+    3,
+    2
+   ],
+   "pos": [
+    30.7,
+    91.5,
+    -106.1
+   ],
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    80,
+    255,
+    80
+   ]
+  },
+  {
+   "id": "BottlePotionLab3",
+   "size": [
+    2,
+    3,
+    2
+   ],
+   "pos": [
+    18.9,
+    91.5,
+    -103.4
+   ],
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    80,
+    255,
+    80
+   ]
+  },
+  {
+   "id": "BottlePotionLab4",
+   "size": [
+    2,
+    3,
+    2
+   ],
+   "pos": [
+    9.4,
+    91.5,
+    -110.9
+   ],
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    80,
+    255,
+    80
+   ]
+  },
+  {
+   "id": "BottlePotionLab5",
+   "size": [
+    2,
+    3,
+    2
+   ],
+   "pos": [
+    9.4,
+    91.5,
+    -123.1
+   ],
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    80,
+    255,
+    80
+   ]
+  },
+  {
+   "id": "BottlePotionLab6",
+   "size": [
+    2,
+    3,
+    2
+   ],
+   "pos": [
+    18.9,
+    91.5,
+    -130.6
+   ],
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    80,
+    255,
+    80
+   ]
+  },
+  {
+   "id": "BottlePotionLab7",
+   "size": [
+    2,
+    3,
+    2
+   ],
+   "pos": [
+    30.7,
+    91.5,
+    -127.9
+   ],
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    80,
+    255,
+    80
+   ]
+  },
+  {
+   "id": "PumpkinCauldron1",
+   "size": [
+    3,
+    3,
+    3
+   ],
+   "pos": [
+    -126.0,
+    63.5,
+    -20.0
+   ],
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    140,
+    0
+   ]
+  },
+  {
+   "id": "PumpkinCauldron2",
+   "size": [
+    3,
+    3,
+    3
+   ],
+   "pos": [
+    -133.5,
+    63.5,
+    -4.4
+   ],
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    140,
+    0
+   ]
+  },
+  {
+   "id": "PumpkinCauldron3",
+   "size": [
+    3,
+    3,
+    3
+   ],
+   "pos": [
+    -150.5,
+    63.5,
+    -0.5
+   ],
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    140,
+    0
+   ]
+  },
+  {
+   "id": "PumpkinCauldron4",
+   "size": [
+    3,
+    3,
+    3
+   ],
+   "pos": [
+    -164.0,
+    63.5,
+    -11.3
+   ],
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    140,
+    0
+   ]
+  },
+  {
+   "id": "PumpkinCauldron5",
+   "size": [
+    3,
+    3,
+    3
+   ],
+   "pos": [
+    -164.0,
+    63.5,
+    -28.7
+   ],
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    140,
+    0
+   ]
+  },
+  {
+   "id": "PumpkinCauldron6",
+   "size": [
+    3,
+    3,
+    3
+   ],
+   "pos": [
+    -150.5,
+    63.5,
+    -39.5
+   ],
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    140,
+    0
+   ]
+  },
+  {
+   "id": "PumpkinCauldron7",
+   "size": [
+    3,
+    3,
+    3
+   ],
+   "pos": [
+    -133.5,
+    63.5,
+    -35.6
+   ],
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    140,
+    0
+   ]
+  },
+  {
+   "id": "StatueGallery1",
+   "size": [
+    4,
+    8,
+    4
+   ],
+   "pos": [
+    133.3,
+    70.0,
+    18.4
+   ],
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    220,
+    220,
+    220
+   ]
+  },
+  {
+   "id": "StatueGallery2",
+   "size": [
+    4,
+    8,
+    4
+   ],
+   "pos": [
+    117.3,
+    70.0,
+    5.5
+   ],
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    220,
+    220,
+    220
+   ]
+  },
+  {
+   "id": "StatueGallery3",
+   "size": [
+    4,
+    8,
+    4
+   ],
+   "pos": [
+    113.4,
+    70.0,
+    -14.6
+   ],
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    220,
+    220,
+    220
+   ]
+  },
+  {
+   "id": "StatueGallery4",
+   "size": [
+    4,
+    8,
+    4
+   ],
+   "pos": [
+    123.3,
+    70.0,
+    -32.6
+   ],
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    220,
+    220,
+    220
+   ]
+  },
+  {
+   "id": "StatueGallery5",
+   "size": [
+    4,
+    8,
+    4
+   ],
+   "pos": [
+    142.4,
+    70.0,
+    -40.0
+   ],
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    220,
+    220,
+    220
+   ]
+  },
+  {
+   "id": "StatueGallery6",
+   "size": [
+    4,
+    8,
+    4
+   ],
+   "pos": [
+    161.8,
+    70.0,
+    -33.4
+   ],
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    220,
+    220,
+    220
+   ]
+  },
+  {
+   "id": "StatueGallery7",
+   "size": [
+    4,
+    8,
+    4
+   ],
+   "pos": [
+    172.4,
+    70.0,
+    -15.8
+   ],
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    220,
+    220,
+    220
+   ]
+  },
+  {
+   "id": "StatueGallery8",
+   "size": [
+    4,
+    8,
+    4
+   ],
+   "pos": [
+    169.3,
+    70.0,
+    4.5
+   ],
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    220,
+    220,
+    220
+   ]
+  },
+  {
+   "id": "StatueGallery9",
+   "size": [
+    4,
+    8,
+    4
+   ],
+   "pos": [
+    153.8,
+    70.0,
+    18.0
+   ],
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    220,
+    220,
+    220
+   ]
+  },
+  {
+   "id": "House1",
+   "size": [
+    20,
+    22,
+    18
+   ],
+   "pos": [
+    -104.1,
+    118.8,
+    -101.4
+   ],
+   "yaw": 46,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    150,
+    60
+   ]
+  },
+  {
+   "id": "House2",
+   "size": [
+    20,
+    22,
+    18
+   ],
+   "pos": [
+    47.2,
+    83.8,
+    -161.6
+   ],
+   "yaw": -16,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    150,
+    60
+   ]
+  },
+  {
+   "id": "House3",
+   "size": [
+    20,
+    22,
+    18
+   ],
+   "pos": [
+    59.3,
+    79.9,
+    -42.6
+   ],
+   "yaw": -54,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    150,
+    60
+   ]
+  },
+  {
+   "id": "House4",
+   "size": [
+    20,
+    22,
+    18
+   ],
+   "pos": [
+    -86.7,
+    80.5,
+    17.1
+   ],
+   "yaw": 101,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    150,
+    60
+   ]
+  },
+  {
+   "id": "House5",
+   "size": [
+    20,
+    22,
+    18
+   ],
+   "pos": [
+    22.2,
+    80.0,
+    -72.6
+   ],
+   "yaw": -17,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    150,
+    60
+   ]
+  },
+  {
+   "id": "House6",
+   "size": [
+    20,
+    22,
+    18
+   ],
+   "pos": [
+    -55.2,
+    79.9,
+    -50.2
+   ],
+   "yaw": 48,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    150,
+    60
+   ]
+  },
+  {
+   "id": "House7",
+   "size": [
+    20,
+    22,
+    18
+   ],
+   "pos": [
+    21.4,
+    81.2,
+    82.0
+   ],
+   "yaw": -165,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    150,
+    60
+   ]
+  },
+  {
+   "id": "House8",
+   "size": [
+    20,
+    22,
+    18
+   ],
+   "pos": [
+    47.2,
+    66.4,
+    161.5
+   ],
+   "yaw": -164,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    150,
+    60
+   ]
+  },
+  {
+   "id": "House9",
+   "size": [
+    20,
+    22,
+    18
+   ],
+   "pos": [
+    -62.4,
+    71.4,
+    -159.4
+   ],
+   "yaw": 21,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    150,
+    60
+   ]
+  },
+  {
+   "id": "House10",
+   "size": [
+    20,
+    22,
+    18
+   ],
+   "pos": [
+    -50.2,
+    77.0,
+    81.4
+   ],
+   "yaw": 148,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    150,
+    60
+   ]
+  },
+  {
+   "id": "House11",
+   "size": [
+    20,
+    22,
+    18
+   ],
+   "pos": [
+    48.1,
+    86.7,
+    -104.8
+   ],
+   "yaw": -25,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    150,
+    60
+   ]
+  },
+  {
+   "id": "House12",
+   "size": [
+    20,
+    22,
+    18
+   ],
+   "pos": [
+    71.4,
+    60.3,
+    154.1
+   ],
+   "yaw": -155,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    150,
+    60
+   ]
+  },
+  {
+   "id": "House13",
+   "size": [
+    20,
+    22,
+    18
+   ],
+   "pos": [
+    152.2,
+    71.9,
+    -72.0
+   ],
+   "yaw": -65,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    150,
+    60
+   ]
+  },
+  {
+   "id": "House14",
+   "size": [
+    20,
+    22,
+    18
+   ],
+   "pos": [
+    164.3,
+    88.1,
+    38.5
+   ],
+   "yaw": -103,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    150,
+    60
+   ]
+  },
+  {
+   "id": "Tree1",
+   "size": [
+    12,
+    20,
+    12
+   ],
+   "pos": [
+    86.4,
+    79.1,
+    55.7
+   ],
+   "yaw": -123,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    230,
+    110,
+    30
+   ]
+  },
+  {
+   "id": "Tree2",
+   "size": [
+    12,
+    20,
+    12
+   ],
+   "pos": [
+    -147.5,
+    122.2,
+    -123.3
+   ],
+   "yaw": 50,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    230,
+    110,
+    30
+   ]
+  },
+  {
+   "id": "Tree3",
+   "size": [
+    12,
+    20,
+    12
+   ],
+   "pos": [
+    -103.5,
+    104.4,
+    163.2
+   ],
+   "yaw": 148,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    230,
+    110,
+    30
+   ]
+  },
+  {
+   "id": "Tree4",
+   "size": [
+    12,
+    20,
+    12
+   ],
+   "pos": [
+    64.4,
+    82.8,
+    34.5
+   ],
+   "yaw": -118,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    230,
+    110,
+    30
+   ]
+  },
+  {
+   "id": "Tree5",
+   "size": [
+    12,
+    20,
+    12
+   ],
+   "pos": [
+    -147.9,
+    121.0,
+    -99.1
+   ],
+   "yaw": 56,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    230,
+    110,
+    30
+   ]
+  },
+  {
+   "id": "Tree6",
+   "size": [
+    12,
+    20,
+    12
+   ],
+   "pos": [
+    -110.9,
+    78.7,
+    31.7
+   ],
+   "yaw": 106,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    230,
+    110,
+    30
+   ]
+  },
+  {
+   "id": "Tree7",
+   "size": [
+    12,
+    20,
+    12
+   ],
+   "pos": [
+    180.3,
+    91.9,
+    65.8
+   ],
+   "yaw": -110,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    230,
+    110,
+    30
+   ]
+  },
+  {
+   "id": "Tree8",
+   "size": [
+    12,
+    20,
+    12
+   ],
+   "pos": [
+    -22.7,
+    74.4,
+    -195.9
+   ],
+   "yaw": 7,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    230,
+    110,
+    30
+   ]
+  },
+  {
+   "id": "Tree9",
+   "size": [
+    12,
+    20,
+    12
+   ],
+   "pos": [
+    -117.5,
+    121.4,
+    -125.8
+   ],
+   "yaw": 43,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    230,
+    110,
+    30
+   ]
+  },
+  {
+   "id": "Tree10",
+   "size": [
+    12,
+    20,
+    12
+   ],
+   "pos": [
+    -145.5,
+    117.5,
+    141.9
+   ],
+   "yaw": 134,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    230,
+    110,
+    30
+   ]
+  },
+  {
+   "id": "Tree11",
+   "size": [
+    12,
+    20,
+    12
+   ],
+   "pos": [
+    -102.5,
+    78.9,
+    0.4
+   ],
+   "yaw": 90,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    230,
+    110,
+    30
+   ]
+  },
+  {
+   "id": "Tree12",
+   "size": [
+    12,
+    20,
+    12
+   ],
+   "pos": [
+    36.9,
+    72.9,
+    -180.7
+   ],
+   "yaw": -12,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    230,
+    110,
+    30
+   ]
+  },
+  {
+   "id": "Tree13",
+   "size": [
+    12,
+    20,
+    12
+   ],
+   "pos": [
+    -86.3,
+    96.6,
+    -143.9
+   ],
+   "yaw": 31,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    230,
+    110,
+    30
+   ]
+  },
+  {
+   "id": "Tree14",
+   "size": [
+    12,
+    20,
+    12
+   ],
+   "pos": [
+    -82.5,
+    115.7,
+    -113.1
+   ],
+   "yaw": 36,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    230,
+    110,
+    30
+   ]
+  },
+  {
+   "id": "Tree15",
+   "size": [
+    12,
+    20,
+    12
+   ],
+   "pos": [
+    -171.8,
+    73.6,
+    40.7
+   ],
+   "yaw": 103,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    230,
+    110,
+    30
+   ]
+  },
+  {
+   "id": "Tree16",
+   "size": [
+    12,
+    20,
+    12
+   ],
+   "pos": [
+    -104.3,
+    113.0,
+    -138.8
+   ],
+   "yaw": 37,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    230,
+    110,
+    30
+   ]
+  },
+  {
+   "id": "Tree17",
+   "size": [
+    12,
+    20,
+    12
+   ],
+   "pos": [
+    -86.4,
+    109.2,
+    122.4
+   ],
+   "yaw": 145,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    230,
+    110,
+    30
+   ]
+  },
+  {
+   "id": "Tree18",
+   "size": [
+    12,
+    20,
+    12
+   ],
+   "pos": [
+    -106.2,
+    116.1,
+    146.1
+   ],
+   "yaw": 144,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    230,
+    110,
+    30
+   ]
+  },
+  {
+   "id": "Tree19",
+   "size": [
+    12,
+    20,
+    12
+   ],
+   "pos": [
+    107.2,
+    74.7,
+    -114.3
+   ],
+   "yaw": -43,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    230,
+    110,
+    30
+   ]
+  },
+  {
+   "id": "Tree20",
+   "size": [
+    12,
+    20,
+    12
+   ],
+   "pos": [
+    -58.3,
+    86.6,
+    -99.4
+   ],
+   "yaw": 30,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    230,
+    110,
+    30
+   ]
+  },
+  {
+   "id": "Tree21",
+   "size": [
+    12,
+    20,
+    12
+   ],
+   "pos": [
+    73.7,
+    80.5,
+    12.9
+   ],
+   "yaw": -100,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    230,
+    110,
+    30
+   ]
+  },
+  {
+   "id": "Tree22",
+   "size": [
+    12,
+    20,
+    12
+   ],
+   "pos": [
+    -140.6,
+    76.5,
+    54.6
+   ],
+   "yaw": 111,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    230,
+    110,
+    30
+   ]
+  },
+  {
+   "id": "Tree23",
+   "size": [
+    12,
+    20,
+    12
+   ],
+   "pos": [
+    -173.4,
+    119.7,
+    -96.6
+   ],
+   "yaw": 61,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    230,
+    110,
+    30
+   ]
+  },
+  {
+   "id": "Tree24",
+   "size": [
+    12,
+    20,
+    12
+   ],
+   "pos": [
+    57.7,
+    76.1,
+    -138.0
+   ],
+   "yaw": -23,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    230,
+    110,
+    30
+   ]
+  },
+  {
+   "id": "Tree25",
+   "size": [
+    12,
+    20,
+    12
+   ],
+   "pos": [
+    -113.2,
+    119.3,
+    -77.9
+   ],
+   "yaw": 55,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    230,
+    110,
+    30
+   ]
+  },
+  {
+   "id": "Tree26",
+   "size": [
+    12,
+    20,
+    12
+   ],
+   "pos": [
+    -81.0,
+    83.9,
+    -65.9
+   ],
+   "yaw": 51,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    230,
+    110,
+    30
+   ]
+  },
+  {
+   "id": "Tree27",
+   "size": [
+    12,
+    20,
+    12
+   ],
+   "pos": [
+    -129.3,
+    120.9,
+    -136.7
+   ],
+   "yaw": 43,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    230,
+    110,
+    30
+   ]
+  },
+  {
+   "id": "Tree28",
+   "size": [
+    12,
+    20,
+    12
+   ],
+   "pos": [
+    -85.8,
+    75.6,
+    50.4
+   ],
+   "yaw": 120,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    230,
+    110,
+    30
+   ]
+  },
+  {
+   "id": "Tree29",
+   "size": [
+    12,
+    20,
+    12
+   ],
+   "pos": [
+    -29.0,
+    59.0,
+    192.8
+   ],
+   "yaw": 171,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    230,
+    110,
+    30
+   ]
+  },
+  {
+   "id": "Tree30",
+   "size": [
+    12,
+    20,
+    12
+   ],
+   "pos": [
+    -96.2,
+    103.0,
+    -77.6
+   ],
+   "yaw": 51,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    230,
+    110,
+    30
+   ]
+  },
+  {
+   "id": "Lantern1",
+   "size": [
+    2,
+    10,
+    2
+   ],
+   "pos": [
+    92.9,
+    72.9,
+    -78.9
+   ],
+   "yaw": -50,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    220,
+    120
+   ]
+  },
+  {
+   "id": "Lantern2",
+   "size": [
+    2,
+    10,
+    2
+   ],
+   "pos": [
+    -113.5,
+    77.6,
+    55.4
+   ],
+   "yaw": 116,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    220,
+    120
+   ]
+  },
+  {
+   "id": "Lantern3",
+   "size": [
+    2,
+    10,
+    2
+   ],
+   "pos": [
+    -175.6,
+    66.7,
+    20.1
+   ],
+   "yaw": 97,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    220,
+    120
+   ]
+  },
+  {
+   "id": "Lantern4",
+   "size": [
+    2,
+    10,
+    2
+   ],
+   "pos": [
+    41.5,
+    73.3,
+    -55.7
+   ],
+   "yaw": -37,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    220,
+    120
+   ]
+  },
+  {
+   "id": "Lantern5",
+   "size": [
+    2,
+    10,
+    2
+   ],
+   "pos": [
+    151.4,
+    87.9,
+    66.7
+   ],
+   "yaw": -114,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    220,
+    120
+   ]
+  },
+  {
+   "id": "Lantern6",
+   "size": [
+    2,
+    10,
+    2
+   ],
+   "pos": [
+    -35.8,
+    78.8,
+    -98.6
+   ],
+   "yaw": 20,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    220,
+    120
+   ]
+  },
+  {
+   "id": "Lantern7",
+   "size": [
+    2,
+    10,
+    2
+   ],
+   "pos": [
+    -35.6,
+    66.2,
+    153.0
+   ],
+   "yaw": 167,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    220,
+    120
+   ]
+  },
+  {
+   "id": "Lantern8",
+   "size": [
+    2,
+    10,
+    2
+   ],
+   "pos": [
+    -121.2,
+    73.1,
+    16.5
+   ],
+   "yaw": 98,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    220,
+    120
+   ]
+  },
+  {
+   "id": "Lantern9",
+   "size": [
+    2,
+    10,
+    2
+   ],
+   "pos": [
+    -89.6,
+    75.2,
+    1.3
+   ],
+   "yaw": 91,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    220,
+    120
+   ]
+  },
+  {
+   "id": "Lantern10",
+   "size": [
+    2,
+    10,
+    2
+   ],
+   "pos": [
+    72.9,
+    68.8,
+    105.1
+   ],
+   "yaw": -145,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    220,
+    120
+   ]
+  },
+  {
+   "id": "Lantern11",
+   "size": [
+    2,
+    10,
+    2
+   ],
+   "pos": [
+    20.4,
+    63.7,
+    161.7
+   ],
+   "yaw": -173,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    220,
+    120
+   ]
+  },
+  {
+   "id": "Lantern12",
+   "size": [
+    2,
+    10,
+    2
+   ],
+   "pos": [
+    39.8,
+    73.0,
+    -61.0
+   ],
+   "yaw": -33,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    220,
+    120
+   ]
+  },
+  {
+   "id": "Lantern13",
+   "size": [
+    2,
+    10,
+    2
+   ],
+   "pos": [
+    -14.1,
+    74.5,
+    -58.5
+   ],
+   "yaw": 14,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    220,
+    120
+   ]
+  },
+  {
+   "id": "Lantern14",
+   "size": [
+    2,
+    10,
+    2
+   ],
+   "pos": [
+    77.5,
+    68.5,
+    106.3
+   ],
+   "yaw": -144,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    220,
+    120
+   ]
+  },
+  {
+   "id": "Lantern15",
+   "size": [
+    2,
+    10,
+    2
+   ],
+   "pos": [
+    -55.0,
+    72.8,
+    33.0
+   ],
+   "yaw": 121,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    220,
+    120
+   ]
+  },
+  {
+   "id": "Lantern16",
+   "size": [
+    2,
+    10,
+    2
+   ],
+   "pos": [
+    -134.7,
+    115.5,
+    -68.9
+   ],
+   "yaw": 63,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    220,
+    120
+   ]
+  },
+  {
+   "id": "Lantern17",
+   "size": [
+    2,
+    10,
+    2
+   ],
+   "pos": [
+    43.4,
+    74.7,
+    -41.6
+   ],
+   "yaw": -46,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    220,
+    120
+   ]
+  },
+  {
+   "id": "Lantern18",
+   "size": [
+    2,
+    10,
+    2
+   ],
+   "pos": [
+    -79.3,
+    73.8,
+    36.3
+   ],
+   "yaw": 115,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    220,
+    120
+   ]
+  },
+  {
+   "id": "Lantern19",
+   "size": [
+    2,
+    10,
+    2
+   ],
+   "pos": [
+    89.1,
+    73.4,
+    -36.2
+   ],
+   "yaw": -68,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    220,
+    120
+   ]
+  },
+  {
+   "id": "Lantern20",
+   "size": [
+    2,
+    10,
+    2
+   ],
+   "pos": [
+    135.8,
+    87.6,
+    49.6
+   ],
+   "yaw": -110,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    220,
+    120
+   ]
+  },
+  {
+   "id": "Lantern21",
+   "size": [
+    2,
+    10,
+    2
+   ],
+   "pos": [
+    78.4,
+    67.7,
+    109.5
+   ],
+   "yaw": -144,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    220,
+    120
+   ]
+  },
+  {
+   "id": "Lantern22",
+   "size": [
+    2,
+    10,
+    2
+   ],
+   "pos": [
+    120.6,
+    87.5,
+    71.5
+   ],
+   "yaw": -121,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    220,
+    120
+   ]
+  },
+  {
+   "id": "Lantern23",
+   "size": [
+    2,
+    10,
+    2
+   ],
+   "pos": [
+    49.3,
+    75.9,
+    31.8
+   ],
+   "yaw": -123,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    220,
+    120
+   ]
+  },
+  {
+   "id": "Lantern24",
+   "size": [
+    2,
+    10,
+    2
+   ],
+   "pos": [
+    80.2,
+    73.5,
+    -78.3
+   ],
+   "yaw": -46,
+   "roles": [
+    "prop"
+   ],
+   "decor": true,
+   "color": [
+    255,
+    220,
+    120
+   ]
+  },
+  {
+   "id": "BarrierN",
+   "size": [
+    604,
+    120,
+    4
+   ],
+   "pos": [
+    0,
+    60,
+    -300
+   ],
+   "roles": [
+    "boundary"
+   ],
+   "barrier": true,
+   "visible": false
+  },
+  {
+   "id": "BarrierS",
+   "size": [
+    604,
+    120,
+    4
+   ],
+   "pos": [
+    0,
+    60,
+    300
+   ],
+   "roles": [
+    "boundary"
+   ],
+   "barrier": true,
+   "visible": false
+  },
+  {
+   "id": "BarrierW",
+   "size": [
+    4,
+    120,
+    596
+   ],
+   "pos": [
+    -300,
+    60,
+    0
+   ],
+   "roles": [
+    "boundary"
+   ],
+   "barrier": true,
+   "visible": false
+  },
+  {
+   "id": "BarrierE",
+   "size": [
+    4,
+    120,
+    596
+   ],
+   "pos": [
+    300,
+    60,
+    0
+   ],
+   "roles": [
+    "boundary"
+   ],
+   "barrier": true,
+   "visible": false
+  }
+ ],
+ "spawns": [
+  [
+   0,
+   73,
+   14
+  ]
+ ],
+ "intent": {
+  "reachable": [
+   "RollStart"
+  ]
+ },
+ "sightlines": {
+  "minClearFraction": 0.0,
+  "maxClearFraction": 1.0
+ }
+}

@@ -21,3 +21,6 @@ vault/.trash/
 # OS
 Thumbs.db
 .DS_Store
+
+# map-build output (wordt opnieuw gegenereerd)
+map/build/

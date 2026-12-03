@@ -20,7 +20,7 @@ tags: [design, roadmap]
 
 ## Fase 2: Meer inhoud
 - [ ] Zones 2 tot 5 en hun drankjes
-- [ ] Alle 13 monsters en krachten
+- [ ] Alle 45 monsters (8 per zone + 5 geheime Mythics) en 11 krachten
 - [ ] Dagelijkse beloning, quests
 - [ ] Gamepasses (2x Snoep, extra drankjesgeluk)
 

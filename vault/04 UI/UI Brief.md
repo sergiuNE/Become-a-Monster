@@ -36,5 +36,20 @@ Ontwerpen voor **mobiel eerst** (liggend, 844 x 390) en dan pc (1920 x 1080).
 ## Icons
 Uit het FOLK Icon Pack (`assets/ui/folk-icons/`): Eggs-map voor drankjes-achtige items, Currency voor snoep. Wat ontbreekt (snoep, drankjes, monsterportretten) maken we zelf in de stijl.
 
+## Gemini-mockups v1 (3 dec 2026)
+In `assets/ui/mockups/gemini/`: hud, potion-lab, potion-open-storyboard, monster-book, shop-daily. Goedgekeurd als richting.
+
+Aanpassen bij de bouw:
+- **Een snoep-icoon** overal (gedraaide snoep uit de HUD), niet de lolly-swirl.
+- **Potion Lab**: prijs Pumpkin Town = 50 (uit Config), typfouten (Dony, Pumpkin Pol), Frosty en Candy ook "Unlock ...".
+- **Monster Book**: alleen onze monsters (geen spin, koe of Brick Dragon), "Power" wordt kracht-naam + icoon, bonus als "x1.65".
+- **Shop**: Robux-icoon in plaats van gouden munt, starter pack toont een van onze Mythics (Baby Dragon).
+- **HUD**: "candy" spelfout, POWER-knop toont het krachticoon.
+- **Storyboard**: bricks vliegen in de rarity-kleur, niet bruin.
+- Extra (Index-ref): "Found in" paneel en "Claim All" beloning per zone overnemen in het Monster Book.
+
+## Inspiratie
+- Screenshots in `assets/ui/ideas/` (naamgeving in de README daar).
+
 ## Figma
 - Bestand: nog aan te maken. Exports naar `assets/ui/mockups/`.

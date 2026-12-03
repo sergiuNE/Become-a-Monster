@@ -26,10 +26,16 @@ Toets bij twijfel: zou een kind van 6 het een knuffel willen? Zo nee, aanpassen.
 - Elke zone een kleurtoon: Pumpkin Town oranje, Glow Woods paars en neongroen, Moon Meadow roze en zilver, Frosty Peaks ijsblauw, Candy Castle goud en roze.
 - Rarity-kleuren staan in `Config.Rarities`.
 
-## 3D-stijl
-- Low-poly "speelgoed": afgeronde vormen, smooth shading, effen kleuren of eenvoudige gradient, geen realistische textures.
-- Monsters zijn een volledige character-morph (R15-compatibel) of een R15 met accessoires. Hoofd groter dan normaal (chibi, verhouding hoofd:lichaam ongeveer 1:1.5).
-- Elk monster heeft een herkenbaar silhouet en een signatuurkleur.
+## 3D-stijl: premium brick-built (sinds 3 dec 2026)
+- Referenties: `vault/05 Art/references/` (brick army, sphinx boss). Dat is de lat.
+- Monsters zijn gebeeldhouwd uit mini-bricks, plates, slopes en tiles met zichtbare studs. Rondingen = getrapte slopes.
+- 3 tot 4 tinten per kleur plus een accent (goud, edelsteen, neon). Nooit een vlakke kleur.
+- Versiering: kroon, pantser, edelstenen, patronen.
+- **Grootte = rarity**: Common kniehoogte, Uncommon taille, Rare schouder, Epic 1.5x, Legendary 3x, Mythic 5x de speler.
+- In Roblox: grove brick-vormen als geometrie, studs en naden via texture en normal map (anders te zwaar).
+- Modelleren in Blender (MCP) en Kiln (`assets/models/kiln/`, server `kiln_workspace`).
+- Morph moet R15-compatibel blijven (rig en animaties delen).
+- Stoer en indrukwekkend mag, eng niet: geen bloed, geen horror, geen holle ogen.
 
 ## Inhoud
 - Monsterlijst en krachten: `src/ReplicatedStorage/Shared/Config.luau` en `vault/02 Monsters/Monsters.md`.
