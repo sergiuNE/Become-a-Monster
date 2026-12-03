@@ -1,0 +1,23 @@
+# FOLK Icon Pack: lokaal houden, geen licentie voor herverdeling
+assets/ui/folk-icons/
+
+# Roblox place-bestanden (de place staat in de cloud)
+*.rbxl
+*.rbxlx
+*.rbxl.lock
+
+# Blender backups
+*.blend1
+*.blend2
+
+# Obsidian per-gebruiker
+vault/.obsidian/workspace.json
+vault/.obsidian/workspace-mobile.json
+vault/.trash/
+
+# Claude lokaal
+.claude/settings.local.json
+
+# OS
+Thumbs.db
+.DS_Store

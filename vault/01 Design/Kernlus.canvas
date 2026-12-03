@@ -1,0 +1,20 @@
+{
+  "nodes": [
+    {"id":"a","type":"text","text":"## Activiteit\nSnoep zoeken, pompoen rollen, spookrace, maansprong","x":0,"y":0,"width":260,"height":130,"color":"2"},
+    {"id":"b","type":"text","text":"## Snoep\nDe enige munt in fase 1","x":360,"y":0,"width":220,"height":130,"color":"3"},
+    {"id":"c","type":"text","text":"## Potion Lab\nDrankje kopen, rarity-roll\nCommon tot Mythic","x":680,"y":0,"width":240,"height":130,"color":"6"},
+    {"id":"d","type":"text","text":"## Transformatie\nPoef! Je bent een monster\nKomt in het Monster Book","x":680,"y":240,"width":240,"height":140,"color":"5"},
+    {"id":"e","type":"text","text":"## Kracht\nBounce, Glide, Sprint, Fly...\n+ snoepbonus","x":360,"y":240,"width":220,"height":140,"color":"4"},
+    {"id":"f","type":"text","text":"## Nieuwe zone\nBeter drankje, nieuwe kleur","x":0,"y":240,"width":260,"height":140,"color":"1"},
+    {"id":"g","type":"file","file":"02 Monsters/Monsters.md","x":680,"y":460,"width":400,"height":300}
+  ],
+  "edges": [
+    {"id":"e1","fromNode":"a","fromSide":"right","toNode":"b","toSide":"left"},
+    {"id":"e2","fromNode":"b","fromSide":"right","toNode":"c","toSide":"left"},
+    {"id":"e3","fromNode":"c","fromSide":"bottom","toNode":"d","toSide":"top"},
+    {"id":"e4","fromNode":"d","fromSide":"left","toNode":"e","toSide":"right"},
+    {"id":"e5","fromNode":"e","fromSide":"left","toNode":"f","toSide":"right","label":"sneller snoep"},
+    {"id":"e6","fromNode":"f","fromSide":"top","toNode":"a","toSide":"bottom","label":"nieuwe activiteiten"},
+    {"id":"e7","fromNode":"d","fromSide":"bottom","toNode":"g","toSide":"top"}
+  ]
+}
