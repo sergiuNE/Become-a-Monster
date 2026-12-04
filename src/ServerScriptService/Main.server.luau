@@ -15,6 +15,7 @@ local order = {
 	"LeaderboardService",
 	"MonetizationService",
 	"ZoneService",
+	"WeatherService",
 }
 for _, name in order do
 	local ok, err = pcall(function()
@@ -60,6 +61,13 @@ if game:GetService("RunService"):IsStudio() then
 				DataService.sync(p)
 			end
 			return "ok"
+		elseif cmd == "weather" then
+			-- Studio-test: zet het weer meteen (Clear, Rain, Storm, Fog)
+			require(Services.WeatherService).set((...) or "Rain")
+			return workspace:GetAttribute("Weather")
+		elseif cmd == "lightning" then
+			workspace:SetAttribute("Lightning", ((workspace:GetAttribute("Lightning") :: number?) or 0) + 1)
+			return "flash"
 		elseif cmd == "zone" then
 			-- Studio-test: toon het unlock-scherm van een zone (geeft de zone niet echt vrij)
 			require(game:GetService("ReplicatedStorage").Shared.Net)

@@ -4,6 +4,7 @@
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
@@ -59,6 +60,39 @@ local function spawnOne()
 	table.insert(active, p)
 end
 
+-- Candy Rain: een extra snoepje dat uit de lucht valt (WeatherService). Telt niet mee voor respawn.
+function CandyService.rainDrop()
+	if #active >= C.maxActive + Config.Weather.candyRain.extraMax then
+		return
+	end
+	local pos = findSpot()
+	if not pos then
+		return
+	end
+	local p = Instance.new("Part")
+	p.Name = "Candy"
+	p.Shape = Enum.PartType.Ball
+	p.Size = Vector3.new(1.6, 1.6, 1.6)
+	p.Color = C.colors[rng:NextInteger(1, #C.colors)]
+	p.Material = Enum.Material.SmoothPlastic
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.CastShadow = false
+	p.Position = pos + Vector3.new(0, Config.Weather.candyRain.fallHeight, 0)
+	p:SetAttribute("Rain", true)
+	p.Parent = folder
+	TweenService:Create(p, TweenInfo.new(1.6, Enum.EasingStyle.Bounce, Enum.EasingDirection.Out), { Position = pos })
+		:Play()
+	task.delay(1.6, function()
+		if p.Parent then
+			CollectionService:AddTag(p, "Candy")
+			table.insert(active, p)
+		end
+	end)
+end
+
 local function collect(player: Player, candy: BasePart, index: number)
 	table.remove(active, index)
 	local bonus = ((player:GetAttribute("CandyBonus") :: number?) or 1)
@@ -67,8 +101,11 @@ local function collect(player: Player, candy: BasePart, index: number)
 	local amount = math.max(1, math.floor(C.value * bonus + 0.5))
 	DataService.addCandy(player, amount)
 	Net.get("CandyPop"):FireClient(player, candy.Position, amount, candy.Color)
+	local rain = candy:GetAttribute("Rain")
 	candy:Destroy()
-	task.delay(C.respawnSeconds, spawnOne)
+	if not rain then
+		task.delay(C.respawnSeconds, spawnOne)
+	end
 end
 
 function CandyService.init()

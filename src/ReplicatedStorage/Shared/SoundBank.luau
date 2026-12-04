@@ -20,6 +20,22 @@ export type Entry = {
 }
 
 local SoundBank: { [string]: Entry } = {
+	["weather_rain"] = {
+		id = 7127218501,
+		length = 22.8,
+		volume = 0.35,
+		looped = true,
+		name = "Light-Rain-Loop (actually loops)",
+		creator = "j_rahf",
+	},
+	["weather_thunder"] = {
+		id = 4961240438,
+		length = 12.9,
+		volume = 0.45,
+		looped = false,
+		name = "Thunder Rumble",
+		creator = "camcool12354",
+	},
 	["ambience"] = {
 		id = 138404826425077,
 		length = 172.408,

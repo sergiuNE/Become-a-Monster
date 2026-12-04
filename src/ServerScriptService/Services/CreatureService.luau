@@ -292,6 +292,13 @@ local function spawnOne(kind: string)
 	model:SetAttribute("Kind", kind)
 	model:SetAttribute("HpFraction", 1)
 	CollectionService:AddTag(model, "Creature")
+	if
+		workspace:GetAttribute("Weather") == "Fog"
+		and not def.boss
+		and rng:NextNumber() < Config.Weather.golden.chance
+	then
+		CreatureService.goldify(model)
+	end
 	model.Parent = folder
 	local root = model.PrimaryPart :: BasePart
 	root:SetNetworkOwner(nil)
@@ -305,6 +312,37 @@ local function spawnOne(kind: string)
 		home = pos,
 		nextWander = os.clock() + rng:NextNumber(0, 2),
 	}
+end
+
+-- Gouden wezen (mist): goud randje en glitters, en meer snoep.
+function CreatureService.goldify(model: Model)
+	if model:GetAttribute("Golden") then
+		return
+	end
+	model:SetAttribute("Golden", true)
+	local h = Instance.new("Highlight")
+	h.Name = "Golden"
+	h.FillColor = Color3.fromRGB(255, 210, 40)
+	h.FillTransparency = 0.55
+	h.OutlineColor = Color3.fromRGB(255, 240, 150)
+	h.DepthMode = Enum.HighlightDepthMode.Occluded
+	h.Parent = model
+	local root = model.PrimaryPart
+	if root then
+		local sp = Instance.new("Sparkles")
+		sp.SparkleColor = Color3.fromRGB(255, 220, 80)
+		sp.Parent = root
+	end
+end
+
+-- bij het begin van de mist: een deel van de wezens die er al zijn wordt goud
+function CreatureService.goldenWave()
+	for model, c in creatures do
+		local def = Config.Creatures[c.kind]
+		if c.state == "alive" and not def.boss and rng:NextNumber() < Config.Weather.golden.chance then
+			CreatureService.goldify(model)
+		end
+	end
 end
 
 local function despawn(c: Creature)
@@ -349,6 +387,9 @@ local function defeat(c: Creature, attacker: Player)
 	local bonus = ((attacker:GetAttribute("CandyBonus") :: number?) or 1)
 		* ((attacker:GetAttribute("BoostMult") :: number?) or 1)
 		* ((attacker:GetAttribute("PetBonus") :: number?) or 1)
+	if c.model:GetAttribute("Golden") then
+		bonus *= Config.Weather.golden.candyMult
+	end
 	local amount = math.max(1, math.floor(def.candy * bonus + 0.5))
 	DataService.addCandy(attacker, amount)
 	DataService.bump(attacker, "defeated")

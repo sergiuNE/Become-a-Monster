@@ -567,4 +567,52 @@ Config.Save = {
 	autosaveSeconds = 60,
 }
 
+-- ---------- weer (TikTok-tip: dynamisch weer met zachte overgangen en effect op het spel) ----------
+-- Nooit pikdonker (harde regel). Regen = Candy Rain, mist = gouden wezens, onweer = bliksemflitsen.
+Config.Weather = {
+	transitionSeconds = 25, -- zo lang duurt een overgang
+	firstClearSeconds = 120, -- na de start eerst even zonnig
+	states = {
+		Clear = { weight = 5, duration = { 150, 240 } },
+		Rain = { weight = 3, duration = { 70, 110 } },
+		Storm = { weight = 1, duration = { 50, 80 } },
+		Fog = { weight = 2, duration = { 60, 100 } },
+	},
+	candyRain = {
+		Rain = 0.8, -- seconden tussen vallende snoepjes
+		Storm = 0.5,
+		extraMax = 40, -- bovenop Config.Candy.maxActive
+		fallHeight = 70,
+	},
+	lightningEvery = { 7, 15 }, -- seconden, alleen bij Storm
+	golden = { chance = 0.3, candyMult = 3 }, -- bij mist
+	-- uitzicht per weer (client); helder = de waarden van de map zelf
+	looks = {
+		Rain = {
+			brightness = 2.2,
+			density = 0.36,
+			haze = 2.2,
+			sat = 0.02,
+			tint = Color3.fromRGB(225, 232, 255),
+			rain = 1,
+		},
+		Storm = {
+			brightness = 1.8,
+			density = 0.42,
+			haze = 2.8,
+			sat = -0.05,
+			tint = Color3.fromRGB(210, 215, 245),
+			rain = 2,
+		},
+		Fog = {
+			brightness = 2.6,
+			density = 0.55,
+			haze = 3.5,
+			sat = 0.05,
+			tint = Color3.fromRGB(245, 240, 255),
+			rain = 0,
+		},
+	},
+}
+
 return Config
