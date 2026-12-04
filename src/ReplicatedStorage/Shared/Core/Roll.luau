@@ -60,6 +60,21 @@ function Roll.potion(
 	return names[math.clamp(math.floor(r2 * #names) + 1, 1, #names)]
 end
 
+-- Lucky Potion: van een paar gerolde monsters het zeldzaamste (rarities staan van vaak naar zeldzaam).
+function Roll.bestOf(rarities: { Weighted }, monsters: { [string]: MonsterDef }, names: { string }): string
+	local rank: { [string]: number } = {}
+	for i, w in rarities do
+		rank[w.id] = i
+	end
+	local best = names[1]
+	for _, n in names do
+		if (rank[monsters[n].rarity] or 0) > (rank[monsters[best].rarity] or 0) then
+			best = n
+		end
+	end
+	return best
+end
+
 -- Kans (0..1) per monster in een zone, voor de Potion Lab-UI.
 function Roll.chances(rarities: { Weighted }, monsters: { [string]: MonsterDef }, zone: string): { [string]: number }
 	local pool = Roll.pool(monsters, zone)

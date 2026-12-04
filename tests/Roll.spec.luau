@@ -59,4 +59,15 @@ return {
 		local c = Roll.chances(RARITIES, MONSTERS, "PumpkinTown")
 		assert(math.abs(c.Slimey - c.PumpkinPal) < 1e-12)
 	end,
+	["lucky potion keeps the rarest roll"] = function()
+		-- de Robux-potion mag nooit slechter uitvallen dan een gewone
+		local rar = { { id = "Common", weight = 60 }, { id = "Rare", weight = 10 }, { id = "Mythic", weight = 0.1 } }
+		local mons = {
+			A = { rarity = "Common", zone = "Z" },
+			B = { rarity = "Mythic", zone = "Z" },
+			C = { rarity = "Rare", zone = "Z" },
+		}
+		assert(Roll.bestOf(rar, mons, { "A", "C", "B" }) == "B")
+		assert(Roll.bestOf(rar, mons, { "A", "A" }) == "A")
+	end,
 }

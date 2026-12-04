@@ -42,6 +42,19 @@ function PotionService.brew(player: Player, zoneId: string): (boolean, string)
 	d.candy -= z.potionPrice
 	player:SetAttribute("Candy", d.candy)
 	local name = Roll.potion(Config.Rarities, Config.Monsters, zoneId, rng:NextNumber(), rng:NextNumber())
+	if (d.luckyBrews or 0) > 0 then
+		-- Lucky Potion: een paar keer rollen, de zeldzaamste telt
+		d.luckyBrews -= 1
+		local names = { name }
+		for _ = 2, Config.LuckyPotion.rolls do
+			table.insert(
+				names,
+				Roll.potion(Config.Rarities, Config.Monsters, zoneId, rng:NextNumber(), rng:NextNumber())
+			)
+		end
+		name = Roll.bestOf(Config.Rarities, Config.Monsters, names)
+		player:SetAttribute("LuckyBrews", d.luckyBrews)
+	end
 	local isNew = (d.owned[name] or 0) == 0
 	d.owned[name] = (d.owned[name] or 0) + 1
 	DataService.bump(player, "brewed")

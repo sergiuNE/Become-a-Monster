@@ -110,10 +110,14 @@ setPower = function(player: Player, hum: Humanoid, monsterPower: string?)
 	end
 	local stats = power and Config.PowerStats[power] or {}
 	hum.UseJumpPower = false
-	hum.WalkSpeed = stats.walkSpeed or Config.Default.walkSpeed
+	-- Robux-pass 2x Speed / Candy Magnet (attributen van PassService)
+	hum.WalkSpeed = (stats.walkSpeed or Config.Default.walkSpeed) * ((player:GetAttribute("SpeedMult") :: number?) or 1)
 	hum.JumpHeight = stats.jumpHeight or Config.Default.jumpHeight
 	player:SetAttribute("Power", power)
-	player:SetAttribute("PickupRadius", stats.pickupRadius or Config.Candy.pickupRadius)
+	player:SetAttribute(
+		"PickupRadius",
+		(stats.pickupRadius or Config.Candy.pickupRadius) * ((player:GetAttribute("MagnetMult") :: number?) or 1)
+	)
 	player:SetAttribute("FallSpeed", stats.fallSpeed)
 	player:SetAttribute("ExtraJumps", stats.extraJumps or 0)
 end
@@ -245,6 +249,18 @@ function MonsterService.equip(player: Player, name: string): boolean
 	end
 	DataService.sync(player)
 	return true
+end
+
+-- Opnieuw snelheid/bereik zetten (bv. na een Robux-pass), met de kracht van je huidige monster.
+function MonsterService.refreshPower(player: Player)
+	local char = player.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	local d = DataService.get(player)
+	if not hum then
+		return
+	end
+	local def = d and d.equipped and Config.Monsters[d.equipped :: string]
+	setPower(player, hum, def and def.power or nil)
 end
 
 function MonsterService.init()

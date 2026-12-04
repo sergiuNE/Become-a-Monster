@@ -370,6 +370,14 @@ Config.Icons = {
 	wheel = "rbxassetid://128908964219167", -- assets/ui/icons/spin (8 vakken, vak 1 bovenaan, met de klok mee)
 	pointer = "rbxassetid://106491903158196",
 	superWheel = "rbxassetid://89806076938458",
+	-- Robux-boosts (assets/ui/icons/boosts, uit de Gemini-iconen)
+	boosts = {
+		DoubleCandy = "rbxassetid://103420722623502",
+		DoubleSpeed = "rbxassetid://132514197353892",
+		DoublePower = "rbxassetid://134604785750189",
+		CandyMagnet = "rbxassetid://114680454273663",
+		LuckyPotion = "rbxassetid://129595707554038",
+	},
 	-- portretten: assets/ui/icons/monsters (gerenderd in Blender, assets/models/pumpkin_town_monsters)
 	portraits = {
 		Slimey = "rbxassetid://136850256539793",
@@ -660,5 +668,47 @@ Config.Goals = {
 	{ text = "Bonk 300 creatures", kind = "stat", stat = "defeated", need = 300, candy = 5000, hint = "creature" },
 	{ text = "Get the Star Blade", kind = "sword", id = "StarBlade", need = 1, candy = 8000, hint = "shop" },
 }
+
+-- ---------- Robux-extra's: gemak, nooit de sterkste monsters (zie vault/01 Design/Concurrentie-onderzoek.md) ----------
+-- gamePassId/productId = 0: nog niet aangemaakt, de knop zegt dan "coming soon".
+Config.Passes = {
+	{
+		id = "DoubleCandy",
+		name = "2x Candy",
+		desc = "All candy counts double",
+		robux = 149,
+		gamePassId = 0,
+		attr = "PassCandyMult",
+		mult = 2,
+	},
+	{
+		id = "DoubleSpeed",
+		name = "2x Speed",
+		desc = "Run twice as fast",
+		robux = 79,
+		gamePassId = 0,
+		attr = "SpeedMult",
+		mult = 2,
+	},
+	{
+		id = "DoublePower",
+		name = "2x Power",
+		desc = "Your sword bonks twice as hard",
+		robux = 149,
+		gamePassId = 0,
+		attr = "DamageMult",
+		mult = 2,
+	},
+	{
+		id = "CandyMagnet",
+		name = "Candy Magnet",
+		desc = "Grab candy from 3x further",
+		robux = 199,
+		gamePassId = 0,
+		attr = "MagnetMult",
+		mult = 3,
+	},
+}
+Config.LuckyPotion = { robux = 25, productId = 0, rolls = 3 } -- volgende drankje: 3 keer rollen, de zeldzaamste telt
 
 return Config

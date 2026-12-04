@@ -293,20 +293,99 @@ local function buildShop(pg: Instance)
 		win
 	)
 	pages.Passes = pa
-	local sup = UiBits.card(pa, "SuperSpin", UDim2.fromOffset(530, 330), UDim2.fromOffset(560, 500), PAL.violet, 4)
-	sup.AnchorPoint = Vector2.new(0.5, 0.5)
-	UiBits.new("UIScale", { Name = "In" }, sup)
-	rays(sup, shop, UDim2.fromOffset(280, 190), 420, 5, hex("FFE14A"))
-	UiBits.label(sup, "SUPER SPIN", 44, UDim2.fromOffset(280, 40), 8, hex("FFE14A"))
-	local wheel = UiBits.sticker(sup, Config.Icons.superWheel, 250, UDim2.fromOffset(280, 200), 6)
-	addMover(wheel, shop, "slowspin")
-	UiBits.label(sup, "Epic swords, monsters and more!", 24, UDim2.fromOffset(280, 346), 8)
-	UiBits.label(sup, "R$ " .. Config.SuperSpin.robux .. " PER SPIN", 26, UDim2.fromOffset(280, 382), 8, hex("FFE14A"))
-	local open = UiBits.gloss(sup, "Open", UDim2.fromOffset(280, 440), 300, 64, PAL.sun, 20, "OPEN WHEEL", 32)
-	open.Activated:Connect(function()
-		UiController.toggle("FolkSpin")
-	end)
-	table.insert(cards, sup)
+	-- 6 kaarten: Super Spin, de 4 Robux-passes en de Lucky Potion
+	local passCards = {
+		{
+			key = "SuperSpin",
+			name = "SUPER SPIN",
+			desc = "Epic swords and monsters!",
+			icon = Config.Icons.superWheel,
+			pal = PAL.violet,
+			robux = Config.SuperSpin.robux,
+		},
+	}
+	for _, ps in Config.Passes do
+		table.insert(passCards, {
+			key = ps.id,
+			name = string.upper(ps.name),
+			desc = ps.desc,
+			icon = Config.Icons.boosts[ps.id],
+			pal = ({
+				DoubleCandy = PAL.red2,
+				DoubleSpeed = PAL.sky,
+				DoublePower = PAL.tangerine,
+				CandyMagnet = PAL.mint,
+			})[ps.id] or PAL.sky,
+			robux = ps.robux,
+			pass = ps,
+		})
+	end
+	table.insert(passCards, {
+		key = "LuckyPotion",
+		name = "LUCKY POTION",
+		desc = "Next brew rolls 3 times!",
+		icon = Config.Icons.boosts.LuckyPotion,
+		pal = PAL.lime,
+		robux = Config.LuckyPotion.robux,
+	})
+	for i, pc in passCards do
+		local col, row = (i - 1) % 3, (i - 1) // 3
+		local card = UiBits.card(
+			pa,
+			"P" .. pc.key,
+			UDim2.fromOffset(24 + 160 + col * 336, 172 + row * 308),
+			UDim2.fromOffset(318, 288),
+			pc.pal,
+			4
+		)
+		card.AnchorPoint = Vector2.new(0.5, 0.5)
+		UiBits.new("UIScale", { Name = "In" }, card)
+		rays(card, shop, UDim2.fromOffset(159, 112), 230, 5, hex("FFE14A"))
+		UiBits.label(card, pc.name, 26, UDim2.fromOffset(159, 26), 8)
+		local art = UiBits.sticker(card, pc.icon, 128, UDim2.fromOffset(159, 112), 6)
+		addMover(art, shop, if pc.key == "SuperSpin" then "slowspin" else "bob")
+		UiBits.label(card, pc.desc, 18, UDim2.fromOffset(159, 192), 8)
+		local btn = UiBits.gloss(card, "Buy", UDim2.fromOffset(159, 246), 250, 52, PAL.mint, 16, "R$ " .. pc.robux, 26)
+		btn.Activated:Connect(function()
+			if pc.key == "SuperSpin" then
+				UiController.toggle("FolkSpin")
+			elseif pc.key == "LuckyPotion" then
+				Net.get("BuyLuckyPotion"):FireServer()
+			elseif pc.pass then
+				if player:GetAttribute("Pass_" .. pc.pass.id) then
+					return
+				end
+				if pc.pass.gamePassId > 0 then
+					game:GetService("MarketplaceService"):PromptGamePassPurchase(player, pc.pass.gamePassId)
+				else
+					setBtn(btn, "SOON!", PAL.violet, false)
+					task.delay(1.5, function()
+						setBtn(btn, "R$ " .. pc.robux, PAL.mint, false)
+					end)
+				end
+			end
+		end)
+		-- bezit tonen: "OWNED" in plaats van de prijs; Lucky Potion toont hoeveel je er hebt
+		local function refreshOwned()
+			if pc.pass then
+				if player:GetAttribute("Pass_" .. pc.pass.id) then
+					setBtn(btn, "OWNED", PAL.sun, false)
+				end
+			elseif pc.key == "LuckyPotion" then
+				local n = (player:GetAttribute("LuckyBrews") :: number?) or 0
+				setBtn(btn, "R$ " .. pc.robux .. (if n > 0 then "  (" .. n .. ")" else ""), PAL.mint, false)
+			elseif pc.key == "SuperSpin" then
+				setBtn(btn, "OPEN WHEEL", PAL.sun, false)
+			end
+		end
+		if pc.pass then
+			player:GetAttributeChangedSignal("Pass_" .. pc.pass.id):Connect(refreshOwned)
+		elseif pc.key == "LuckyPotion" then
+			player:GetAttributeChangedSignal("LuckyBrews"):Connect(refreshOwned)
+		end
+		refreshOwned()
+		table.insert(cards, card)
+	end
 
 	-- tabs rechts
 	local tabDefs = {

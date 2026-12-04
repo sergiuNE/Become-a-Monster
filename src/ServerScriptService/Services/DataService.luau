@@ -32,12 +32,14 @@ export type Data = {
 	receipts: { [string]: boolean }, -- verwerkte Robux-aankopen (PurchaseId), nooit dubbel geven
 	goal: number, -- index in Config.Goals (volgend doel)
 	starter: boolean, -- Starter Pack al gekregen
+	luckyBrews: number, -- Lucky Potions nog te gebruiken
 }
 
 -- velden die gewoon 1-op-1 bewaard worden (naast candy/owned/... hieronder)
 local EXTRA = {
 	goal = 1,
 	starter = false,
+	luckyBrews = 0,
 	stats = {},
 	today = {},
 	claimedQuests = {},
@@ -80,6 +82,7 @@ local function default(): Data
 		receipts = {},
 		goal = 1,
 		starter = false,
+		luckyBrews = 0,
 	}
 end
 
@@ -151,6 +154,7 @@ local function save(player: Player): boolean
 				receipts = d.receipts,
 				goal = d.goal,
 				starter = d.starter,
+				luckyBrews = d.luckyBrews,
 			}
 		end)
 	end)

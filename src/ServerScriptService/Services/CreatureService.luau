@@ -392,6 +392,7 @@ local function defeat(c: Creature, attacker: Player)
 	if c.model:GetAttribute("Golden") then
 		bonus *= Config.Weather.golden.candyMult
 	end
+	bonus *= (attacker:GetAttribute("PassCandyMult") :: number?) or 1 -- Robux-pass 2x Candy
 	local amount = math.max(1, math.floor(def.candy * bonus + 0.5))
 	DataService.addCandy(attacker, amount)
 	DataService.bump(attacker, "defeated")
@@ -472,6 +473,7 @@ function CreatureService.swing(player: Player): number
 		end
 	end
 	local dmg = Combat.damage(swordDamage, (player:GetAttribute("CandyBonus") :: number?) or 1)
+		* ((player:GetAttribute("DamageMult") :: number?) or 1) -- Robux-pass 2x Power
 	local look = hrp.CFrame.LookVector
 	local hits = 0
 	for _, c in creatures do
