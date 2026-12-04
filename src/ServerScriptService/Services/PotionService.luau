@@ -44,6 +44,7 @@ function PotionService.brew(player: Player, zoneId: string): (boolean, string)
 	local name = Roll.potion(Config.Rarities, Config.Monsters, zoneId, rng:NextNumber(), rng:NextNumber())
 	local isNew = (d.owned[name] or 0) == 0
 	d.owned[name] = (d.owned[name] or 0) + 1
+	DataService.bump(player, "brewed")
 	Net.get("BrewResult"):FireClient(player, name, Config.Monsters[name].rarity, isNew)
 	DataService.sync(player)
 	-- de reveal op de client duurt even; daarna transformeren

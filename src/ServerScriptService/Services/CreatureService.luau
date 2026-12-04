@@ -347,9 +347,11 @@ local function defeat(c: Creature, attacker: Player)
 	local def = Config.Creatures[c.kind]
 	local pos = c.root.Position
 	local bonus = ((attacker:GetAttribute("CandyBonus") :: number?) or 1)
+		* ((attacker:GetAttribute("BoostMult") :: number?) or 1)
 		* ((attacker:GetAttribute("PetBonus") :: number?) or 1)
 	local amount = math.max(1, math.floor(def.candy * bonus + 0.5))
 	DataService.addCandy(attacker, amount)
+	DataService.bump(attacker, "defeated")
 	Net.get("CandyPop"):FireClient(attacker, pos + Vector3.new(0, def.size * 0.6, 0), amount, def.color)
 
 	if not def.tameable then
@@ -381,6 +383,7 @@ local function defeat(c: Creature, attacker: Player)
 		local d = DataService.get(player)
 		if d then
 			d.pets[c.kind] = (d.pets[c.kind] or 0) + 1
+			DataService.bump(player, "tamed")
 			d.pet = c.kind
 			DataService.sync(player)
 			Net.get("Tamed"):FireClient(player, c.kind)

@@ -18,6 +18,32 @@ export type Data = {
 	sword: string, -- zwaard in je hand
 	pets: { [string]: number }, -- getemde wezens -> aantal
 	pet: string?, -- huisdier dat meeloopt
+	stats: { [string]: number }, -- totalen: candy, defeated, brewed, tamed, spins
+	today: { [string]: number }, -- dagtellers voor quests (day = dagnummer)
+	claimedQuests: { [string]: boolean }, -- vandaag geclaimd
+	lastDaily: number,
+	dailyStreak: number,
+	lastFreeSpin: number,
+	extraSpins: number,
+	boostUntil: number, -- 2x snoep tot (os.time)
+	codes: { [string]: boolean },
+	inviteBonus: boolean,
+	invitesRewarded: number,
+}
+
+-- velden die gewoon 1-op-1 bewaard worden (naast candy/owned/... hieronder)
+local EXTRA = {
+	stats = {},
+	today = {},
+	claimedQuests = {},
+	lastDaily = 0,
+	dailyStreak = 0,
+	lastFreeSpin = 0,
+	extraSpins = 0,
+	boostUntil = 0,
+	codes = {},
+	inviteBonus = false,
+	invitesRewarded = 0,
 }
 
 local DataService = {}
@@ -34,6 +60,17 @@ local function default(): Data
 		sword = "WoodenSword",
 		pets = {},
 		pet = nil,
+		stats = {},
+		today = {},
+		claimedQuests = {},
+		lastDaily = 0,
+		dailyStreak = 0,
+		lastFreeSpin = 0,
+		extraSpins = 0,
+		boostUntil = 0,
+		codes = {},
+		inviteBonus = false,
+		invitesRewarded = 0,
 	}
 end
 
@@ -60,6 +97,11 @@ local function load(player: Player): Data
 				d.sword = type(result.sword) == "string" and result.sword or d.sword
 				d.pets = type(result.pets) == "table" and result.pets or d.pets
 				d.pet = type(result.pet) == "string" and result.pet or nil
+				for k, v in EXTRA do
+					if type(result[k]) == type(v) then
+						(d :: any)[k] = result[k]
+					end
+				end
 			end
 			return d
 		end
@@ -86,6 +128,17 @@ local function save(player: Player)
 				sword = d.sword,
 				pets = d.pets,
 				pet = d.pet,
+				stats = d.stats,
+				today = d.today,
+				claimedQuests = d.claimedQuests,
+				lastDaily = d.lastDaily,
+				dailyStreak = d.dailyStreak,
+				lastFreeSpin = d.lastFreeSpin,
+				extraSpins = d.extraSpins,
+				boostUntil = d.boostUntil,
+				codes = d.codes,
+				inviteBonus = d.inviteBonus,
+				invitesRewarded = d.invitesRewarded,
 			}
 		end)
 	end)
@@ -109,15 +162,41 @@ function DataService.sync(player: Player)
 			swords = d.swords,
 			pets = d.pets,
 			pet = d.pet,
+			extraSpins = d.extraSpins,
+			lastFreeSpin = d.lastFreeSpin,
+			lastDaily = d.lastDaily,
+			dailyStreak = d.dailyStreak,
+			boostUntil = d.boostUntil,
+			today = d.today,
+			claimedQuests = d.claimedQuests,
+			serverTime = os.time(),
 		})
 		player:SetAttribute("Candy", d.candy)
 	end
+end
+
+-- Tel een statistiek op (totaal + vandaag). Dagtellers beginnen elke dag (UTC) op 0.
+function DataService.bump(player: Player, stat: string, n: number?)
+	local d = profiles[player]
+	if not d then
+		return
+	end
+	local day = os.time() // 86400
+	if d.today.day ~= day then
+		d.today = { day = day }
+		d.claimedQuests = {}
+	end
+	d.stats[stat] = (d.stats[stat] or 0) + (n or 1)
+	d.today[stat] = (d.today[stat] or 0) + (n or 1)
 end
 
 function DataService.addCandy(player: Player, amount: number)
 	local d = profiles[player]
 	if not d then
 		return
+	end
+	if amount > 0 then
+		DataService.bump(player, "candy", amount)
 	end
 	d.candy += amount
 	player:SetAttribute("Candy", d.candy)
@@ -132,6 +211,10 @@ function DataService.spendCandy(player: Player, amount: number): boolean
 	d.candy -= amount
 	player:SetAttribute("Candy", d.candy)
 	return true
+end
+
+DataService.save = function(player: Player)
+	task.spawn(save, player)
 end
 
 DataService.loaded = Instance.new("BindableEvent") -- (player)

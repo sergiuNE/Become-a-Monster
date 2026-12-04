@@ -11,6 +11,8 @@ local order = {
 	"CreatureService",
 	"PetService",
 	"SwordService",
+	"RewardsService",
+	"LeaderboardService",
 }
 for _, name in order do
 	local ok, err = pcall(function()
@@ -47,6 +49,15 @@ if game:GetService("RunService"):IsStudio() then
 			end
 			d.owned[name] = (d.owned[name] or 0) + 1
 			return require(Services.MonsterService).equip(p, name)
+		elseif cmd == "resetrewards" then
+			-- Studio-test: daily en gratis spin weer beschikbaar
+			local d = DataService.get(p)
+			if d then
+				d.lastDaily = 0
+				d.lastFreeSpin = 0
+				DataService.sync(p)
+			end
+			return "ok"
 		elseif cmd == "swing" then
 			return require(Services.CreatureService).swing(p)
 		elseif cmd == "upgrade" then
@@ -70,4 +81,4 @@ if game:GetService("RunService"):IsStudio() then
 	end
 	bf.Parent = game:GetService("ServerStorage")
 end
-print("[BecomeAMonster] server build 2026-12-03 polish v1")
+print("[BecomeAMonster] server build 2026-12-03 rewards v1")

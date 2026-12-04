@@ -26,6 +26,8 @@ local PAL = {
 	green = { hex("A8FF00"), hex("2BE000"), hex("129E00") },
 	blue = { hex("2FD0FF"), hex("0A9CF0"), hex("0564AF") },
 	lime = { hex("8CFF00"), hex("12E600"), hex("00A81A") },
+	purple = { hex("CC00FF"), hex("8A00F0"), hex("5E00B0") },
+	orange = { hex("FFA200"), hex("D96A00"), hex("8F4600") },
 }
 local RARITY_PAL = {
 	Common = PAL.green,
@@ -239,27 +241,78 @@ function HudController.init()
 		Position = UDim2.new(0, 24, 0.45, 0),
 		Size = UDim2.fromOffset(112, 360),
 	}, root)
+	-- zelfde knoppen als Prison Overdrive, aangepast aan deze game
 	local menu = {
-		{
-			"Shop",
-			Config.Icons.shop,
-			PAL.gold,
-			function()
-				openScreen("FolkShop")
-			end,
-		},
-		{
-			"Monsters",
-			Config.Icons.book,
-			PAL.pink,
-			function()
-				openScreen("FolkIndex")
-			end,
-		},
-		{ "Invite", Config.Icons.invite, PAL.lime, invite },
+		{ "Shop", Config.Icons.shop, PAL.gold, "FolkShop", nil },
+		{ "Monsters", Config.Icons.book, PAL.pink, "FolkIndex", nil },
+		{ "Quests", Config.Icons.quests, PAL.blue, "FolkQuests", "QuestReady" },
+		{ "Daily", Config.Icons.gift, PAL.green, "FolkDaily", "DailyReady" },
+		{ "Spin", Config.Icons.spin, PAL.lime, "FolkSpin", "SpinReady" },
 	}
+	left.Size = UDim2.fromOffset(112, #menu * 112)
 	for i, m in menu do
-		local b = button(left, "Btn" .. m[1], 104, 104, UDim2.fromOffset(56, 56 + (i - 1) * 118), m[3], m[2], m[1])
+		local b = button(left, "Btn" .. m[1], 100, 100, UDim2.fromOffset(56, 52 + (i - 1) * 112), m[3], m[2], m[1])
+		b.Activated:Connect(function()
+			openScreen(m[4])
+		end)
+		if m[5] then
+			-- rood "!"-bolletje als er iets klaarstaat (wiebelt)
+			local badge = new("Frame", {
+				Name = "Badge",
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.new(1, -4, 0, 4),
+				Size = UDim2.fromOffset(34, 34),
+				BackgroundColor3 = hex("FF1F2A"),
+				ZIndex = 9,
+				Visible = false,
+			}, b)
+			corner(badge, 17)
+			outline(badge, 3)
+			label(badge, "!", 24, UDim2.fromScale(0.5, 0.5), 10)
+			local key = m[5]
+			local function upd()
+				badge.Visible = player:GetAttribute(key) == true
+			end
+			player:GetAttributeChangedSignal(key):Connect(upd)
+			upd()
+			task.spawn(function()
+				while badge.Parent do
+					if badge.Visible then
+						TweenService:Create(badge, TweenInfo.new(0.25, Enum.EasingStyle.Sine), { Rotation = 14 }):Play()
+						task.wait(0.25)
+						TweenService:Create(badge, TweenInfo.new(0.25, Enum.EasingStyle.Sine), { Rotation = -14 })
+							:Play()
+						task.wait(0.25)
+					else
+						task.wait(0.5)
+					end
+				end
+			end)
+		end
+	end
+
+	-- rechts onder het tandwiel: Invite, Codes, Top
+	local right = {
+		{ "Invite", Config.Icons.invite, PAL.lime, invite },
+		{
+			"Codes",
+			Config.Icons.codes,
+			PAL.purple,
+			function()
+				openScreen("FolkCodes")
+			end,
+		},
+		{
+			"Top",
+			Config.Icons.trophy,
+			PAL.orange,
+			function()
+				openScreen("FolkTop")
+			end,
+		},
+	}
+	for i, m in right do
+		local b = button(root, "Btn" .. m[1], 84, 84, UDim2.new(1, -64, 0, 150 + (i - 1) * 96), m[3], m[2], m[1])
 		b.Activated:Connect(m[4])
 	end
 

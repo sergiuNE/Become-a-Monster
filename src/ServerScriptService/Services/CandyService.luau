@@ -62,6 +62,7 @@ end
 local function collect(player: Player, candy: BasePart, index: number)
 	table.remove(active, index)
 	local bonus = ((player:GetAttribute("CandyBonus") :: number?) or 1)
+		* ((player:GetAttribute("BoostMult") :: number?) or 1)
 		* ((player:GetAttribute("PetBonus") :: number?) or 1)
 	local amount = math.max(1, math.floor(C.value * bonus + 0.5))
 	DataService.addCandy(player, amount)

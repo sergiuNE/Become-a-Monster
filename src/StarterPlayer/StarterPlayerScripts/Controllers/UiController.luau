@@ -239,7 +239,11 @@ function UiController.init()
 		end,
 	})
 	-- Openen/sluiten vanuit de HUD: één scherm tegelijk.
-	local screens = { FolkShop = shop, FolkIndex = index, FolkSettings = settings }
+	local screens: { [string]: any } = { FolkShop = shop, FolkIndex = index, FolkSettings = settings }
+	-- andere controllers (beloningen) voegen hier hun schermen toe
+	function UiController.register(name: string, gui: any)
+		screens[name] = gui
+	end
 	function UiController.toggle(name: string)
 		local target = screens[name]
 		local opening = target and not target.Enabled

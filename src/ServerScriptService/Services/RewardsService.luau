@@ -1,0 +1,263 @@
+--!strict
+-- Beloningen, overgenomen van Prison Overdrive (Rewards/Roulette/Code/Invite/Progression) en omgezet naar snoep:
+--   daily (7 dagen, streak), draairad (gratis elke 4 uur + extra spins), codes, dagelijkse quests,
+--   invite-beloning, en 2x-snoep-boost (attribuut BoostMult, gebruikt door Candy/CreatureService).
+-- Alles wordt op de server gecontroleerd en meteen in de data gezet: wie weggaat tijdens het draaien
+-- van het rad of vlak na een beloning, verliest niets (TikTok-tip "leave at the worst moment").
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+local Net = require(ReplicatedStorage.Shared.Net)
+local Rewards = require(ReplicatedStorage.Shared.Core.Rewards)
+local DataService = require(script.Parent.DataService)
+
+local RewardsService = {}
+local last: { [Player]: { [string]: number } } = {}
+
+local function limited(player: Player, key: string, interval: number): boolean
+	last[player] = last[player] or {}
+	local now = os.clock()
+	if now - (last[player][key] or 0) < interval then
+		return true
+	end
+	last[player][key] = now
+	return false
+end
+
+local function notify(player: Player, text: string, kind: string?)
+	Net.get("Notify"):FireClient(player, text, kind or "info")
+end
+
+local function fmtTime(sec: number): string
+	if sec >= 3600 then
+		return ("%dh %02dm"):format(sec // 3600, (sec % 3600) // 60)
+	end
+	return ("%dm %02ds"):format(sec // 60, sec % 60)
+end
+
+local function setBoostAttr(player: Player)
+	local d = DataService.get(player)
+	local active = d ~= nil and d.boostUntil > os.time()
+	player:SetAttribute("BoostMult", if active then Config.Boost.candyMult else nil)
+	player:SetAttribute("BoostUntil", if active and d then d.boostUntil else nil)
+end
+
+local function addBoost(player: Player, seconds: number)
+	local d = DataService.get(player)
+	if not d then
+		return
+	end
+	d.boostUntil = math.max(d.boostUntil, os.time()) + seconds
+	setBoostAttr(player)
+end
+
+-- ---------- daily ----------
+local function claimDaily(player: Player)
+	if limited(player, "daily", 1) then
+		return
+	end
+	local d = DataService.get(player)
+	if not d then
+		return
+	end
+	local C = Config.Daily
+	local ok, streak, left = Rewards.daily(d.lastDaily, d.dailyStreak, os.time(), C.cooldown, C.resetAfter, #C.days)
+	if not ok then
+		return notify(player, "Next gift in " .. fmtTime(left), "warn")
+	end
+	local day = C.days[streak]
+	local items = {}
+	DataService.addCandy(player, day.candy)
+	table.insert(items, "+" .. day.candy .. " candy")
+	if day.spins then
+		d.extraSpins += day.spins
+		table.insert(items, "+" .. day.spins .. " spin")
+	end
+	if day.boost then
+		addBoost(player, day.boost)
+		table.insert(items, "2x candy " .. day.boost // 60 .. " min")
+	end
+	d.lastDaily = os.time()
+	d.dailyStreak = streak
+	DataService.sync(player)
+	DataService.save(player)
+	Net.get("RewardBurst"):FireClient(player, { title = "DAY " .. streak .. "!", items = items })
+end
+
+-- ---------- draairad ----------
+local function spin(player: Player)
+	if limited(player, "spin", 4.5) then
+		return
+	end
+	local d = DataService.get(player)
+	if not d then
+		return
+	end
+	local kind, left = Rewards.spinSource(d.lastFreeSpin, d.extraSpins, os.time(), Config.Spin.freeCooldown)
+	if kind == "none" then
+		last[player].spin = 0
+		return notify(player, "No spins left. Free spin in " .. fmtTime(left), "warn")
+	elseif kind == "free" then
+		d.lastFreeSpin = os.time()
+	else
+		d.extraSpins -= 1
+	end
+	local segs = Config.Spin.segments
+	local weights = {}
+	for i, s in segs do
+		weights[i] = s.weight
+	end
+	local index = Rewards.pick(weights, math.random())
+	local seg = segs[index]
+	local text
+	if seg.kind == "candy" then
+		DataService.addCandy(player, seg.amount)
+		text = "+" .. seg.amount .. " candy"
+	elseif seg.kind == "boost" then
+		addBoost(player, seg.seconds)
+		text = "2x candy for " .. seg.seconds // 60 .. " min"
+	else
+		d.extraSpins += seg.amount
+		text = "+" .. seg.amount .. " spin"
+	end
+	DataService.bump(player, "spins")
+	-- prijs staat al in de data en wordt nu bewaard; de client draait alleen nog het rad
+	DataService.sync(player)
+	DataService.save(player)
+	Net.get("SpinResult"):FireClient(player, index, text)
+end
+
+-- ---------- codes ----------
+local function redeem(player: Player, raw: any)
+	if typeof(raw) ~= "string" or #raw > 30 then
+		return
+	end
+	local reply = Net.get("CodeResult")
+	if limited(player, "code", 1) then
+		return reply:FireClient(player, false, "Slow down! Try again in a second.")
+	end
+	local code = string.upper((string.gsub(raw, "%s", "")))
+	local def = Config.Codes[code]
+	local d = DataService.get(player)
+	if not def then
+		return reply:FireClient(player, false, "That code does not exist.")
+	elseif not d then
+		return reply:FireClient(player, false, "Still loading, try again.")
+	elseif d.codes[code] then
+		return reply:FireClient(player, false, "You already used this code.")
+	end
+	d.codes[code] = true
+	local parts = {}
+	if def.candy then
+		DataService.addCandy(player, def.candy)
+		table.insert(parts, "+" .. def.candy .. " candy")
+	end
+	if def.spins then
+		d.extraSpins += def.spins
+		table.insert(parts, "+" .. def.spins .. " spin")
+	end
+	DataService.sync(player)
+	DataService.save(player)
+	reply:FireClient(player, true, (def.note and (def.note .. " ") or "") .. table.concat(parts, "  "))
+end
+
+-- ---------- quests ----------
+local function claimQuest(player: Player, id: any)
+	if typeof(id) ~= "string" or limited(player, "quest", 0.3) then
+		return
+	end
+	local d = DataService.get(player)
+	local q
+	for _, x in Config.Quests do
+		if x.id == id then
+			q = x
+		end
+	end
+	if not d or not q then
+		return
+	end
+	DataService.bump(player, "_touch", 0) -- dag-reset als het een nieuwe dag is
+	if d.claimedQuests[id] then
+		return
+	end
+	if (d.today[q.stat] or 0) < q.need then
+		return notify(player, "Not done yet!", "warn")
+	end
+	d.claimedQuests[id] = true
+	local items = { "+" .. q.candy .. " candy" }
+	DataService.addCandy(player, q.candy)
+	if q.spins then
+		d.extraSpins += q.spins
+		table.insert(items, "+" .. q.spins .. " spin")
+	end
+	DataService.sync(player)
+	DataService.save(player)
+	Net.get("RewardBurst"):FireClient(player, { title = "QUEST DONE!", items = items })
+end
+
+-- ---------- invite ----------
+local function handleInvite(player: Player)
+	local tries = 0
+	while not DataService.get(player) and tries < 30 and player.Parent do
+		tries += 1
+		task.wait(1)
+	end
+	local ok, join = pcall(function()
+		return player:GetJoinData()
+	end)
+	if not ok or type(join) ~= "table" then
+		return
+	end
+	local refId = (join :: any).ReferredByPlayerId
+	if type(refId) ~= "number" or refId <= 0 or refId == player.UserId then
+		return
+	end
+	local me = DataService.get(player)
+	if me and not me.inviteBonus then
+		me.inviteBonus = true
+		addBoost(player, Config.Invite.boostSeconds)
+		notify(player, "Your friend invited you: 15 min of 2x candy!", "good")
+	end
+	local referrer = Players:GetPlayerByUserId(refId)
+	local rd = referrer and DataService.get(referrer)
+	if referrer and rd and rd.invitesRewarded < Config.Invite.max then
+		rd.invitesRewarded += 1
+		DataService.addCandy(referrer, Config.Invite.candy)
+		addBoost(referrer, Config.Invite.boostSeconds)
+		DataService.sync(referrer)
+		Net.get("RewardBurst"):FireClient(referrer, {
+			title = "FRIEND JOINED!",
+			items = { player.DisplayName, "+" .. Config.Invite.candy .. " candy", "2x candy 15 min" },
+		})
+	end
+end
+
+function RewardsService.init()
+	Net.get("ClaimDaily").OnServerEvent:Connect(claimDaily)
+	Net.get("Spin").OnServerEvent:Connect(spin)
+	Net.get("RedeemCode").OnServerEvent:Connect(redeem)
+	Net.get("ClaimQuest").OnServerEvent:Connect(claimQuest)
+	DataService.loaded.Event:Connect(function(player: Player)
+		setBoostAttr(player)
+		task.spawn(handleInvite, player)
+	end)
+	Players.PlayerRemoving:Connect(function(p)
+		last[p] = nil
+	end)
+	-- boost aflopen
+	task.spawn(function()
+		while true do
+			task.wait(5)
+			for _, p in Players:GetPlayers() do
+				local d = DataService.get(p)
+				if d and p:GetAttribute("BoostMult") and d.boostUntil <= os.time() then
+					setBoostAttr(p)
+				end
+			end
+		end
+	end)
+end
+
+return RewardsService

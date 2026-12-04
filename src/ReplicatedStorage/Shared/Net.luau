@@ -18,6 +18,16 @@ local NAMES = {
 	"Tamed", -- S->C (kind) je hebt een wezen getemd
 	"ShopResult", -- S->C (ok, swordName, price) uitkomst van een zwaard-upgrade of -aankoop
 	"StateRequest", -- C->S () stuur mijn staat opnieuw (UI die later laadt)
+	"ClaimDaily", -- C->S () dagelijkse beloning
+	"Spin", -- C->S () draai het rad
+	"SpinResult", -- S->C (index, text) welk vak; de prijs is al opgeslagen
+	"RedeemCode", -- C->S (code)
+	"CodeResult", -- S->C (ok, text)
+	"ClaimQuest", -- C->S (questId)
+	"RequestLeaderboard", -- C->S ()
+	"LeaderboardData", -- S->C ({ [boardId] = { {name, value} } })
+	"Notify", -- S->C (text, kind) korte melding
+	"RewardBurst", -- S->C ({ title, items }) groot beloningsscherm
 	"BuySword", -- C->S (swordId) koop dit zwaard met snoep, of trek het aan als je het al hebt
 }
 

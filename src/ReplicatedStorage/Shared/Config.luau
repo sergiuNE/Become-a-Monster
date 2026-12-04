@@ -287,10 +287,88 @@ Config.Icons = {
 	trophy = "rbxassetid://96313779922035",
 	plus = "rbxassetid://76788276068940",
 	potion = "rbxassetid://115248593974480",
+	wheel = "rbxassetid://128908964219167", -- assets/ui/icons/spin (8 vakken, vak 1 bovenaan, met de klok mee)
+	pointer = "rbxassetid://106491903158196",
 	portraits = {
 		Slimey = "rbxassetid://136850256539793",
 		PumpkinKing = "rbxassetid://124415817897211",
 	},
+}
+
+-- ---------- beloningen (overgenomen van Prison Overdrive, op snoep) ----------
+Config.Daily = {
+	cooldown = 20 * 3600, -- na 20 uur mag je weer
+	resetAfter = 48 * 3600, -- langer dan 2 dagen weg = streak opnieuw
+	days = {
+		{ candy = 100 },
+		{ candy = 200 },
+		{ candy = 300, spins = 1 },
+		{ candy = 500 },
+		{ candy = 800, boost = 15 * 60 },
+		{ candy = 1200, spins = 2 },
+		{ candy = 2500, spins = 3, boost = 30 * 60 },
+	},
+}
+
+-- Draairad: gratis elke 4 uur. Prijs wordt meteen opgeslagen (weggaan tijdens draaien = niets kwijt).
+Config.Spin = {
+	freeCooldown = 4 * 3600,
+	segments = {
+		{ kind = "candy", amount = 100, weight = 26, label = "100", color = Color3.fromHex("FF2BD6") },
+		{ kind = "boost", seconds = 15 * 60, weight = 12, label = "2X 15M", color = Color3.fromHex("FFC800") },
+		{ kind = "candy", amount = 250, weight = 20, label = "250", color = Color3.fromHex("2FD0FF") },
+		{ kind = "spins", amount = 1, weight = 8, label = "+1 SPIN", color = Color3.fromHex("A8FF00") },
+		{ kind = "candy", amount = 600, weight = 12, label = "600", color = Color3.fromHex("CC00FF") },
+		{ kind = "candy", amount = 50, weight = 14, label = "50", color = Color3.fromHex("FF8A00") },
+		{ kind = "candy", amount = 2000, weight = 4, label = "2K", color = Color3.fromHex("FF2A1A") },
+		{ kind = "boost", seconds = 60 * 60, weight = 4, label = "2X 1H", color = Color3.fromHex("12E600") },
+	},
+}
+
+Config.Codes = {
+	RELEASE = { candy = 500, note = "Welcome!" },
+	MONSTER = { candy = 250, spins = 1 },
+	SOLENE = { candy = 1000, spins = 2, note = "Thanks for playing!" },
+}
+
+Config.Invite = { max = 10, candy = 1000, boostSeconds = 15 * 60 }
+
+-- Dagelijkse quests: tellers die elke dag (UTC) op 0 beginnen.
+Config.Quests = {
+	{
+		id = "candy",
+		title = "Collect 200 Candy",
+		desc = "Grab candy all over the island",
+		stat = "candy",
+		need = 200,
+		candy = 150,
+	},
+	{ id = "bonk", title = "Bonk 10 Creatures", desc = "Use your sword!", stat = "defeated", need = 10, candy = 200 },
+	{
+		id = "brew",
+		title = "Brew 2 Potions",
+		desc = "At the green cauldron",
+		stat = "brewed",
+		need = 2,
+		candy = 250,
+		spins = 1,
+	},
+	{
+		id = "tame",
+		title = "Tame a Pet",
+		desc = "Bonk a Jelly or Pup, then hold E",
+		stat = "tamed",
+		need = 1,
+		candy = 300,
+	},
+	{ id = "spin", title = "Spin the Wheel", desc = "Free every 4 hours", stat = "spins", need = 1, candy = 100 },
+}
+
+Config.Boost = { candyMult = 2 } -- 2x snoep tijdens een boost
+
+Config.Leaderboards = {
+	{ id = "candy", title = "MOST CANDY", store = "BAM_LB_Candy_v1" },
+	{ id = "monsters", title = "MONSTERS FOUND", store = "BAM_LB_Monsters_v1" },
 }
 
 Config.Combat = {
