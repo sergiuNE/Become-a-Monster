@@ -89,6 +89,32 @@ function MonetizationService.init()
 		end
 		MarketplaceService:PromptProductPurchase(player, id)
 	end)
+	-- Premium zwaarden (Robux): na de aankoop krijg je het zwaard en trek je het meteen aan
+	local SwordService = require(script.Parent.SwordService)
+	for _, sw in Config.Swords do
+		if sw.robux then
+			MonetizationService.register(sw.productId or 0, function(player)
+				SwordService.grant(player, sw.id)
+				Net.get("ShopResult"):FireClient(player, true, sw.name, nil)
+			end)
+		end
+	end
+	Net.get("BuyRobuxSword").OnServerEvent:Connect(function(player, id)
+		if typeof(id) ~= "string" or os.clock() - (lastPrompt[player] or 0) < 1 then
+			return
+		end
+		lastPrompt[player] = os.clock()
+		for _, sw in Config.Swords do
+			if sw.id == id and sw.robux then
+				if not sw.productId or sw.productId <= 0 then
+					Net.get("Notify"):FireClient(player, sw.name .. " is coming soon!", "warn")
+					return
+				end
+				MarketplaceService:PromptProductPurchase(player, sw.productId)
+				return
+			end
+		end
+	end)
 	Players.PlayerAdded:Connect(function(p)
 		task.spawn(checkPolicy, p)
 	end)

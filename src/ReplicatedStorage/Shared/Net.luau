@@ -30,6 +30,7 @@ local NAMES = {
 	"Notify", -- S->C (text, kind) korte melding
 	"RewardBurst", -- S->C ({ title, items }) groot beloningsscherm
 	"BuySword", -- C->S (swordId) koop dit zwaard met snoep, of trek het aan als je het al hebt
+	"BuyRobuxSword", -- C->S (swordId) vraag de Robux-aankoop van een premium zwaard
 }
 
 local Net = {}

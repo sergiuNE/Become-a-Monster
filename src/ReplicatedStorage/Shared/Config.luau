@@ -249,6 +249,7 @@ Config.Swords = {
 		damage = 12,
 		price = nil,
 		robux = 99,
+		productId = 0, -- developer product (Creator Hub); 0 = nog niet te koop
 		color = Color3.fromRGB(110, 210, 255),
 	},
 	{
@@ -257,6 +258,7 @@ Config.Swords = {
 		damage = 16,
 		price = nil,
 		robux = 199,
+		productId = 0, -- developer product (Creator Hub); 0 = nog niet te koop
 		color = Color3.fromRGB(255, 110, 20),
 	},
 	{
@@ -265,6 +267,7 @@ Config.Swords = {
 		damage = 22,
 		price = nil,
 		robux = 399,
+		productId = 0, -- developer product (Creator Hub); 0 = nog niet te koop
 		color = Color3.fromRGB(150, 70, 255),
 	},
 	{
@@ -273,6 +276,7 @@ Config.Swords = {
 		damage = 30,
 		price = nil,
 		robux = 799,
+		productId = 0, -- developer product (Creator Hub); 0 = nog niet te koop
 		color = Color3.fromRGB(255, 90, 200),
 	},
 }
