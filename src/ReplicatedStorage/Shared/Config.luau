@@ -368,9 +368,17 @@ Config.Icons = {
 	wheel = "rbxassetid://128908964219167", -- assets/ui/icons/spin (8 vakken, vak 1 bovenaan, met de klok mee)
 	pointer = "rbxassetid://106491903158196",
 	superWheel = "rbxassetid://89806076938458",
+	-- portretten: assets/ui/icons/monsters (gerenderd in Blender, assets/models/pumpkin_town_monsters)
 	portraits = {
 		Slimey = "rbxassetid://136850256539793",
 		PumpkinKing = "rbxassetid://124415817897211",
+		PumpkinPal = "rbxassetid://134411928287615",
+		MiniMummy = "rbxassetid://93102182184637",
+		Ghosty = "rbxassetid://124259580575272",
+		Bony = "rbxassetid://121881698905090",
+		BattyVamp = "rbxassetid://118153491906991",
+		Frankie = "rbxassetid://118103528038691",
+		LittleWitch = "rbxassetid://136777432220652",
 	},
 }
 
@@ -483,7 +491,7 @@ Config.Creatures = {
 		power = "Bounce",
 		tameable = true,
 		count = 8,
-		size = 2.6,
+		size = 3.2,
 		speed = 8,
 		color = Color3.fromRGB(91, 227, 26),
 	},
@@ -493,7 +501,7 @@ Config.Creatures = {
 		power = "Roll",
 		tameable = true,
 		count = 6,
-		size = 3,
+		size = 3.6,
 		speed = 12,
 		color = Color3.fromRGB(255, 150, 20),
 	},
@@ -503,7 +511,7 @@ Config.Creatures = {
 		power = "Glide",
 		tameable = false,
 		count = 5,
-		size = 2.4,
+		size = 3,
 		speed = 14,
 		color = Color3.fromRGB(155, 92, 255),
 	},
@@ -513,7 +521,7 @@ Config.Creatures = {
 		power = "Smash",
 		tameable = false,
 		count = 1,
-		size = 7,
+		size = 8,
 		speed = 6,
 		color = Color3.fromRGB(255, 95, 168),
 	},
