@@ -64,8 +64,12 @@ end
 
 local function shopCfg(): any
 	local crates, passes = {}, {}
+	local n = 0
 	for i, s in Config.Swords do
-		table.insert(if i <= 3 then crates else passes, swordOffer(i, s))
+		if s.price then -- Robux-zwaarden komen in de nieuwe shop (deel D)
+			n += 1
+			table.insert(if n <= 3 then crates else passes, swordOffer(i, s))
+		end
 	end
 	return {
 		name = "FolkShop",
@@ -189,7 +193,7 @@ local function refreshShop(shop: ScreenGui)
 						label.Text = if state.sword == id
 							then "EQUIPPED"
 							elseif state.swords[id] then "EQUIP"
-							else fmt(s.price) .. " CANDY"
+							else fmt(s.price or 0) .. " CANDY"
 					end
 				end
 			end

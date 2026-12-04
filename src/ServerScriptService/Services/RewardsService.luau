@@ -129,6 +129,61 @@ local function spin(player: Player)
 	Net.get("SpinResult"):FireClient(player, index, text)
 end
 
+-- ---------- Super Spin (na een Robux-aankoop, via MonetizationService) ----------
+-- Geeft (index, tekst). De prijs staat meteen in de data; de aanroeper bewaart en bevestigt de aankoop.
+function RewardsService.superSpin(player: Player): (number?, string?)
+	local d = DataService.get(player)
+	if not d then
+		return nil, nil
+	end
+	local segs = Config.SuperSpin.segments
+	local weights = {}
+	for i, sg in segs do
+		weights[i] = sg.weight
+	end
+	local index = Rewards.pick(weights, math.random())
+	local seg = segs[index]
+	local text
+	if seg.kind == "candy" then
+		DataService.addCandy(player, seg.amount)
+		text = "+" .. seg.amount .. " candy"
+	elseif seg.kind == "boost" then
+		addBoost(player, seg.seconds)
+		text = "2x candy for " .. seg.seconds // 3600 .. " hours"
+	elseif seg.kind == "spins" then
+		d.extraSpins += seg.amount
+		text = "+" .. seg.amount .. " spins"
+	elseif seg.kind == "sword" then
+		if d.swords[seg.id] then
+			DataService.addCandy(player, 5000) -- al in bezit: snoep i.p.v. dubbel zwaard
+			text = "You had " .. seg.id .. ": +5000 candy"
+		else
+			require(script.Parent.SwordService).grant(player, seg.id)
+			text = "NEW SWORD: " .. seg.label
+		end
+	else
+		-- monster van die rarity uit Pumpkin Town (later: de zone waar je bent)
+		local pool = {}
+		for name, def in Config.Monsters do
+			if def.rarity == seg.rarity and def.zone == "PumpkinTown" then
+				table.insert(pool, name)
+			end
+		end
+		table.sort(pool)
+		local name = pool[math.random(1, math.max(#pool, 1))]
+		if name then
+			d.owned[name] = (d.owned[name] or 0) + 1
+			text = seg.rarity:upper() .. " MONSTER: " .. name
+		else
+			DataService.addCandy(player, 10000)
+			text = "+10000 candy"
+		end
+	end
+	DataService.bump(player, "superSpins")
+	DataService.sync(player)
+	return index, text
+end
+
 -- ---------- codes ----------
 local function redeem(player: Player, raw: any)
 	if typeof(raw) ~= "string" or #raw > 30 then

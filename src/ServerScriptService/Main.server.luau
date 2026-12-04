@@ -13,6 +13,7 @@ local order = {
 	"SwordService",
 	"RewardsService",
 	"LeaderboardService",
+	"MonetizationService",
 }
 for _, name in order do
 	local ok, err = pcall(function()
@@ -58,6 +59,15 @@ if game:GetService("RunService"):IsStudio() then
 				DataService.sync(p)
 			end
 			return "ok"
+		elseif cmd == "superspin" then
+			-- Studio-test zonder Robux: wat een gekochte Super Spin doet
+			local i, text = require(Services.RewardsService).superSpin(p)
+			if i then
+				require(game:GetService("ReplicatedStorage").Shared.Net)
+					.get("SpinResult")
+					:FireClient(p, i, text, "super")
+			end
+			return tostring(text)
 		elseif cmd == "swing" then
 			return require(Services.CreatureService).swing(p)
 		elseif cmd == "upgrade" then

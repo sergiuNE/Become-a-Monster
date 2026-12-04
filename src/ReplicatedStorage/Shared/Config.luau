@@ -242,6 +242,39 @@ Config.Swords = {
 	{ id = "CandyCane", name = "Candy Cane", damage = 2, price = 250, color = Color3.fromRGB(255, 80, 110) },
 	{ id = "Lollipop", name = "Lollipop Blade", damage = 4, price = 2000, color = Color3.fromRGB(155, 92, 255) },
 	{ id = "StarBlade", name = "Star Blade", damage = 8, price = 15000, color = Color3.fromRGB(255, 205, 40) },
+	-- Robux-zwaarden (shop deel D; Super Spin kan ze ook geven). price = nil: niet te koop met snoep.
+	{
+		id = "FrostFang",
+		name = "Frost Fang",
+		damage = 12,
+		price = nil,
+		robux = 99,
+		color = Color3.fromRGB(110, 210, 255),
+	},
+	{
+		id = "LavaEdge",
+		name = "Lava Edge",
+		damage = 16,
+		price = nil,
+		robux = 199,
+		color = Color3.fromRGB(255, 110, 20),
+	},
+	{
+		id = "GalaxyBlade",
+		name = "Galaxy Blade",
+		damage = 22,
+		price = nil,
+		robux = 399,
+		color = Color3.fromRGB(150, 70, 255),
+	},
+	{
+		id = "RainbowDragon",
+		name = "Rainbow Dragon",
+		damage = 30,
+		price = nil,
+		robux = 799,
+		color = Color3.fromRGB(255, 90, 200),
+	},
 }
 
 -- 3D-zwaardmodellen (ServerStorage.Swords[id], uit assets/models/swords). gripFrac = hoogte van het
@@ -289,6 +322,7 @@ Config.Icons = {
 	potion = "rbxassetid://115248593974480",
 	wheel = "rbxassetid://128908964219167", -- assets/ui/icons/spin (8 vakken, vak 1 bovenaan, met de klok mee)
 	pointer = "rbxassetid://106491903158196",
+	superWheel = "rbxassetid://89806076938458",
 	portraits = {
 		Slimey = "rbxassetid://136850256539793",
 		PumpkinKing = "rbxassetid://124415817897211",
@@ -322,6 +356,23 @@ Config.Spin = {
 		{ kind = "candy", amount = 50, weight = 14, label = "50", color = Color3.fromHex("FF8A00") },
 		{ kind = "candy", amount = 2000, weight = 4, label = "2K", color = Color3.fromHex("FF2A1A") },
 		{ kind = "boost", seconds = 60 * 60, weight = 4, label = "2X 1H", color = Color3.fromHex("12E600") },
+	},
+}
+
+-- Super Spin: 9 Robux (developer product). Betere prijzen: veel snoep, lange boosts, Robux-zwaarden, zeldzame monsters.
+-- productId = 0 tot het product bestaat (dan toont de knop "SOON"). Kansen staan op het scherm (verplicht bij betaald geluk).
+Config.SuperSpin = {
+	productId = 0,
+	robux = 9,
+	segments = {
+		{ kind = "candy", amount = 10000, weight = 28, label = "10K", color = Color3.fromHex("FF2BD6") },
+		{ kind = "boost", seconds = 3 * 3600, weight = 18, label = "2X 3H", color = Color3.fromHex("FFC800") },
+		{ kind = "spins", amount = 5, weight = 14, label = "+5 SPINS", color = Color3.fromHex("2FD0FF") },
+		{ kind = "sword", id = "FrostFang", weight = 12, label = "FROST FANG", color = Color3.fromHex("9FE8FF") },
+		{ kind = "monster", rarity = "Legendary", weight = 12, label = "LEGEND", color = Color3.fromHex("FFB000") },
+		{ kind = "sword", id = "LavaEdge", weight = 8, label = "LAVA EDGE", color = Color3.fromHex("FF6A00") },
+		{ kind = "monster", rarity = "Mythic", weight = 4, label = "MYTHIC", color = Color3.fromHex("FF2A1A") },
+		{ kind = "sword", id = "GalaxyBlade", weight = 4, label = "GALAXY", color = Color3.fromHex("8A2BE2") },
 	},
 }
 

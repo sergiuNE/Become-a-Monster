@@ -166,91 +166,197 @@ local function refreshDaily()
 	player:SetAttribute("DailyReady", ok)
 end
 
--- ---------- draairad ----------
+-- ---------- draairad (mockup v2/spin.webp) ----------
 local spinGui: ScreenGui
 local wheel: ImageLabel
+local wheelLabels: { TextLabel } = {}
+local lights: { Frame } = {}
 local spinBtn: TextButton
+local superBtn: TextButton
+local freeInfo: TextLabel
+local oddsText: TextLabel
 local spinning = false
 
+local function setWheel(kind: string)
+	local segs = if kind == "super" then Config.SuperSpin.segments else Config.Spin.segments
+	wheel.Image = if kind == "super" then Config.Icons.superWheel else Config.Icons.wheel
+	for i, l in wheelLabels do
+		l.Text = segs[i] and segs[i].label or ""
+		l.TextSize = if #l.Text > 6 then 22 else 30
+	end
+end
+
 local function buildSpin(pg: Instance)
-	local gui, win, close = UiBits.window(pg, "FolkSpin", 560, 640, "Spin", Config.Icons.spin)
+	local gui, win, close = UiBits.window2(pg, "FolkSpin", 640, 700, "Spin Wheel", Config.Icons.spin, true)
 	spinGui = gui
 	close.Activated:Connect(function()
 		M.show(gui, false)
 	end)
+	local cx, cy, R = 320, 300, 230
+	-- rand met lampjes die rondlopen
+	local rim = UiBits.new("Frame", {
+		Name = "Rim",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromOffset(cx, cy),
+		Size = UDim2.fromOffset(R * 2 + 56, R * 2 + 56),
+		BackgroundColor3 = hex("C8102E"),
+		ZIndex = 3,
+	}, win)
+	UiBits.corner(rim, R + 28)
+	UiBits.new("UIStroke", { Thickness = 5, Color = hex("120C1E") }, rim)
+	UiBits.new("UIGradient", { Rotation = 90, Color = ColorSequence.new(hex("FF4A4A"), hex("A8001E")) }, rim)
+	for i = 1, 24 do
+		local a = math.rad((i - 1) * 15)
+		local dot = UiBits.new("Frame", {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.new(0.5, math.sin(a) * (R + 14), 0.5, -math.cos(a) * (R + 14)),
+			Size = UDim2.fromOffset(16, 16),
+			BackgroundColor3 = hex("FFE14A"),
+			ZIndex = 4,
+		}, rim)
+		UiBits.corner(dot, 8)
+		lights[i] = dot
+	end
 	wheel = UiBits.new("ImageLabel", {
 		Name = "Wheel",
 		BackgroundTransparency = 1,
 		Image = Config.Icons.wheel,
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromOffset(280, 300),
-		Size = UDim2.fromOffset(440, 440),
-		ZIndex = 4,
+		Position = UDim2.fromOffset(cx, cy),
+		Size = UDim2.fromOffset(R * 2, R * 2),
+		ZIndex = 5,
 	}, win)
-	local n = #Config.Spin.segments
-	for i, seg in Config.Spin.segments do
-		-- tekst langs de straal, mee draaiend met het wiel
+	local n = 8
+	for i = 1, n do
 		local a = math.rad((i - 1) * 360 / n)
-		local r = 150
-		local l = UiBits.label(wheel, seg.label, 26, UDim2.new(0.5, math.sin(a) * r, 0.5, -math.cos(a) * r), 6)
+		local l = UiBits.label(wheel, "", 30, UDim2.new(0.5, math.sin(a) * R * 0.66, 0.5, -math.cos(a) * R * 0.66), 7)
 		l.Rotation = (i - 1) * 360 / n
+		wheelLabels[i] = l
 	end
+	-- rode naaf en pijl
+	local hub = UiBits.gloss(win, "Hub", UDim2.fromOffset(cx, cy), 78, 78, PAL.red2, 39)
+	hub.Active = false
+	hub.AutoButtonColor = false
 	UiBits.new("ImageLabel", {
 		Name = "Pointer",
 		BackgroundTransparency = 1,
 		Image = Config.Icons.pointer,
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.fromOffset(280, 44),
-		Size = UDim2.fromOffset(70, 70),
-		ZIndex = 7,
+		Position = UDim2.fromOffset(cx, cy - R - 46),
+		Size = UDim2.fromOffset(76, 76),
+		ZIndex = 9,
 	}, win)
-	spinBtn = UiBits.button(win, "SpinBtn", UDim2.fromOffset(280, 578), 300, 66, PAL.lime, nil, "SPIN!", 34)
+	spinBtn = UiBits.gloss(win, "SpinBtn", UDim2.fromOffset(170, 612), 270, 76, PAL.sun, 22, "FREE SPIN!", 34)
+	superBtn = UiBits.gloss(
+		win,
+		"SuperBtn",
+		UDim2.fromOffset(470, 612),
+		270,
+		76,
+		PAL.violet,
+		22,
+		"SUPER  R$ " .. Config.SuperSpin.robux,
+		32
+	)
+	freeInfo = UiBits.label(win, "", 22, UDim2.fromOffset(170, 670), 6, hex("FF8A00"))
+	-- kansen van de Super Spin (verplicht bij betaald geluk)
+	local total = 0
+	for _, sg in Config.SuperSpin.segments do
+		total += sg.weight
+	end
+	local parts = {}
+	for _, sg in Config.SuperSpin.segments do
+		table.insert(parts, ("%s %d%%"):format(sg.label, math.floor(sg.weight / total * 100 + 0.5)))
+	end
+	oddsText = UiBits.label(win, "SUPER ODDS: " .. table.concat(parts, " | "), 13, UDim2.fromOffset(320, 682), 6)
+	oddsText.Visible = false
+	superBtn.MouseEnter:Connect(function()
+		oddsText.Visible = true
+		freeInfo.Visible = false
+	end)
+	superBtn.MouseLeave:Connect(function()
+		oddsText.Visible = false
+		freeInfo.Visible = true
+	end)
 	spinBtn.Activated:Connect(function()
 		if not spinning then
+			setWheel("normal")
 			Net.get("Spin"):FireServer()
+		end
+	end)
+	superBtn.Activated:Connect(function()
+		if not spinning then
+			Net.get("BuySuperSpin"):FireServer()
+		end
+	end)
+	setWheel("normal")
+	-- lampjes lopen rond (sneller tijdens het draaien)
+	task.spawn(function()
+		local k = 0
+		while true do
+			task.wait(if spinning then 0.05 else 0.18)
+			if gui.Enabled then
+				k += 1
+				for i, d in lights do
+					d.BackgroundColor3 = if (i + k) % 3 == 0 then hex("FFFFFF") else hex("FFC21A")
+				end
+			end
 		end
 	end)
 end
 
 local function refreshSpin()
-	if not spinBtn then
+	if not spinBtn or spinning then
 		return
 	end
 	local kind, left =
 		Rewards.spinSource(state.lastFreeSpin or 0, state.extraSpins or 0, now(), Config.Spin.freeCooldown)
 	local extra = state.extraSpins or 0
-	if spinning then
-		return
-	end
+	local lbl = spinBtn:FindFirstChild("Label") :: TextLabel
 	if kind == "free" then
-		spinBtn.Label.Text = "FREE SPIN!"
-		UiBits.setButtonColor(spinBtn, PAL.lime)
+		lbl.Text = "FREE SPIN!"
+		freeInfo.Text = if extra > 0 then ("+%d EXTRA SPINS"):format(extra) else ""
+		UiBits.setGloss(spinBtn, PAL.sun)
 	elseif kind == "extra" then
-		spinBtn.Label.Text = "SPIN! (x" .. extra .. ")"
-		UiBits.setButtonColor(spinBtn, PAL.lime)
+		lbl.Text = "SPIN! (x" .. extra .. ")"
+		freeInfo.Text = "FREE IN " .. fmtTime(left)
+		UiBits.setGloss(spinBtn, PAL.sun)
 	else
-		spinBtn.Label.Text = "FREE IN " .. fmtTime(left)
-		UiBits.setButtonColor(spinBtn, PAL.blue)
+		lbl.Text = "NO SPINS"
+		freeInfo.Text = "FREE IN " .. fmtTime(left)
+		UiBits.setGloss(spinBtn, PAL.sky)
 	end
+	local blocked = player:GetAttribute("PaidSpinsBlocked") == true
+	superBtn.Visible = not blocked
 	player:SetAttribute("SpinReady", kind ~= "none")
 end
 
-local function playSpin(index: number, text: string)
+local function playSpin(index: number, text: string, kind: string?)
 	spinning = true
-	spinBtn.Label.Text = "..."
-	local n = #Config.Spin.segments
-	-- vak i staat op (i-1)*360/n met de klok mee; draai het wiel zodat dat vak bovenaan komt
+	setWheel(if kind == "super" then "super" else "normal")
+	if not spinGui.Enabled then
+		local ui = require(script.Parent.UiController) :: any
+		ui.toggle("FolkSpin")
+	end
+	local lbl = spinBtn:FindFirstChild("Label") :: TextLabel
+	lbl.Text = "..."
+	local n = 8
 	local base = wheel.Rotation - (wheel.Rotation % 360)
-	local target = base + 360 * 5 + (360 - (index - 1) * 360 / n) + math.random(-12, 12)
+	local target = base
+		+ 360 * (if kind == "super" then 7 else 5)
+		+ (360 - (index - 1) * 360 / n)
+		+ math.random(-12, 12)
 	local tw = TweenService:Create(
 		wheel,
-		TweenInfo.new(4, Enum.EasingStyle.Quart, Enum.EasingDirection.Out),
-		{ Rotation = target }
+		TweenInfo.new(if kind == "super" then 5 else 4, Enum.EasingStyle.Quart, Enum.EasingDirection.Out),
+		{
+			Rotation = target,
+		}
 	)
 	tw:Play()
 	tw.Completed:Wait()
 	spinning = false
-	burst({ title = "YOU WON!", items = { text } })
+	burst({ title = if kind == "super" then "SUPER WIN!" else "YOU WON!", items = { text } })
 	refreshSpin()
 end
 
@@ -426,8 +532,8 @@ function RewardsController.init()
 		refreshSpin()
 		refreshQuests()
 	end)
-	Net.get("SpinResult").OnClientEvent:Connect(function(index: number, text: string)
-		task.spawn(playSpin, index, text)
+	Net.get("SpinResult").OnClientEvent:Connect(function(index: number, text: string, kind: string?)
+		task.spawn(playSpin, index, text, kind)
 	end)
 	Net.get("RewardBurst").OnClientEvent:Connect(burst)
 	Net.get("Notify").OnClientEvent:Connect(toast)

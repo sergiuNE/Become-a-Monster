@@ -29,6 +29,7 @@ export type Data = {
 	codes: { [string]: boolean },
 	inviteBonus: boolean,
 	invitesRewarded: number,
+	receipts: { [string]: boolean }, -- verwerkte Robux-aankopen (PurchaseId), nooit dubbel geven
 }
 
 -- velden die gewoon 1-op-1 bewaard worden (naast candy/owned/... hieronder)
@@ -44,6 +45,7 @@ local EXTRA = {
 	codes = {},
 	inviteBonus = false,
 	invitesRewarded = 0,
+	receipts = {},
 }
 
 local DataService = {}
@@ -71,6 +73,7 @@ local function default(): Data
 		codes = {},
 		inviteBonus = false,
 		invitesRewarded = 0,
+		receipts = {},
 	}
 end
 
@@ -112,10 +115,10 @@ local function load(player: Player): Data
 	return default()
 end
 
-local function save(player: Player)
+local function save(player: Player): boolean
 	local d = profiles[player]
 	if not d or not store then
-		return
+		return store == nil -- zonder DataStore (Studio zonder API) is er niets te bewaren
 	end
 	local ok, err = pcall(function()
 		(store :: DataStore):UpdateAsync(key(player), function()
@@ -139,12 +142,14 @@ local function save(player: Player)
 				codes = d.codes,
 				inviteBonus = d.inviteBonus,
 				invitesRewarded = d.invitesRewarded,
+				receipts = d.receipts,
 			}
 		end)
 	end)
 	if not ok then
 		warn("[DataService] opslaan mislukt voor " .. player.Name .. ": " .. tostring(err))
 	end
+	return ok
 end
 
 function DataService.get(player: Player): Data?
@@ -215,6 +220,11 @@ end
 
 DataService.save = function(player: Player)
 	task.spawn(save, player)
+end
+
+-- Wacht tot het echt bewaard is (voor Robux-aankopen: pas "granted" na een geslaagde opslag).
+DataService.saveNow = function(player: Player): boolean
+	return save(player)
 end
 
 DataService.loaded = Instance.new("BindableEvent") -- (player)

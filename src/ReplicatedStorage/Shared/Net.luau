@@ -20,6 +20,7 @@ local NAMES = {
 	"StateRequest", -- C->S () stuur mijn staat opnieuw (UI die later laadt)
 	"ClaimDaily", -- C->S () dagelijkse beloning
 	"Spin", -- C->S () draai het rad
+	"BuySuperSpin", -- C->S () vraag de Robux-aankoop van een Super Spin
 	"SpinResult", -- S->C (index, text) welk vak; de prijs is al opgeslagen
 	"RedeemCode", -- C->S (code)
 	"CodeResult", -- S->C (ok, text)

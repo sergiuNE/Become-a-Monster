@@ -192,6 +192,9 @@ function SwordService.upgrade(player: Player): (boolean, string?, number?)
 		return false, nil, nil -- al het beste zwaard
 	end
 	local def = Config.Swords[i]
+	if not def.price then
+		return false, nil, nil -- volgende is een Robux-zwaard: met snoep ben je klaar
+	end
 	if not DataService.spendCandy(player, def.price) then
 		return false, def.name, def.price
 	end
@@ -200,6 +203,19 @@ function SwordService.upgrade(player: Player): (boolean, string?, number?)
 	DataService.sync(player)
 	SwordService.give(player)
 	return true, def.name, def.price
+end
+
+-- Geef een zwaard zonder te betalen (Super Spin, Robux-aankoop). Trekt het meteen aan.
+function SwordService.grant(player: Player, id: string): boolean
+	local d = DataService.get(player)
+	if not d or not swordDef(id) or swordDef(id).id ~= id then
+		return false
+	end
+	d.swords[id] = true
+	d.sword = id
+	DataService.sync(player)
+	SwordService.give(player)
+	return true
 end
 
 -- Koop een bepaald zwaard met snoep, of trek het aan als je het al hebt. Geeft (ok, naam, prijs).
@@ -215,6 +231,9 @@ function SwordService.buy(player: Player, id: string): (boolean, string?, number
 		return false
 	end
 	if not d.swords[id] then
+		if not def.price then
+			return false, def.name, nil -- Robux-zwaard: alleen via de Robux-shop of Super Spin
+		end
 		if not DataService.spendCandy(player, def.price) then
 			return false, def.name, def.price
 		end

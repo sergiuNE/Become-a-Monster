@@ -211,7 +211,8 @@ function UiBits.window(
 	w: number,
 	h: number,
 	title: string,
-	icon: string
+	icon: string,
+	light: boolean?
 ): (ScreenGui, Frame, TextButton)
 	local gui = new("ScreenGui", {
 		Name = name,
@@ -265,6 +266,241 @@ function UiBits.window(
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(refit)
 	refit()
 	return gui, win, close
+end
+
+-- ===================== stijl v2 (assets/ui/mockups/v2) =====================
+-- Glanzende "snoep"-knop: zwarte rand, donkere lip onder, verloop, wit hoogtelicht op de bovenhelft.
+-- radius = hoek (h/2 = capsule). Icoon mag links uit de knop steken (iconOut).
+UiBits.PAL.red2 = { hex("FF5A4A"), hex("E0102A"), hex("8E0018") }
+UiBits.PAL.violet = { hex("B76BFF"), hex("7A2BE0"), hex("4A1290") }
+UiBits.PAL.tangerine = { hex("FFB03A"), hex("FF7A00"), hex("A84400") }
+UiBits.PAL.sky = { hex("4FC8FF"), hex("1E7BFF"), hex("0C47A8") }
+UiBits.PAL.sun = { hex("FFE14A"), hex("FFB000"), hex("A86A00") }
+UiBits.PAL.mint = { hex("7DFF6A"), hex("19C93A"), hex("0A7A22") }
+UiBits.DARK = hex("2A2340")
+
+function UiBits.gloss(
+	parent: Instance,
+	name: string,
+	pos: UDim2,
+	w: number,
+	h: number,
+	pal: { Color3 },
+	radius: number?,
+	text: string?,
+	textSize: number?,
+	icon: string?,
+	iconSize: number?,
+	iconOut: boolean?
+): TextButton
+	local r = radius or math.floor(h / 2)
+	local b = new("TextButton", {
+		Name = name,
+		Text = "",
+		AutoButtonColor = false,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = pos,
+		Size = UDim2.fromOffset(w, h),
+		BackgroundColor3 = pal[3],
+		ZIndex = 5,
+	}, parent)
+	UiBits.corner(b, r)
+	new(
+		"UIStroke",
+		{ Name = "Outline", Thickness = 3.5, Color = hex("1A1226"), ApplyStrokeMode = Enum.ApplyStrokeMode.Border },
+		b
+	)
+	local face = new("Frame", { Name = "Face", Size = UDim2.new(1, 0, 1, -6), BackgroundColor3 = WHITE, ZIndex = 5 }, b)
+	UiBits.corner(face, r)
+	new("UIGradient", { Name = "Grad", Rotation = 90, Color = ColorSequence.new(pal[1], pal[2]) }, face)
+	-- hoogtelicht: witte band bovenaan die naar onder vervaagt
+	local shine = new("Frame", {
+		Name = "Shine",
+		Position = UDim2.fromOffset(6, 4),
+		Size = UDim2.new(1, -12, 0.45, 0),
+		BackgroundColor3 = WHITE,
+		BackgroundTransparency = 0,
+		ZIndex = 5,
+	}, face)
+	UiBits.corner(shine, math.max(4, r - 4))
+	new("UIGradient", {
+		Rotation = 90,
+		Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.45), NumberSequenceKeypoint.new(1, 1) }),
+	}, shine)
+	local textX = w / 2
+	if icon then
+		local is = iconSize or h * 1.15
+		local ix = if iconOut then is * 0.38 else h * 0.55
+		UiBits.sticker(b, icon, is, UDim2.fromOffset(ix, h * 0.44), 7)
+		textX = if text then w / 2 + (if iconOut then is * 0.28 else h * 0.3) else w / 2
+	end
+	if text then
+		UiBits.label(b, text, textSize or math.floor(h * 0.46), UDim2.fromOffset(textX, h * 0.44), 8)
+	end
+	local sc = new("UIScale", { Name = "Pop" }, b)
+	local function to(v: number, t: number)
+		TweenService:Create(sc, TweenInfo.new(t, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = v }):Play()
+	end
+	b.MouseEnter:Connect(function()
+		to(1.06, 0.18)
+	end)
+	b.MouseLeave:Connect(function()
+		to(1, 0.18)
+	end)
+	b.MouseButton1Down:Connect(function()
+		to(0.92, 0.07)
+	end)
+	b.MouseButton1Up:Connect(function()
+		to(1.06, 0.18)
+	end)
+	return b
+end
+
+function UiBits.setGloss(b: TextButton, pal: { Color3 })
+	b.BackgroundColor3 = pal[3]
+	local g = (b :: any).Face:FindFirstChild("Grad")
+	if g then
+		g.Color = ColorSequence.new(pal[1], pal[2])
+	end
+end
+
+-- Donker paneel (zoals in de mockups): half doorzichtig donkerpaars met donkere rand.
+function UiBits.dark(parent: Instance, name: string, pos: UDim2, size: UDim2, z: number, alpha: number?): Frame
+	local f = new("Frame", {
+		Name = name,
+		Position = pos,
+		Size = size,
+		BackgroundColor3 = UiBits.DARK,
+		BackgroundTransparency = alpha or 0.15,
+		ZIndex = z,
+	}, parent)
+	UiBits.corner(f, 16)
+	new(
+		"UIStroke",
+		{ Name = "Outline", Thickness = 3.5, Color = hex("120C1E"), ApplyStrokeMode = Enum.ApplyStrokeMode.Border },
+		f
+	)
+	return f
+end
+
+-- Venster v2: donker lichaam, wit titelbord met noppen bovenaan (icoon links erbuiten), ronde rode X.
+function UiBits.window2(
+	parent: Instance,
+	name: string,
+	w: number,
+	h: number,
+	title: string,
+	icon: string,
+	light: boolean?
+): (ScreenGui, Frame, TextButton)
+	local gui = new("ScreenGui", {
+		Name = name,
+		ResetOnSpawn = false,
+		IgnoreGuiInset = true,
+		DisplayOrder = 40,
+		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+		Enabled = false,
+	}, parent)
+	local root = new("Frame", {
+		Name = "Root",
+		BackgroundTransparency = 1,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.53),
+		Size = UDim2.fromOffset(w, h),
+	}, gui)
+	local fit = new("UIScale", { Name = "Fit" }, root)
+	local stage = new("Frame", {
+		Name = "Stage",
+		BackgroundTransparency = 1,
+		Size = UDim2.fromScale(1, 1),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+	}, root)
+	new("UIScale", { Name = "Pop" }, stage)
+	local shadow = new("Frame", {
+		Position = UDim2.fromOffset(0, 10),
+		Size = UDim2.fromOffset(w, h),
+		BackgroundColor3 = BLACK,
+		BackgroundTransparency = 0.6,
+		ZIndex = 1,
+	}, stage)
+	UiBits.corner(shadow, 22)
+	local body = new(
+		"Frame",
+		{ Name = "Window", Size = UDim2.fromOffset(w, h), BackgroundColor3 = UiBits.DARK, ZIndex = 2 },
+		stage
+	)
+	UiBits.corner(body, 22)
+	new("UIStroke", { Thickness = 5, Color = hex("120C1E"), ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, body)
+	if light then
+		-- licht noppenpaneel (spin, codes, settings)
+		body.BackgroundColor3 = WHITE
+		new("UIGradient", { Rotation = 90, Color = ColorSequence.new(hex("F4F4F8"), hex("DDDFE8")) }, body)
+		UiBits.studs(body, 22, 0.86, 34)
+	else
+		new("UIGradient", { Rotation = 90, Color = ColorSequence.new(hex("3A3058"), hex("221A36")) }, body)
+	end
+	-- titelbord
+	local pw = math.min(w * 0.62, 560)
+	local plaque = new("Frame", {
+		Name = "Plaque",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromOffset(w / 2, -6),
+		Size = UDim2.fromOffset(pw, 86),
+		BackgroundColor3 = hex("C9CBD6"),
+		ZIndex = 8,
+	}, stage)
+	UiBits.corner(plaque, 20)
+	new("UIStroke", { Thickness = 5, Color = hex("120C1E"), ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, plaque)
+	local pf = new("Frame", { Size = UDim2.new(1, 0, 1, -7), BackgroundColor3 = WHITE, ZIndex = 8 }, plaque)
+	UiBits.corner(pf, 20)
+	new("UIGradient", { Rotation = 90, Color = ColorSequence.new(hex("FFFFFF"), hex("E6E8F0")) }, pf)
+	UiBits.studs(pf, 20, 0.82, 40)
+	local t = new("TextLabel", {
+		BackgroundTransparency = 1,
+		FontFace = UiBits.FONT,
+		Text = string.upper(title),
+		TextSize = 48,
+		TextColor3 = hex("241A3A"),
+		Size = UDim2.fromScale(1, 1),
+		ZIndex = 9,
+	}, pf)
+	new("UIStroke", { Thickness = 2, Color = WHITE, LineJoinMode = Enum.LineJoinMode.Bevel }, t)
+	local ic = UiBits.sticker(stage, icon, 118, UDim2.fromOffset(w / 2 - pw / 2 - 34, -14), 10)
+	ic.Rotation = -10
+	-- ronde rode X
+	local close = new("TextButton", {
+		Name = "Close",
+		Text = "",
+		AutoButtonColor = false,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromOffset(w - 6, -2),
+		Size = UDim2.fromOffset(66, 66),
+		BackgroundColor3 = hex("8E0018"),
+		ZIndex = 11,
+	}, stage)
+	UiBits.corner(close, 33)
+	new("UIStroke", { Thickness = 4, Color = hex("120C1E"), ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, close)
+	local cf = new("Frame", { Size = UDim2.new(1, 0, 1, -5), BackgroundColor3 = WHITE, ZIndex = 11 }, close)
+	UiBits.corner(cf, 33)
+	new("UIGradient", { Rotation = 90, Color = ColorSequence.new(hex("FF5A4A"), hex("E0102A")) }, cf)
+	UiBits.label(close, "X", 36, UDim2.fromOffset(33, 30), 12)
+	local csc = new("UIScale", {}, close)
+	close.MouseEnter:Connect(function()
+		TweenService:Create(csc, TweenInfo.new(0.15, Enum.EasingStyle.Back), { Scale = 1.1 }):Play()
+	end)
+	close.MouseLeave:Connect(function()
+		TweenService:Create(csc, TweenInfo.new(0.15, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+	end)
+	local function refit()
+		local v = gui.AbsoluteSize
+		if v.Y > 10 then
+			fit.Scale = math.min(1, (v.Y - 90) / (h + 110), (v.X - 30) / (w + 90))
+		end
+	end
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(refit)
+	refit()
+	return gui, body, close
 end
 
 return UiBits
