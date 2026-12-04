@@ -108,6 +108,80 @@ local function collect(player: Player, candy: BasePart, index: number)
 	end
 end
 
+-- Spawn-ring: zijn er te weinig snoepjes vlak bij de spawn, dan valt er nieuw snoep uit de lucht.
+local function spawnPos(): Vector3?
+	for _, d in workspace:GetDescendants() do
+		if d:IsA("SpawnLocation") and d.Enabled then
+			return d.Position
+		end
+	end
+	return nil
+end
+
+local function dropAt(pos: Vector3)
+	local p = Instance.new("Part")
+	p.Name = "Candy"
+	p.Shape = Enum.PartType.Ball
+	p.Size = Vector3.new(1.6, 1.6, 1.6)
+	p.Color = C.colors[rng:NextInteger(1, #C.colors)]
+	p.Material = Enum.Material.SmoothPlastic
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.CastShadow = false
+	p.Position = pos + Vector3.new(0, 40, 0)
+	p:SetAttribute("Rain", true) -- telt niet mee voor de gewone respawn
+	p.Parent = folder
+	TweenService:Create(p, TweenInfo.new(1.2, Enum.EasingStyle.Bounce, Enum.EasingDirection.Out), { Position = pos })
+		:Play()
+	task.delay(1.2, function()
+		if p.Parent then
+			CollectionService:AddTag(p, "Candy")
+			table.insert(active, p)
+		end
+	end)
+end
+
+local function keepSpawnRing()
+	local sp = spawnPos()
+	if not sp then
+		return
+	end
+	local R = C.spawnRing
+	local n = 0
+	for _, c in active do
+		if (c.Position - sp).Magnitude <= R.radius then
+			n += 1
+		end
+	end
+	for _ = n + 1, R.min do
+		local a = rng:NextNumber(0, math.pi * 2)
+		local d = rng:NextNumber(R.dropRadius[1], R.dropRadius[2])
+		local x, z = sp.X + math.cos(a) * d, sp.Z + math.sin(a) * d
+		-- plein = parts, dus hier alles raken behalve snoep, wezens en spelers
+		local ex = RaycastParams.new()
+		ex.FilterType = Enum.RaycastFilterType.Exclude
+		local list: { Instance } = { folder }
+		for _, fname in { "Creatures", "Pets", "PowerOrbs", "TutorialPath" } do
+			local f = workspace:FindFirstChild(fname)
+			if f then
+				table.insert(list, f)
+			end
+		end
+		for _, pl in Players:GetPlayers() do
+			if pl.Character then
+				table.insert(list, pl.Character)
+			end
+		end
+		ex.FilterDescendantsInstances = list
+		local hit = workspace:Raycast(Vector3.new(x, sp.Y + 30, z), Vector3.new(0, -60, 0), ex)
+		if hit and hit.Material ~= Enum.Material.Water then
+			dropAt(hit.Position + Vector3.new(0, 2, 0))
+		end
+	end
+end
+
 function CandyService.init()
 	folder = Instance.new("Folder")
 	folder.Name = "CandyDrops"
@@ -115,6 +189,12 @@ function CandyService.init()
 	for _ = 1, C.maxActive do
 		spawnOne()
 	end
+	task.spawn(function()
+		while true do
+			keepSpawnRing()
+			task.wait(3)
+		end
+	end)
 	local acc = 0
 	RunService.Heartbeat:Connect(function(dt)
 		acc += dt

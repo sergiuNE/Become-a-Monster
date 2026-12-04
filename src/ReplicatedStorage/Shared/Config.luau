@@ -248,6 +248,8 @@ Config.Candy = {
 	pickupRadius = 4.5,
 	spawnRadius = 195, -- rond het midden van de hub
 	minGroundY = 54, -- niet in of vlak bij het water (wereldhoogte)
+	-- eerste 30 seconden: altijd snoep vlak bij de spawn (TikTok-tip: meteen iets te doen)
+	spawnRing = { min = 5, radius = 25, dropRadius = { 8, 18 } },
 	colors = {
 		Color3.fromRGB(255, 95, 168),
 		Color3.fromRGB(91, 227, 26),
@@ -555,6 +557,8 @@ Config.CreatureWorld = {
 	spawnRadius = 190, -- rond het midden van de hub
 	minGroundY = 54,
 	avoidRadius = 40, -- niet op het plein bij de spawn
+	nearSpawnChance = 0.3, -- deel van de wezens net buiten het plein, zodat je er snel een ziet
+	nearSpawnBand = 35, -- studs buiten avoidRadius
 	respawnSeconds = 8,
 	wanderEvery = { 2, 5 }, -- seconden tussen nieuwe looprichtingen
 	wanderDistance = 22,

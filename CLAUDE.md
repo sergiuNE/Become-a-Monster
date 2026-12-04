@@ -24,7 +24,7 @@ Eigen Roblox-game (geen schoolproject). Doelgroep: alle leeftijden, focus 6 tot 
 ## Assets
 - FOLK Icon Pack staat lokaal in `assets/ui/folk-icons/` en NIET in git (geen licentie). Alleen gekozen icons kopieren naar `assets/ui/icons/`, en voor release de licentie checken.
 - Blender-bronnen in `assets/models/<monster>/`. Figma-exports in `assets/ui/mockups/`.
-- Monsterstijl: premium brick-built, grootte = rarity (zie `become-a-monster` skill en `vault/05 Art/references/`).
+- Monsterstijl (sinds 4 dec 2026): gladde, gedetailleerde 3D-personages in animatiefilmstijl, NIET van blokjes. Referenties: `vault/02 Monsters/references/v2/` (Gemini). Grootte = rarity (zie `become-a-monster` skill). Benen en armen bewegen bij het lopen.
 - Kiln: werkmap `assets/models/kiln/` (eigen AGENTS.md en skills daar). MCP-server `kiln_workspace` staat in `.mcp.json`. Kiln kon het project zelf niet adopteren (Windows-bug "Project file changed"), daarom een aparte werkmap.
 
 ## Skills voor dit project

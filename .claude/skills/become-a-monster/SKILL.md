@@ -27,16 +27,14 @@ Toets bij twijfel: zou een kind van 8 het spannend vinden of er nachtmerries van
 - Elke zone een kleurtoon: Pumpkin Town oranje, Glow Woods paars en neongroen, Moon Meadow roze en zilver, Frosty Peaks ijsblauw, Candy Castle goud en roze.
 - Rarity-kleuren staan in `Config.Rarities`.
 
-## 3D-stijl: premium brick-built (sinds 3 dec 2026)
-- Referenties: `vault/05 Art/references/` (brick army, sphinx boss). Dat is de lat.
-- Monsters zijn gebeeldhouwd uit mini-bricks, plates, slopes en tiles met zichtbare studs. Rondingen = getrapte slopes.
-- 3 tot 4 tinten per kleur plus een accent (goud, edelsteen, neon). Nooit een vlakke kleur.
-- Versiering: kroon, pantser, edelstenen, patronen.
+## 3D-stijl: glad en gedetailleerd (sinds 4 dec 2026, vervangt brick-built)
+- Referenties: `vault/02 Monsters/references/v2/` (Gemini, met draaiblad). Dat is de lat.
+- Gladde gesculpte vormen, echte materialen (vacht, stof, slijm, kristal), juiste kleuren per dier, 3-4 tinten plus een accent.
+- NIET van bricks, blokjes of voxels.
+- Ledematen apart (armen, benen, staart, vleugels) zodat ze bewegen bij het lopen (12 animatieprincipes: aanloop, doorzwaaien, gewicht).
 - **Grootte = rarity**: Common kniehoogte, Uncommon taille, Rare schouder, Epic 1.5x, Legendary 3x, Mythic 5x de speler.
-- In Roblox: grove brick-vormen als geometrie, studs en naden via texture en normal map (anders te zwaar).
-- Modelleren in Blender (MCP) en Kiln (`assets/models/kiln/`, server `kiln_workspace`).
-- Morph moet R15-compatibel blijven (rig en animaties delen).
-- Stoer, gemeen en indrukwekkend mag; gruwelijk niet: geen bloed, geen gore.
+- Spannend mag (gloeiende ogen, tanden), gruwelijk niet. Spoken en kleine monsters iets vriendelijker dan de referentie.
+- Modelleren in Blender (MCP), mesh max ~10k driehoeken, kleur via texture.
 
 ## Inhoud
 - Monsterlijst en krachten: `src/ReplicatedStorage/Shared/Config.luau` en `vault/02 Monsters/Monsters.md`.

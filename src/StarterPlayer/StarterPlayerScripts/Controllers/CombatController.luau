@@ -144,90 +144,170 @@ local function emitter(parent: Instance, texture: string, colors: { Color3 }, pr
 	return e
 end
 
--- Poef: witte wolkjes, gekleurde confetti en sterren, plus een snel groeiende ring.
-local function poof(pos: Vector3, color: Color3, big: boolean)
+-- ---------- effecten in 8 lagen (TikTok-tip): kern, vorm, donkere tweeling, beweging, contact,
+-- brokstukjes, nazweven en licht. Eén functie voor een tik (klein) en een poef (groot).
+local SMOKE = "rbxasset://textures/particles/smoke_main.dds"
+local SPARK = "rbxasset://textures/particles/sparkles_main.dds"
+local CANDY = {
+	Color3.fromRGB(255, 95, 168),
+	Color3.fromRGB(255, 205, 40),
+	Color3.fromRGB(56, 214, 255),
+	Color3.fromRGB(125, 255, 90),
+}
+local groundParams = RaycastParams.new()
+groundParams.FilterType = Enum.RaycastFilterType.Exclude
+
+local function groundBelow(pos: Vector3): Vector3?
+	local list: { Instance } = {}
+	for _, n in { "Creatures", "Pets", "CandyDrops", "PowerOrbs" } do
+		local f = workspace:FindFirstChild(n)
+		if f then
+			table.insert(list, f)
+		end
+	end
+	if player.Character then
+		table.insert(list, player.Character)
+	end
+	groundParams.FilterDescendantsInstances = list
+	local hit = workspace:Raycast(pos + Vector3.new(0, 2, 0), Vector3.new(0, -14, 0), groundParams)
+	return hit and hit.Position
+end
+
+local function burst(pos: Vector3, color: Color3, size: number, dir: Vector3?)
 	local a = anchorAt(pos)
 	local att = Instance.new("Attachment")
 	att.Parent = a
-	local n = if big then 2 else 1
-	emitter(att, "rbxasset://textures/particles/smoke_main.dds", { Color3.new(1, 1, 1) }, {
+	-- 4) beweging: de "voorkant" van de bundel wijst in de slagrichting (+Y van de attachment)
+	local d = dir and dir.Magnitude > 0.01 and dir.Unit or Vector3.yAxis
+	local dirAtt = Instance.new("Attachment")
+	dirAtt.CFrame = CFrame.fromMatrix(
+		Vector3.zero,
+		d:Cross(Vector3.zAxis).Magnitude > 0.01 and d:Cross(Vector3.zAxis).Unit or Vector3.xAxis,
+		d
+	)
+	dirAtt.Parent = a
+	-- 1) kern: fel wit bolletje dat in een flits groeit
+	local core = Instance.new("Part")
+	core.Shape = Enum.PartType.Ball
+	core.Material = Enum.Material.Neon
+	core.Color = Color3.fromRGB(255, 252, 230)
+	core.Anchored, core.CanCollide, core.CanQuery, core.CastShadow = true, false, false, false
+	core.Size = Vector3.one * size * 0.5
+	core.Position = pos
+	core.Parent = workspace
+	TweenService
+		:Create(core, TweenInfo.new(0.14, Enum.EasingStyle.Quad), { Size = Vector3.one * size * 1.6, Transparency = 1 })
+		:Play()
+	-- 2) vorm: stervormige burst in de kleur van het wezen
+	emitter(att, SPARK, { Color3.new(1, 1, 1), color }, {
+		Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, size * 0.55), NumberSequenceKeypoint.new(1, 0) }),
+		Lifetime = NumberRange.new(0.25, 0.4),
+		Speed = NumberRange.new(size * 9, size * 15),
+		SpreadAngle = Vector2.new(180, 180),
+		Drag = 6,
+		LightEmission = 1,
+	}):Emit(math.floor(10 * size))
+	-- 3) donkere tweeling: paarse rook net erachter geeft diepte (fel steekt af tegen donker)
+	emitter(att, SMOKE, { Color3.fromRGB(70, 40, 110) }, {
+		Size = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, size * 0.9),
+			NumberSequenceKeypoint.new(1, size * 2.2),
+		}),
+		Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.55), NumberSequenceKeypoint.new(1, 1) }),
+		Lifetime = NumberRange.new(0.35, 0.55),
+		Speed = NumberRange.new(size * 2, size * 4),
+		SpreadAngle = Vector2.new(180, 180),
+		LightEmission = 0,
+		ZOffset = -1,
+	}):Emit(math.floor(4 * size))
+	emitter(dirAtt, SPARK, { Color3.new(1, 1, 1) }, {
+		Size = NumberSequence.new(size * 0.18),
+		Squash = NumberSequence.new(2.5),
+		Orientation = Enum.ParticleOrientation.VelocityParallel,
+		Lifetime = NumberRange.new(0.15, 0.25),
+		Speed = NumberRange.new(size * 22, size * 32),
+		SpreadAngle = Vector2.new(35, 35),
+		EmissionDirection = Enum.NormalId.Top,
+		LightEmission = 1,
+	}):Emit(math.floor(8 * size))
+	-- 5) contact: schokgolfring op de grond
+	local g = groundBelow(pos)
+	if g then
+		local ring = Instance.new("Part")
+		ring.Shape = Enum.PartType.Cylinder
+		ring.Material = Enum.Material.Neon
+		ring.Color = color:Lerp(Color3.new(1, 1, 1), 0.4)
+		ring.Anchored, ring.CanCollide, ring.CanQuery, ring.CastShadow = true, false, false, false
+		ring.Size = Vector3.new(0.15, size, size)
+		ring.CFrame = CFrame.new(g + Vector3.new(0, 0.1, 0)) * CFrame.Angles(0, 0, math.rad(90))
+		ring.Transparency = 0.3
+		ring.Parent = workspace
+		TweenService:Create(ring, TweenInfo.new(0.35, Enum.EasingStyle.Quad), {
+			Size = Vector3.new(0.15, size * 5, size * 5),
+			Transparency = 1,
+		}):Play()
+		task.delay(0.4, function()
+			ring:Destroy()
+		end)
+	end
+	-- 6) brokstukjes: snoepkleurige stukjes vallen met zwaartekracht
+	emitter(att, SPARK, CANDY, {
+		Size = NumberSequence.new(size * 0.3),
+		Lifetime = NumberRange.new(0.6, 1),
+		Speed = NumberRange.new(size * 8, size * 14),
+		SpreadAngle = Vector2.new(60, 60),
+		EmissionDirection = Enum.NormalId.Top,
+		Acceleration = Vector3.new(0, -60, 0),
+		Rotation = NumberRange.new(0, 360),
+		RotSpeed = NumberRange.new(-400, 400),
+		LightEmission = 0.3,
+	}):Emit(math.floor(8 * size))
+	-- 7) nazweven: trage glitters die opstijgen en uitdoven
+	emitter(att, SPARK, { color, Color3.new(1, 1, 1) }, {
+		Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, size * 0.25), NumberSequenceKeypoint.new(1, 0) }),
+		Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(1, 1) }),
+		Lifetime = NumberRange.new(0.8, 1.3),
+		Speed = NumberRange.new(1, 3),
+		SpreadAngle = Vector2.new(180, 180),
+		Acceleration = Vector3.new(0, 4, 0),
+		LightEmission = 1,
+	}):Emit(math.floor(6 * size))
+	-- 8) licht: korte flits op de omgeving
+	local light = Instance.new("PointLight")
+	light.Color = color:Lerp(Color3.new(1, 1, 1), 0.5)
+	light.Range = size * 10
+	light.Brightness = 4
+	light.Parent = a
+	TweenService:Create(light, TweenInfo.new(0.3), { Brightness = 0 }):Play()
+	task.delay(1.6, function()
+		a:Destroy()
+		core:Destroy()
+	end)
+end
+
+-- Verslaan: grote poef met witte wolk (vorm) bovenop de 8 lagen.
+local function poof(pos: Vector3, color: Color3, big: boolean)
+	local n = if big then 3 else 2.2
+	burst(pos, color, n, Vector3.yAxis)
+	local a = anchorAt(pos)
+	local att = Instance.new("Attachment")
+	att.Parent = a
+	emitter(att, SMOKE, { Color3.new(1, 1, 1) }, {
 		Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 2 * n), NumberSequenceKeypoint.new(1, 4.5 * n) }),
 		Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(1, 1) }),
 		Lifetime = NumberRange.new(0.5, 0.8),
 		Speed = NumberRange.new(6 * n, 12 * n),
 		SpreadAngle = Vector2.new(180, 180),
 		Drag = 6,
-	}):Emit(14 * n)
-	emitter(att, "rbxasset://textures/particles/sparkles_main.dds", {
-		color,
-		Color3.fromRGB(255, 205, 40),
-		Color3.fromRGB(56, 214, 255),
-		Color3.fromRGB(255, 95, 168),
-	}, {
-		Size = NumberSequence.new(0.6 * n),
-		Lifetime = NumberRange.new(0.8, 1.3),
-		Speed = NumberRange.new(14, 26),
-		SpreadAngle = Vector2.new(70, 70),
-		EmissionDirection = Enum.NormalId.Top,
-		Acceleration = Vector3.new(0, -40, 0),
-		Rotation = NumberRange.new(0, 360),
-		RotSpeed = NumberRange.new(-300, 300),
-	}):Emit(30 * n)
-
-	local ring = Instance.new("Part")
-	ring.Shape = Enum.PartType.Ball
-	ring.Material = Enum.Material.Neon
-	ring.Color = color
-	ring.Anchored = true
-	ring.CanCollide = false
-	ring.CanQuery = false
-	ring.CastShadow = false
-	ring.Transparency = 0.2
-	ring.Size = Vector3.one
-	ring.Position = pos
-	ring.Parent = workspace
-	TweenService
-		:Create(ring, TweenInfo.new(0.3, Enum.EasingStyle.Quad), { Size = Vector3.one * 8 * n, Transparency = 1 })
-		:Play()
-	task.delay(1.6, function()
+	}):Emit(math.floor(12 * n))
+	task.delay(1.2, function()
 		a:Destroy()
-		ring:Destroy()
 	end)
 end
 
--- Raak! Vonken en sterretjes op het raakpunt, plus een kort flitsbolletje.
-local function sparks(pos: Vector3, color: Color3)
-	local a = anchorAt(pos)
-	local att = Instance.new("Attachment")
-	att.Parent = a
-	emitter(att, "rbxasset://textures/particles/sparkles_main.dds", {
-		Color3.new(1, 1, 1),
-		Color3.fromRGB(255, 225, 90),
-		color,
-	}, {
-		Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.1), NumberSequenceKeypoint.new(1, 0) }),
-		Lifetime = NumberRange.new(0.25, 0.45),
-		Speed = NumberRange.new(18, 30),
-		SpreadAngle = Vector2.new(180, 180),
-		Drag = 5,
-		LightEmission = 1,
-	}):Emit(16)
-	local ball = Instance.new("Part")
-	ball.Shape = Enum.PartType.Ball
-	ball.Material = Enum.Material.Neon
-	ball.Color = Color3.fromRGB(255, 250, 220)
-	ball.Anchored = true
-	ball.CanCollide = false
-	ball.CanQuery = false
-	ball.CastShadow = false
-	ball.Size = Vector3.one * 1.2
-	ball.Position = pos
-	ball.Parent = workspace
-	TweenService:Create(ball, TweenInfo.new(0.12), { Size = Vector3.one * 3.2, Transparency = 1 }):Play()
-	task.delay(0.6, function()
-		a:Destroy()
-		ball:Destroy()
-	end)
+-- Raak! Kleine burst in de slagrichting.
+local function sparks(pos: Vector3, color: Color3, dir: Vector3?)
+	burst(pos, color, 1.5, dir)
 end
 
 -- Camera-stoot bij een tik: heel kort inzoomen (voelt als een "klap").
@@ -421,7 +501,12 @@ function CombatController.init()
 			end
 			local kind = model:GetAttribute("Kind") :: string?
 			local def = kind and Config.Creatures[kind]
-			pcall(sparks, hit + Vector3.new(0, 1, 0), if def then def.color else Color3.new(1, 1, 1))
+			pcall(
+				sparks,
+				hit + Vector3.new(0, 1, 0),
+				if def then def.color else Color3.new(1, 1, 1),
+				if atkRoot then root.Position - atkRoot.Position else nil
+			)
 		end
 		if attacker == player then
 			shake(0.25, 0.12)

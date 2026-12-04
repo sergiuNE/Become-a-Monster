@@ -269,7 +269,9 @@ end
 local function randomSpot(): Vector3?
 	for _ = 1, 30 do
 		local a = rng:NextNumber(0, math.pi * 2)
-		local r = rng:NextNumber(W.avoidRadius, W.spawnRadius)
+		local r = if rng:NextNumber() < W.nearSpawnChance
+			then rng:NextNumber(W.avoidRadius, W.avoidRadius + W.nearSpawnBand)
+			else rng:NextNumber(W.avoidRadius, W.spawnRadius)
 		local pos = groundAt(math.cos(a) * r, math.sin(a) * r)
 		if pos then
 			return pos
