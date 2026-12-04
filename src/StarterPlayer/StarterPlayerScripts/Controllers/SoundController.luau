@@ -115,6 +115,14 @@ function SoundController.init()
 		Sfx.play("transform")
 	end)
 
+	-- Beloningen: doel klaar = eigen fanfare, andere beloningen = chime
+	Net.get("RewardBurst").OnClientEvent:Connect(function(info: any)
+		Sfx.play(if info and info.title == "GOAL DONE!" then "goal_done" else "reward")
+	end)
+	Net.get("ZoneUnlocked").OnClientEvent:Connect(function()
+		Sfx.play("zone_unlock")
+	end)
+
 	-- Winkel
 	Net.get("ShopResult").OnClientEvent:Connect(function(ok: boolean)
 		if ok then

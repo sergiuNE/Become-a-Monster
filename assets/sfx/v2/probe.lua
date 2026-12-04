@@ -1,0 +1,44 @@
+-- roblox-sfx: create every candidate Sound. Generated, do not hand-edit.
+local SoundService = game:GetService("SoundService")
+
+local root = SoundService:FindFirstChild("SFXProbe")
+if not root then
+	root = Instance.new("Folder")
+	root.Name = "SFXProbe"
+	root.Parent = SoundService
+end
+root:ClearAllChildren()
+
+local SPEC = {
+	{ role = "candy_pickup", ids = { 77125679957813, 91687133213831, 116861004053846, 111006158898488, 107037012785527, 125300054860640 } },
+	{ role = "hit", ids = { 132937320140224, 122682383632262, 3765689841, 114744753858845, 121281067238166, 17772726474 } },
+	{ role = "poof", ids = { 101988252664265, 98224236490759, 139110503374099, 105117646309192, 81247281760045, 83577295719286 } },
+	{ role = "brew", ids = { 9113603652, 9120305560, 9120341147, 9120348019, 97509094992214, 9120305779 } },
+	{ role = "transform", ids = { 91432362725391, 103920539262749, 97870330505207, 9038472201, 134416681476969, 70457705202307 } },
+	{ role = "purchase", ids = { 74417157313184, 125868287880622, 91735091370012, 124959903033615, 96659579913194, 71491555548135 } },
+	{ role = "ui_error", ids = { 130976242036855, 79428621853012, 102249840027848, 122730454917977, 116107826564721, 139320342270096 } },
+	{ role = "boss_roar", ids = { 121511798691909, 79487663342552, 88956052953591, 84376040252802, 140520408524334, 111204060408051 } },
+	{ role = "spin_tick", ids = { 110968732902808, 76648782400374, 9043798636, 119118863548406, 117243062439758, 115827544679404 } },
+	{ role = "spin_win", ids = { 1836846702, 136715613871651, 1836797454, 1836860538, 9045298695, 9042409054 } },
+	{ role = "reward", ids = { 117904822279498, 92611261051170, 2789426791, 135419727875606, 120005759558278, 73083495281298 } },
+	{ role = "combo", ids = { 139096834664577, 1847062616, 1839361332, 86589099242624, 112649824914153, 88565143722319 } },
+	{ role = "zone_unlock", ids = { 3454671965, 9067124098, 1836473422, 5238114915, 1836473398, 110616737058623 } },
+	{ role = "goal_done", ids = { 113307491257691, 109392839617986, 4612373884, 94454824883647, 82174017998917, 79540987785492 } },
+}
+
+local made = 0
+for _, role in ipairs(SPEC) do
+	local folder = Instance.new("Folder")
+	folder.Name = role.role
+	folder.Parent = root
+	for _, id in ipairs(role.ids) do
+		local s = Instance.new("Sound")
+		s.Name = tostring(id)
+		s.SoundId = "rbxassetid://" .. tostring(id)
+		s.Volume = 0
+		s.Parent = folder
+		made += 1
+	end
+end
+
+return string.format("created %d sounds across %d roles", made, #SPEC)

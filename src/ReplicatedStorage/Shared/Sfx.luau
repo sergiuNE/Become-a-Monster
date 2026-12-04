@@ -33,6 +33,17 @@ local function group(role: string): SoundGroup
 	if not g then
 		g = Instance.new("SoundGroup")
 		g.Name = name
+		-- Audit: muziek iets minder midden zodat effecten erdoor komen; effecten door een compressor
+		-- zodat zachte en harde geluiden even duidelijk zijn (geen pieken in kinderoren).
+		if name == "Music" then
+			local eq = Instance.new("EqualizerSoundEffect")
+			eq.LowGain, eq.MidGain, eq.HighGain = 0, -4, -1
+			eq.Parent = g
+		else
+			local comp = Instance.new("CompressorSoundEffect")
+			comp.Threshold, comp.Ratio, comp.Attack, comp.Release, comp.GainMakeup = -18, 3, 0.01, 0.15, 2
+			comp.Parent = g
+		end
 		g.Parent = SoundService
 	end
 	return g :: SoundGroup

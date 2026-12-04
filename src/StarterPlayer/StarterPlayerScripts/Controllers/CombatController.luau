@@ -11,6 +11,7 @@ local TweenService = game:GetService("TweenService")
 
 local Net = require(ReplicatedStorage.Shared.Net)
 local Config = require(ReplicatedStorage.Shared.Config)
+local Sfx = require(ReplicatedStorage.Shared.Sfx)
 
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
@@ -516,6 +517,10 @@ function CombatController.init()
 			lastHitAt = now
 			if combo >= 2 then
 				comboPop(combo)
+				local cs = Sfx.play("combo")
+				if cs then
+					cs.PlaybackSpeed = 1 + math.min(combo - 2, 8) * 0.06 -- elke stap een beetje hoger
+				end
 			end
 		end
 	end)

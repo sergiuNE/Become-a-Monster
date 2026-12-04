@@ -414,8 +414,20 @@ local function playSpin(index: number, text: string, kind: string?)
 			Rotation = target,
 		}
 	)
+	-- tikje elke keer dat er een vak langs de wijzer gaat (snel in het begin, traag op het einde)
+	local Sfx = require(ReplicatedStorage.Shared.Sfx)
+	local lastSeg = math.floor(wheel.Rotation / (360 / n))
+	local tick = game:GetService("RunService").RenderStepped:Connect(function()
+		local seg = math.floor(wheel.Rotation / (360 / n))
+		if seg ~= lastSeg then
+			lastSeg = seg
+			Sfx.play("spin_tick", nil, 0.08)
+		end
+	end)
 	tw:Play()
 	tw.Completed:Wait()
+	tick:Disconnect()
+	Sfx.play("spin_win")
 	spinning = false
 	burst({ title = if kind == "super" then "SUPER WIN!" else "YOU WON!", items = { text } })
 	refreshSpin()

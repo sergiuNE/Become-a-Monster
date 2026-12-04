@@ -1,0 +1,229 @@
+{
+ "name": "become_a_monster_v2",
+ "sounds": [
+  {
+   "role": "candy_pickup",
+   "id": 77125679957813,
+   "name": "Battle Block Theater - Gem Collect",
+   "creator": "Wolfg4ming187",
+   "length": 0.511,
+   "volume": 0.4,
+   "looped": false,
+   "kind": "SoundEffect",
+   "source": "Roblox Creator Store, free, inserted by id. No upload.",
+   "listing_was_wrong": "listing said 1.0s, Studio measured 0.511s"
+  },
+  {
+   "role": "hit",
+   "id": 122682383632262,
+   "name": "cartoon bonk",
+   "creator": "NotSonicYea352",
+   "length": 0.646,
+   "volume": 0.5,
+   "looped": false,
+   "kind": "SoundEffect",
+   "source": "Roblox Creator Store, free, inserted by id. No upload.",
+   "listing_was_wrong": "listing said 1.0s, Studio measured 0.646s"
+  },
+  {
+   "role": "poof",
+   "id": 101988252664265,
+   "name": "Poof Cartoon",
+   "creator": "oscarmeloaren",
+   "length": 0.26,
+   "volume": 0.5,
+   "looped": false,
+   "kind": "SoundEffect",
+   "source": "Roblox Creator Store, free, inserted by id. No upload.",
+   "listing_was_wrong": "listing said 0.0s, Studio measured 0.260s"
+  },
+  {
+   "role": "brew",
+   "id": 9120341147,
+   "name": "Underwater Movement 803 (SFX)",
+   "creator": "ProSoundEffects",
+   "length": 2.411,
+   "volume": 0.45,
+   "looped": false,
+   "kind": "SoundEffect",
+   "source": "Roblox Creator Store, free, inserted by id. No upload."
+  },
+  {
+   "role": "transform",
+   "id": 91432362725391,
+   "name": "housenka",
+   "creator": "Chawintorn2",
+   "length": 3.469,
+   "volume": 0.5,
+   "looped": false,
+   "kind": "SoundEffect",
+   "source": "Roblox Creator Store, free, inserted by id. No upload."
+  },
+  {
+   "role": "purchase",
+   "id": 74417157313184,
+   "name": "fit_archive_donation_chime",
+   "creator": "yenwtv",
+   "length": 1.15,
+   "volume": 0.45,
+   "looped": false,
+   "kind": "SoundEffect",
+   "source": "Roblox Creator Store, free, inserted by id. No upload."
+  },
+  {
+   "role": "ui_error",
+   "id": 130976242036855,
+   "name": "peep-error-or-failure",
+   "creator": "ajolf228",
+   "length": 0.231,
+   "volume": 0.35,
+   "looped": false,
+   "kind": "SoundEffect",
+   "source": "Roblox Creator Store, free, inserted by id. No upload.",
+   "listing_was_wrong": "listing said 0.0s, Studio measured 0.231s"
+  },
+  {
+   "role": "boss_roar",
+   "id": 121511798691909,
+   "name": "dragon_roar_02",
+   "creator": "Iiosakail",
+   "length": 3.008,
+   "volume": 0.5,
+   "looped": false,
+   "kind": "SoundEffect",
+   "source": "Roblox Creator Store, free, inserted by id. No upload."
+  },
+  {
+   "role": "spin_tick",
+   "id": 76648782400374,
+   "name": "W18_Wheel_Tick",
+   "creator": "Iampopo1701",
+   "length": 0.05,
+   "volume": 0.35,
+   "looped": false,
+   "kind": "SoundEffect",
+   "source": "Roblox Creator Store, free, inserted by id. No upload.",
+   "listing_was_wrong": "listing said 0.0s, Studio measured 0.050s"
+  },
+  {
+   "role": "spin_win",
+   "id": 136715613871651,
+   "name": "Tenna Jingle",
+   "creator": "Keterise",
+   "length": 1.933,
+   "volume": 0.5,
+   "looped": false,
+   "kind": "SoundEffect",
+   "source": "Roblox Creator Store, free, inserted by id. No upload."
+  },
+  {
+   "role": "reward",
+   "id": 117904822279498,
+   "name": "Reward Chime",
+   "creator": "Hyeon_Ill",
+   "length": 1.333,
+   "volume": 0.5,
+   "looped": false,
+   "kind": "SoundEffect",
+   "source": "Roblox Creator Store, free, inserted by id. No upload.",
+   "listing_was_wrong": "listing said 1.0s, Studio measured 1.333s"
+  },
+  {
+   "role": "zone_unlock",
+   "id": 3454671965,
+   "name": "Badge Fanfare (victory.wav) - ROBLOX",
+   "creator": "blepod",
+   "length": 5.062,
+   "volume": 0.5,
+   "looped": false,
+   "kind": "SoundEffect",
+   "source": "Roblox Creator Store, free, inserted by id. No upload."
+  },
+  {
+   "role": "goal_done",
+   "id": 113307491257691,
+   "name": "achievement-unlocked",
+   "creator": "DevMakerN30",
+   "length": 2.938,
+   "volume": 0.5,
+   "looped": false,
+   "kind": "SoundEffect",
+   "source": "Roblox Creator Store, free, inserted by id. No upload."
+  }
+ ],
+ "unfilled": [
+  {
+   "role": "combo",
+   "query": "combo ding",
+   "hint": "widen the band, retry the query, or search a synonym"
+  }
+ ],
+ "rejected": [
+  {
+   "role": "hit",
+   "id": 132937320140224,
+   "name": "cartoon-bonk",
+   "reason": "length 1.228s outside the 0.08-1.0s band for this role"
+  },
+  {
+   "role": "brew",
+   "id": 9113603652,
+   "name": "Bubble Pass By 2 (SFX)",
+   "reason": "length 7.403s outside the 1.0-5.0s band for this role"
+  },
+  {
+   "role": "brew",
+   "id": 9120305560,
+   "name": "Underwater Bubbles 7 (SFX)",
+   "reason": "length 6.069s outside the 1.0-5.0s band for this role"
+  },
+  {
+   "role": "spin_tick",
+   "id": 110968732902808,
+   "name": "Wheel Tick Grid",
+   "reason": "length 2.293s outside the 0.02-0.4s band for this role"
+  },
+  {
+   "role": "spin_win",
+   "id": 1836846702,
+   "name": "He Sure Mean It",
+   "reason": "length 6.783s outside the 0.8-4.5s band for this role"
+  },
+  {
+   "role": "combo",
+   "id": 139096834664577,
+   "name": "lazurai 6 dings combo",
+   "reason": "length 5.950s outside the 0.08-1.0s band for this role"
+  },
+  {
+   "role": "combo",
+   "id": 1847062616,
+   "name": "Ding-a-ling C",
+   "reason": "length 5.117s outside the 0.08-1.0s band for this role"
+  },
+  {
+   "role": "combo",
+   "id": 1839361332,
+   "name": "Pop Wallpaper",
+   "reason": "length 4.057s outside the 0.08-1.0s band for this role"
+  },
+  {
+   "role": "combo",
+   "id": 86589099242624,
+   "name": "DANNY",
+   "reason": "length 3.968s outside the 0.08-1.0s band for this role"
+  },
+  {
+   "role": "combo",
+   "id": 112649824914153,
+   "name": "Fun sounds",
+   "reason": "length 2.052s outside the 0.08-1.0s band for this role"
+  },
+  {
+   "role": "combo",
+   "id": 88565143722319,
+   "name": "Too slow finished Quick Time Event",
+   "reason": "length 3.697s outside the 0.08-1.0s band for this role"
+  }
+ ]
+}

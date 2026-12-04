@@ -1,0 +1,117 @@
+{
+ "name": "become_a_monster_v2",
+ "roles": [
+  {
+   "name": "candy_pickup",
+   "query": "candy pop collect",
+   "kind": "SoundEffect",
+   "min_len": 0.05,
+   "max_len": 1.0,
+   "volume": 0.4
+  },
+  {
+   "name": "hit",
+   "query": "cartoon bonk",
+   "kind": "SoundEffect",
+   "min_len": 0.08,
+   "max_len": 1.0,
+   "volume": 0.5
+  },
+  {
+   "name": "poof",
+   "query": "cartoon poof",
+   "kind": "SoundEffect",
+   "min_len": 0.1,
+   "max_len": 1.5,
+   "volume": 0.5
+  },
+  {
+   "name": "brew",
+   "query": "bubbling cauldron",
+   "kind": "SoundEffect",
+   "min_len": 1.0,
+   "max_len": 5.0,
+   "volume": 0.45
+  },
+  {
+   "name": "transform",
+   "query": "magic sparkle transformation",
+   "kind": "SoundEffect",
+   "min_len": 0.6,
+   "max_len": 4.0,
+   "volume": 0.5
+  },
+  {
+   "name": "purchase",
+   "query": "purchase success chime",
+   "kind": "SoundEffect",
+   "min_len": 0.2,
+   "max_len": 2.5,
+   "volume": 0.45
+  },
+  {
+   "name": "ui_error",
+   "query": "error boop",
+   "kind": "SoundEffect",
+   "min_len": 0.08,
+   "max_len": 0.8,
+   "volume": 0.35
+  },
+  {
+   "name": "boss_roar",
+   "query": "cartoon monster roar",
+   "kind": "SoundEffect",
+   "min_len": 0.6,
+   "max_len": 4.0,
+   "volume": 0.5
+  },
+  {
+   "name": "spin_tick",
+   "query": "wheel tick",
+   "kind": "SoundEffect",
+   "min_len": 0.02,
+   "max_len": 0.4,
+   "volume": 0.35
+  },
+  {
+   "name": "spin_win",
+   "query": "win fanfare",
+   "kind": "SoundEffect",
+   "min_len": 0.8,
+   "max_len": 4.5,
+   "volume": 0.5
+  },
+  {
+   "name": "reward",
+   "query": "reward chime",
+   "kind": "SoundEffect",
+   "min_len": 0.4,
+   "max_len": 3.0,
+   "volume": 0.5
+  },
+  {
+   "name": "combo",
+   "query": "combo ding",
+   "kind": "SoundEffect",
+   "min_len": 0.08,
+   "max_len": 1.0,
+   "volume": 0.4
+  },
+  {
+   "name": "zone_unlock",
+   "query": "victory fanfare",
+   "kind": "SoundEffect",
+   "min_len": 1.5,
+   "max_len": 7.0,
+   "volume": 0.5
+  },
+  {
+   "name": "goal_done",
+   "query": "achievement unlocked",
+   "kind": "SoundEffect",
+   "min_len": 0.4,
+   "max_len": 3.5,
+   "volume": 0.5
+  }
+ ]
+}
