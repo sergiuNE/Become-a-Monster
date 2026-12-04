@@ -184,6 +184,20 @@ function TutorialController.init()
 	local candyStart = 0
 	local function setStep(n: number?)
 		player:SetAttribute("TutorialStep", n)
+		if not n then
+			player:SetAttribute("TutorialText", nil)
+		end
+	end
+	-- korte opdracht in de doel-tracker van de HUD (GoalController): 2-3 woorden, icoon, teller
+	local function say(text: string, icon: string, have: number?, need: number?)
+		player:SetAttribute("TutorialText", text)
+		player:SetAttribute("TutorialIcon", icon)
+		player:SetAttribute("TutorialHave", have or 0)
+		player:SetAttribute("TutorialNeed", need or 1)
+	end
+	local function bonkButton(): GuiObject?
+		local hud = player.PlayerGui:FindFirstChild("Hud")
+		return hud and hud:FindFirstChild("BtnBonk", true) :: GuiObject?
 	end
 	player:GetAttributeChangedSignal("TutorialStep"):Connect(function()
 		if player:GetAttribute("TutorialStep") == 1 then
@@ -256,6 +270,30 @@ function TutorialController.init()
 			end
 			return
 		end
+		if not step and hrp then
+			-- getikt op het doel in de HUD: 20 seconden pijlen naar waar je het haalt
+			local hint = player:GetAttribute("GoalHint") :: string?
+			local untilT = (player:GetAttribute("GoalHintUntil") :: number?) or 0
+			if hint and os.clock() < untilT then
+				pointAtUi(nil)
+				if hint == "candy" then
+					pointAt(nearestTagged("Candy", hrp.Position))
+				elseif hint == "creature" then
+					pointAt(nearestTagged("Creature", hrp.Position, function(m)
+						local def = Config.Creatures[m.Name]
+						return def ~= nil and not def.boss
+					end))
+				elseif hint == "cauldron" then
+					pointAt(cauldron())
+				elseif hint == "shop" then
+					pointAt(nil)
+					pointAtUi(shopTile())
+				end
+				return
+			elseif hint then
+				player:SetAttribute("GoalHint", nil)
+			end
+		end
 		if not step or not hrp then
 			pointAt(nil)
 			pointAtUi(nil)
@@ -268,16 +306,32 @@ function TutorialController.init()
 				setStep(2)
 				return
 			end
+			say("GRAB CANDY!", Config.Icons.candy, math.max(candy - candyStart, 0), CANDY_GOAL)
 			pointAt(nearestTagged("Candy", hrp.Position))
 		elseif step == 2 then
-			pointAt(nearestTagged("Creature", hrp.Position, function(m)
+			say("BONK A CREATURE!", Config.SwordModels.icon.WoodenSword)
+			local target = nearestTagged("Creature", hrp.Position, function(m)
 				local def = Config.Creatures[m.Name]
 				return def ~= nil and not def.boss and not m:GetAttribute("Dizzy")
-			end))
+			end)
+			pointAt(target)
+			-- dichtbij: wijs ook naar de BONK-knop (telefoon/tablet)
+			if target and (target.Position - hrp.Position).Magnitude < 14 then
+				local UIS = game:GetService("UserInputService")
+				if UIS.TouchEnabled then
+					pointAtUi(bonkButton())
+				end
+			end
 		elseif step == 3 then
 			local price = Config.Zones[1].potionPrice
+			if candy >= price then
+				say("BREW A POTION!", Config.Icons.potion)
+			else
+				say("GET CANDY FOR A POTION", Config.Icons.candy, candy, price)
+			end
 			pointAt(if candy >= price then cauldron() else nearestTagged("Candy", hrp.Position))
 		elseif step == 4 then
+			say("OPEN THE SHOP!", Config.Icons.shop)
 			pointAt(nil)
 			local shop = player.PlayerGui:FindFirstChild("FolkShop") :: ScreenGui?
 			if shop and shop.Enabled then

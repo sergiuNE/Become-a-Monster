@@ -30,10 +30,12 @@ export type Data = {
 	inviteBonus: boolean,
 	invitesRewarded: number,
 	receipts: { [string]: boolean }, -- verwerkte Robux-aankopen (PurchaseId), nooit dubbel geven
+	goal: number, -- index in Config.Goals (volgend doel)
 }
 
 -- velden die gewoon 1-op-1 bewaard worden (naast candy/owned/... hieronder)
 local EXTRA = {
+	goal = 1,
 	stats = {},
 	today = {},
 	claimedQuests = {},
@@ -74,6 +76,7 @@ local function default(): Data
 		inviteBonus = false,
 		invitesRewarded = 0,
 		receipts = {},
+		goal = 1,
 	}
 end
 
@@ -143,6 +146,7 @@ local function save(player: Player): boolean
 				inviteBonus = d.inviteBonus,
 				invitesRewarded = d.invitesRewarded,
 				receipts = d.receipts,
+				goal = d.goal,
 			}
 		end)
 	end)
@@ -174,6 +178,8 @@ function DataService.sync(player: Player)
 			boostUntil = d.boostUntil,
 			today = d.today,
 			claimedQuests = d.claimedQuests,
+			stats = d.stats,
+			goal = d.goal,
 			serverTime = os.time(),
 		})
 		player:SetAttribute("Candy", d.candy)

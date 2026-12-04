@@ -24,33 +24,34 @@ local function shake(power: number, seconds: number)
 	shakePower = math.max(shakePower, power)
 end
 
+-- Melding in de Folk Stud-stijl: vet lettertype, dikke donkere rand, plopt binnen en zweeft weg.
+local UiBits = require(ReplicatedStorage.Shared.UiBits)
+local toastY = 0
 local function toast(text: string, color: Color3, seconds: number?)
-	local label = Instance.new("TextLabel")
-	label.AnchorPoint = Vector2.new(0.5, 0)
-	label.Position = UDim2.new(0.5, 0, 0, 76)
-	label.Size = UDim2.fromOffset(460, 46)
-	label.BackgroundTransparency = 1
-	label.Font = Enum.Font.FredokaOne
-	label.TextScaled = true
-	label.TextColor3 = color
-	label.Text = text
-	local s = Instance.new("UIStroke")
-	s.Thickness = 3.5
-	s.Parent = label
-	local scale = Instance.new("UIScale")
-	scale.Scale = 0.4
-	scale.Parent = label
-	label.Parent = gui
-	TweenService:Create(scale, TweenInfo.new(0.3, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+	local v = camera.ViewportSize
+	local fit = math.clamp(v.Y / 900, 0.6, 1)
+	toastY = (toastY + 1) % 3 -- meerdere meldingen kort na elkaar: onder elkaar
+	local holder = Instance.new("Frame")
+	holder.AnchorPoint = Vector2.new(0.5, 0.5)
+	holder.Position = UDim2.new(0.5, 0, 0.38, toastY * 46 * fit)
+	holder.Size = UDim2.fromOffset(10, 10)
+	holder.BackgroundTransparency = 1
+	holder.Parent = gui
+	local label = UiBits.label(holder, text, 40, UDim2.fromOffset(0, 0), 5, color)
+	local sc = Instance.new("UIScale")
+	sc.Scale = 0
+	sc.Parent = holder
+	TweenService:Create(sc, TweenInfo.new(0.35, Enum.EasingStyle.Back), { Scale = fit }):Play()
 	task.delay(seconds or 2.2, function()
-		TweenService:Create(
-			label,
-			TweenInfo.new(0.3),
-			{ TextTransparency = 1, Position = label.Position - UDim2.fromOffset(0, 20) }
-		):Play()
-		TweenService:Create(s, TweenInfo.new(0.3), { Transparency = 1 }):Play()
-		task.wait(0.35)
-		label:Destroy()
+		TweenService:Create(holder, TweenInfo.new(0.35), { Position = holder.Position - UDim2.fromOffset(0, 30) })
+			:Play()
+		TweenService:Create(label, TweenInfo.new(0.35), { TextTransparency = 1 }):Play()
+		local st = label:FindFirstChildOfClass("UIStroke")
+		if st then
+			TweenService:Create(st, TweenInfo.new(0.35), { Transparency = 1 }):Play()
+		end
+		task.wait(0.4)
+		holder:Destroy()
 	end)
 end
 

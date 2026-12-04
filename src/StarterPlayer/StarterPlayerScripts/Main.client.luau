@@ -13,6 +13,7 @@ for _, name in
 		"CreatureAnimController",
 		"RewardsController",
 		"WeatherController",
+		"GoalController",
 	}
 do
 	task.spawn(function()

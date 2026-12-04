@@ -624,4 +624,26 @@ Config.Weather = {
 	},
 }
 
+-- ---------- volgend doel (altijd 1 doel in beeld, beloning in snoep) ----------
+-- Eerste doelen duren 1-2 minuten, later langer. hint = waar de grondpijlen heen wijzen als je op het doel tikt.
+-- kind: "stat" (levenslange teller), "found" (verschillende monsters), "sword" (zwaard in bezit).
+Config.Goals = {
+	{ text = "Grab 25 candy", kind = "stat", stat = "candy", need = 25, candy = 25, hint = "candy" },
+	{ text = "Bonk 3 creatures", kind = "stat", stat = "defeated", need = 3, candy = 40, hint = "creature" },
+	{ text = "Brew a potion", kind = "stat", stat = "brewed", need = 1, candy = 50, hint = "cauldron" },
+	{ text = "Grab 200 candy", kind = "stat", stat = "candy", need = 200, candy = 100, hint = "candy" },
+	{ text = "Bonk 10 creatures", kind = "stat", stat = "defeated", need = 10, candy = 150, hint = "creature" },
+	{ text = "Find 3 monsters", kind = "found", need = 3, candy = 200, hint = "cauldron" },
+	{ text = "Get the Candy Cane", kind = "sword", id = "CandyCane", need = 1, candy = 250, hint = "shop" },
+	{ text = "Tame a pet", kind = "stat", stat = "tamed", need = 1, candy = 300, hint = "creature" },
+	{ text = "Grab 1000 candy", kind = "stat", stat = "candy", need = 1000, candy = 400, hint = "candy" },
+	{ text = "Find 5 monsters", kind = "found", need = 5, candy = 600, hint = "cauldron" },
+	{ text = "Bonk 50 creatures", kind = "stat", stat = "defeated", need = 50, candy = 800, hint = "creature" },
+	{ text = "Get the Lollipop Blade", kind = "sword", id = "Lollipop", need = 1, candy = 1000, hint = "shop" },
+	{ text = "Brew 15 potions", kind = "stat", stat = "brewed", need = 15, candy = 1500, hint = "cauldron" },
+	{ text = "Find all 9 monsters", kind = "found", need = 9, candy = 3000, hint = "cauldron" },
+	{ text = "Bonk 300 creatures", kind = "stat", stat = "defeated", need = 300, candy = 5000, hint = "creature" },
+	{ text = "Get the Star Blade", kind = "sword", id = "StarBlade", need = 1, candy = 8000, hint = "shop" },
+}
+
 return Config

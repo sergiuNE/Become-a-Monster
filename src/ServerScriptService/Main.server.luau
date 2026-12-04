@@ -16,6 +16,7 @@ local order = {
 	"MonetizationService",
 	"ZoneService",
 	"WeatherService",
+	"GoalService",
 }
 for _, name in order do
 	local ok, err = pcall(function()
