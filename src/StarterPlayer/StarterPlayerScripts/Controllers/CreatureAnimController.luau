@@ -31,9 +31,22 @@ type Entry = {
 	idleKind: string?,
 	idleT: number,
 	glance: number,
+	gait: Gait,
+	landT: number, -- moment van de laatste landing (natrillen)
+	knock: Vector3, -- terugdeinzen na een tik (lokaal, verdwijnt vanzelf)
+	knockAt: number,
 }
 
 local entries: { [Model]: Entry } = {}
+
+-- Loopje per soort: tempo, hoogte van de hup, zijwaarts kantelen (op de voeten), knikken voor-achter.
+type Gait = { rate: number, hop: number, waddle: number, pitch: number, jiggle: boolean? }
+local GAITS: { [string]: Gait } = {
+	Jelly = { rate = 2.3, hop = 0.34, waddle = 0, pitch = 0.16, jiggle = true }, -- springt, trilt na bij de landing
+	PumpkinPup = { rate = 4.6, hop = 0.1, waddle = 0.07, pitch = 0.12 }, -- vlug draafje
+	CandyGolem = { rate = 1.7, hop = 0.035, waddle = 0.17, pitch = 0.05 }, -- zware stampers
+	default = { rate = 3, hop = 0.13, waddle = 0.14, pitch = 0.04 },
+}
 
 local function yawOf(cf: CFrame): number
 	local look = cf.LookVector
@@ -72,6 +85,10 @@ local function track(m: Instance)
 			idleKind = nil,
 			idleT = 0,
 			glance = 0,
+			gait = GAITS[m.Name] or GAITS.default,
+			landT = -10,
+			knock = Vector3.zero,
+			knockAt = -10,
 		}
 		m.AncestryChanged:Connect(function()
 			if not m:IsDescendantOf(workspace) then
@@ -118,7 +135,23 @@ local function newEntry(root: BasePart, motor: Motor6D, scale: number): Entry
 		idleKind = nil,
 		idleT = 0,
 		glance = 0,
+		gait = GAITS.default,
+		landT = -10,
+		knock = Vector3.zero,
+		knockAt = -10,
 	}
+end
+
+-- Tik op een wezen: het deinst terug, weg van de aanvaller (zuiver visueel, de server merkt niets).
+function CreatureAnimController.knock(model: Model, from: Vector3)
+	local e = entries[model]
+	if not e then
+		return
+	end
+	local d = e.root.Position - from
+	d = Vector3.new(d.X, 0, d.Z)
+	e.knock = if d.Magnitude > 0.01 then d.Unit else Vector3.zero
+	e.knockAt = os.clock()
 end
 
 local function watchCharacter(player: Player, char: Model)
@@ -209,11 +242,20 @@ function CreatureAnimController.init()
 				continue
 			end
 
-			-- stapritme
-			e.phase += dt * (3 + speed * 0.6) * math.max(e.w, 0.15)
+			-- stapritme (per soort)
+			local g = e.gait
+			local before = math.sin(e.phase)
+			e.phase += dt * (g.rate + speed * 0.5) * math.max(e.w, 0.15)
 			local amp = (e :: any).amp or 1
-			local hop = math.abs(math.sin(e.phase)) * s * 0.13 * e.w
-			local waddle = math.sin(e.phase) * 0.14 * e.w * amp
+			local hop = math.abs(math.sin(e.phase)) * s * g.hop * e.w
+			local waddle = math.sin(e.phase) * g.waddle * e.w * amp
+			-- knikken: voorover in de sprong, terug bij de landing
+			local pitch = -math.cos(e.phase * 2) * g.pitch * e.w
+			if g.jiggle and before * math.sin(e.phase) < 0 and e.w > 0.3 then
+				e.landT = now -- door de grond: landing
+			end
+			local sinceLand = now - e.landT
+			local jiggle = if g.jiggle then math.sin(sinceLand * 34) * math.exp(-sinceLand * 7) * 0.12 else 0
 
 			-- 4) rust: ademen, rondkijken, sprongetje
 			local idleY, idleYaw = 0, 0
@@ -257,13 +299,31 @@ function CreatureAnimController.init()
 				end
 			end
 			local y = hop + idleY
+			local roll = e.roll
 			if e.flyer then
+				-- fladderen: dobberen op het ritme van de vleugels, in bochten overhellen, voorover bij vliegen
 				y = s * 0.35 + math.sin(now * 5 + e.seed) * s * 0.12
-				waddle = math.sin(now * 11 + e.seed) * 0.1
+				waddle = math.sin(now * 11 + e.seed) * 0.06
+				roll = math.clamp(e.yawVel * 0.18, -0.5, 0.5)
+				pitch = -0.25 * e.w
 			end
-			e.motor.Transform = CFrame.new(0, y, 0)
-				* CFrame.Angles(0, e.yawOff + idleYaw, 0)
-				* CFrame.Angles(e.lean * amp, 0, waddle + e.roll)
+			-- terugdeinzen na een tik: snel weg, veerkrachtig terug
+			local kt = now - e.knockAt
+			local push = if kt < 0.6 then math.sin(math.min(kt / 0.12, 1) * math.pi * 0.5) * math.exp(-kt * 6) else 0
+			local knockOff = Vector3.zero
+			if push > 0.001 then
+				knockOff = root.CFrame:VectorToObjectSpace(e.knock) * s * 0.35 * push
+				pitch += push * 0.35
+			end
+			local rot = CFrame.Angles(0, e.yawOff + idleYaw, 0)
+				* CFrame.Angles(e.lean * amp + pitch, 0, waddle + roll + jiggle)
+			if (e :: any).isPlayer or e.flyer then
+				e.motor.Transform = CFrame.new(knockOff + Vector3.new(0, y, 0)) * rot
+			else
+				-- draaien rond de voeten (niet rond het midden), zodat de voeten niet glijden
+				local feet = CFrame.new(0, -s * 0.5, 0)
+				e.motor.Transform = CFrame.new(knockOff + Vector3.new(0, y, 0)) * feet * rot * feet:Inverse()
+			end
 		end
 	end)
 end

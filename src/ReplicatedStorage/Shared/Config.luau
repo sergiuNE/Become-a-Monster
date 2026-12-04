@@ -480,6 +480,7 @@ Config.Combat = {
 	arcDot = 0.2, -- hoe ver opzij nog raak is (1 = recht vooruit, 0 = 90 graden)
 	cooldown = 0.35, -- seconden tussen tikken
 	knockback = 28, -- duwsnelheid van een geraakt wezen
+	comboWindow = 1.2, -- seconden tussen tikken om de combo te laten oplopen (alleen beeld)
 }
 
 -- Wilde wezens in Pumpkin Town. Verslaan = poef + snoep + krachtbol. Tembaar = word je huisdier.

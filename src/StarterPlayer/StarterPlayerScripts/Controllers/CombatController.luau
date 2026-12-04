@@ -194,7 +194,88 @@ local function poof(pos: Vector3, color: Color3, big: boolean)
 	end)
 end
 
+-- Raak! Vonken en sterretjes op het raakpunt, plus een kort flitsbolletje.
+local function sparks(pos: Vector3, color: Color3)
+	local a = anchorAt(pos)
+	local att = Instance.new("Attachment")
+	att.Parent = a
+	emitter(att, "rbxasset://textures/particles/sparkles_main.dds", {
+		Color3.new(1, 1, 1),
+		Color3.fromRGB(255, 225, 90),
+		color,
+	}, {
+		Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.1), NumberSequenceKeypoint.new(1, 0) }),
+		Lifetime = NumberRange.new(0.25, 0.45),
+		Speed = NumberRange.new(18, 30),
+		SpreadAngle = Vector2.new(180, 180),
+		Drag = 5,
+		LightEmission = 1,
+	}):Emit(16)
+	local ball = Instance.new("Part")
+	ball.Shape = Enum.PartType.Ball
+	ball.Material = Enum.Material.Neon
+	ball.Color = Color3.fromRGB(255, 250, 220)
+	ball.Anchored = true
+	ball.CanCollide = false
+	ball.CanQuery = false
+	ball.CastShadow = false
+	ball.Size = Vector3.one * 1.2
+	ball.Position = pos
+	ball.Parent = workspace
+	TweenService:Create(ball, TweenInfo.new(0.12), { Size = Vector3.one * 3.2, Transparency = 1 }):Play()
+	task.delay(0.6, function()
+		a:Destroy()
+		ball:Destroy()
+	end)
+end
+
+-- Camera-stoot bij een tik: heel kort inzoomen (voelt als een "klap").
+local baseFov: number? = nil
+local function fovPunch()
+	baseFov = baseFov or camera.FieldOfView
+	local b = baseFov :: number
+	camera.FieldOfView = b - 4
+	TweenService:Create(camera, TweenInfo.new(0.18, Enum.EasingStyle.Back), { FieldOfView = b }):Play()
+end
+
+-- Combo: snel na elkaar tikken telt op ("x2", "x3"...), groter en warmer bij elke stap.
+local combo, lastHitAt = 0, 0
+local function comboPop(n: number)
+	local colors = {
+		Color3.fromRGB(255, 255, 255),
+		Color3.fromRGB(255, 225, 80),
+		Color3.fromRGB(255, 150, 40),
+		Color3.fromRGB(255, 70, 110),
+	}
+	local label = Instance.new("TextLabel")
+	label.AnchorPoint = Vector2.new(0.5, 0.5)
+	label.Position = UDim2.fromScale(0.62, 0.42)
+	label.Size = UDim2.fromOffset(260, 70)
+	label.BackgroundTransparency = 1
+	label.Font = Enum.Font.FredokaOne
+	label.TextScaled = true
+	label.Rotation = -8
+	label.TextColor3 = colors[math.min(n - 1, #colors)]
+	label.Text = "x" .. n .. (if n >= 5 then " COMBO!" else "")
+	local st = Instance.new("UIStroke")
+	st.Thickness = 4
+	st.Parent = label
+	local sc = Instance.new("UIScale")
+	sc.Scale = 0.3 + math.min(n, 8) * 0.05
+	sc.Parent = label
+	label.Parent = gui
+	TweenService:Create(sc, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Scale = 0.9 + math.min(n, 8) * 0.06 }):Play()
+	task.delay(0.55, function()
+		TweenService:Create(label, TweenInfo.new(0.25), { TextTransparency = 1, Rotation = 4 }):Play()
+		TweenService:Create(st, TweenInfo.new(0.25), { Transparency = 1 }):Play()
+		task.delay(0.3, function()
+			label:Destroy()
+		end)
+	end)
+end
+
 -- Zwaai: de greep (RightGrip) maakt een grote hakboog, met een wit spoor op het lemmet.
+-- Om en om: rechte hak en schuine zwaai, zodat snel tikken niet saai oogt.
 -- Lokaal op elke client, dus iedereen ziet elkaars zwaai.
 local swinging: { [Tool]: boolean } = {}
 local function slash(tool: Tool)
@@ -210,16 +291,19 @@ local function slash(tool: Tool)
 	swinging[tool] = true
 	local trail = tool:FindFirstChild("SwingTrail", true) :: Trail?
 	local base = grip.C0
+	local n = ((tool:GetAttribute("SwingN") :: number?) or 0) + 1
+	tool:SetAttribute("SwingN", n)
+	local side = if n % 2 == 0 then 0.9 else 0
 	local function to(cf: CFrame, secs: number, style: Enum.EasingStyle)
 		local tw = TweenService:Create(grip, TweenInfo.new(secs, style, Enum.EasingDirection.Out), { C0 = cf })
 		tw:Play()
 		tw.Completed:Wait()
 	end
-	to(base * CFrame.Angles(1.4, 0, 0.3), 0.07, Enum.EasingStyle.Quad) -- optillen
+	to(base * CFrame.Angles(1.5, side, 0.3), 0.08, Enum.EasingStyle.Quad) -- optillen (aanloop)
 	if trail then
 		trail.Enabled = true
 	end
-	to(base * CFrame.Angles(-1.6, 0, -0.4), 0.1, Enum.EasingStyle.Quad) -- hak
+	to(base * CFrame.Angles(-1.7, -side, -0.45), 0.09, Enum.EasingStyle.Quad) -- hak
 	if trail then
 		trail.Enabled = false
 	end
@@ -321,11 +405,32 @@ function CombatController.init()
 		end
 		pcall(flashModel, model)
 		local root = model.PrimaryPart
+		local atkRoot = attacker
+			and attacker.Character
+			and attacker.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 		if root then
 			pcall(popNumber, root.Position + Vector3.new(0, root.Size.X, 0), "-" .. damage, Color3.new(1, 1, 1))
+			-- vonken op de kant waar het zwaard raakt, en het wezen deinst terug
+			local hit = root.Position
+			if atkRoot then
+				hit = root.Position + (atkRoot.Position - root.Position).Unit * root.Size.X * 0.5
+				pcall(function()
+					require(script.Parent.CreatureAnimController).knock(model, atkRoot.Position)
+				end)
+			end
+			local kind = model:GetAttribute("Kind") :: string?
+			local def = kind and Config.Creatures[kind]
+			pcall(sparks, hit + Vector3.new(0, 1, 0), if def then def.color else Color3.new(1, 1, 1))
 		end
 		if attacker == player then
-			shake(0.18, 0.12)
+			shake(0.25, 0.12)
+			fovPunch()
+			local now = os.clock()
+			combo = if now - lastHitAt <= Config.Combat.comboWindow then combo + 1 else 1
+			lastHitAt = now
+			if combo >= 2 then
+				comboPop(combo)
+			end
 		end
 	end)
 

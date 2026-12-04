@@ -160,7 +160,7 @@ function CreatureService.build(kind: string, scale: number, withHumanoid: boolea
 	local custom = lib and lib:FindFirstChild(kind)
 	if custom and custom:IsA("Model") then
 		local c = custom:Clone()
-		c:ScaleTo(scale)
+		c:ScaleTo(c:GetScale() * scale) -- relatief: de bibliotheek is al op maat geschaald
 		-- Onderkant van het model op de grond onder de romp (grond = romp - s/2 door HipHeight).
 		local bb, bsize = c:GetBoundingBox()
 		local want = root.Position - Vector3.new(0, s * 0.5, 0)

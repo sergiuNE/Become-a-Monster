@@ -52,7 +52,7 @@ local function addTrail(parent: BasePart, from: Vector3, to: Vector3, color: Col
 	trail.Name = "SwingTrail"
 	trail.Attachment0 = a0
 	trail.Attachment1 = a1
-	trail.Lifetime = 0.16
+	trail.Lifetime = 0.24
 	trail.LightEmission = 0.8
 	trail.FaceCamera = true
 	trail.Color = ColorSequence.new(Color3.new(1, 1, 1), color)
@@ -153,7 +153,7 @@ local function makeTool(id: string): Tool
 	trail.Name = "SwingTrail"
 	trail.Attachment0 = a0
 	trail.Attachment1 = a1
-	trail.Lifetime = 0.16
+	trail.Lifetime = 0.24
 	trail.LightEmission = 0.8
 	trail.FaceCamera = true
 	trail.Color = ColorSequence.new(Color3.new(1, 1, 1), def.color)
