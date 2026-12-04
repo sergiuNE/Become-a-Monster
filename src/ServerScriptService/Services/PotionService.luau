@@ -48,7 +48,7 @@ function PotionService.brew(player: Player, zoneId: string): (boolean, string)
 	Net.get("BrewResult"):FireClient(player, name, Config.Monsters[name].rarity, isNew)
 	DataService.sync(player)
 	-- de reveal op de client duurt even; daarna transformeren
-	task.delay(2.2, function()
+	task.delay(Config.Brew.revealSeconds, function()
 		if player.Parent then
 			MonsterService.equip(player, name)
 		end

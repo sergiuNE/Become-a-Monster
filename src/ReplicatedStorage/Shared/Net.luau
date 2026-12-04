@@ -9,6 +9,7 @@ local NAMES = {
 	"StateSync", -- S->C (state) volledige spelerstaat: candy, owned, equipped
 	"CandyPop", -- S->C (position, amount) snoep opgepakt, voor het effect
 	"BrewResult", -- S->C (monsterName, rarity, isNew) uitkomst van een drankje
+	"ZoneUnlocked", -- S->C (zoneId) nieuwe zone vrij: groot scherm + pijlen
 	"EquipRequest", -- C->S (monsterName) wissel naar een monster dat je hebt
 	"SwingRequest", -- C->S () ik zwaai mijn zwaard; de server zoekt zelf wat raak is
 	"Swing", -- S->C (player) iemand zwaaide, voor de animatie bij anderen

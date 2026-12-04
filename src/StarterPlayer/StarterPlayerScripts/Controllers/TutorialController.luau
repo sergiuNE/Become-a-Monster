@@ -238,6 +238,24 @@ function TutorialController.init()
 		acc = 0
 		local step = player:GetAttribute("TutorialStep") :: number?
 		local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		-- na "GO NOW" bij een nieuwe zone: pijlen naar de ingang van die zone tot je er bent
+		local guide = player:GetAttribute("GuideZone") :: string?
+		if not step and guide and hrp then
+			local zone = workspace:FindFirstChild(guide)
+			local target = zone
+				and (
+					zone:FindFirstChild("Entrance", true)
+					or (zone:IsA("Model") and zone.PrimaryPart)
+					or nil
+				) :: BasePart?
+			if not target or (target.Position - hrp.Position).Magnitude < 25 then
+				player:SetAttribute("GuideZone", nil)
+				pointAt(nil)
+			else
+				pointAt(target)
+			end
+			return
+		end
 		if not step or not hrp then
 			pointAt(nil)
 			pointAtUi(nil)

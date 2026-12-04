@@ -14,6 +14,7 @@ local order = {
 	"RewardsService",
 	"LeaderboardService",
 	"MonetizationService",
+	"ZoneService",
 }
 for _, name in order do
 	local ok, err = pcall(function()
@@ -58,6 +59,12 @@ if game:GetService("RunService"):IsStudio() then
 				d.lastFreeSpin = 0
 				DataService.sync(p)
 			end
+			return "ok"
+		elseif cmd == "zone" then
+			-- Studio-test: toon het unlock-scherm van een zone (geeft de zone niet echt vrij)
+			require(game:GetService("ReplicatedStorage").Shared.Net)
+				.get("ZoneUnlocked")
+				:FireClient(p, (...) or "CrystalCaves")
 			return "ok"
 		elseif cmd == "superspin" then
 			-- Studio-test zonder Robux: wat een gekochte Super Spin doet

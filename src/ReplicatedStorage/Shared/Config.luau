@@ -20,13 +20,54 @@ Config.Rarities = {
 -- Zones in volgorde. candyBonus van een monster = rarity.bonus * zone.bonus.
 -- Elke zone = 1 referentiesheet (vault/02 Monsters/references/extra/sheet-*.webp) + 2 bazen.
 Config.Zones = {
-	{ id = "PumpkinTown", unlockPrice = 0, potion = "OrangePotion", potionPrice = 50, bonus = 1.0 },
-	{ id = "CrystalCaves", unlockPrice = 500, potion = "PurplePotion", potionPrice = 600, bonus = 1.5 },
-	{ id = "SunnyDunes", unlockPrice = 5000, potion = "GoldPotion", potionPrice = 6000, bonus = 2.25 },
-	{ id = "FrostyPeaks", unlockPrice = 50000, potion = "BluePotion", potionPrice = 60000, bonus = 3.5 },
-	{ id = "LavaLand", unlockPrice = 400000, potion = "RedPotion", potionPrice = 500000, bonus = 5.0 },
-	{ id = "CandyCastle", unlockPrice = 3000000, potion = "RainbowPotion", potionPrice = 4000000, bonus = 7.5 },
+	{ id = "PumpkinTown", unlockPrice = 0, potion = "OrangePotion", potionPrice = 50, bonus = 1.0, mapReady = true },
+	{
+		id = "CrystalCaves",
+		unlockPrice = 500,
+		potion = "PurplePotion",
+		potionPrice = 600,
+		bonus = 1.5,
+		mapReady = false,
+	},
+	{
+		id = "SunnyDunes",
+		unlockPrice = 5000,
+		potion = "GoldPotion",
+		potionPrice = 6000,
+		bonus = 2.25,
+		mapReady = false,
+	},
+	{
+		id = "FrostyPeaks",
+		unlockPrice = 50000,
+		potion = "BluePotion",
+		potionPrice = 60000,
+		bonus = 3.5,
+		mapReady = false,
+	},
+	{
+		id = "LavaLand",
+		unlockPrice = 400000,
+		potion = "RedPotion",
+		potionPrice = 500000,
+		bonus = 5.0,
+		mapReady = false,
+	},
+	{
+		id = "CandyCastle",
+		unlockPrice = 3000000,
+		potion = "RainbowPotion",
+		potionPrice = 4000000,
+		bonus = 7.5,
+		mapReady = false,
+	},
 }
+
+-- mapReady = de map van die zone bestaat; pas dan kan ze vrijkomen (anders "GO NOW" naar niets).
+-- Een zone komt vrij zodra je snoep unlockPrice haalt (je houdt je snoep).
+
+-- Drankje-reveal: zo lang duurt het scherm voor je transformeert (server wacht even lang).
+Config.Brew = { revealSeconds = 3.8 }
 
 -- Krachten: bewust weinig soorten, zodat elke kracht goed voelt.
 Config.Powers = {
