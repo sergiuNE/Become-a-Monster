@@ -129,8 +129,10 @@ local function watchCharacter(player: Player, char: Model)
 		if motor and root then
 			local h = (player:GetAttribute("MonsterHeight") :: number?) or 4
 			-- grote monsters huppen relatief minder hoog
-			local e: any = newEntry(root, motor, math.min(h, 9) * 0.55)
+			-- spelers: duidelijk zichtbaar stappen, relatief aan de grootte van het monster
+			local e: any = newEntry(root, motor, h * 0.45)
 			e.isPlayer = true
+			e.amp = 1.9
 			entries[char] = e
 		else
 			entries[char] = nil
@@ -209,8 +211,9 @@ function CreatureAnimController.init()
 
 			-- stapritme
 			e.phase += dt * (3 + speed * 0.6) * math.max(e.w, 0.15)
+			local amp = (e :: any).amp or 1
 			local hop = math.abs(math.sin(e.phase)) * s * 0.13 * e.w
-			local waddle = math.sin(e.phase) * 0.14 * e.w
+			local waddle = math.sin(e.phase) * 0.14 * e.w * amp
 
 			-- 4) rust: ademen, rondkijken, sprongetje
 			local idleY, idleYaw = 0, 0
@@ -260,7 +263,7 @@ function CreatureAnimController.init()
 			end
 			e.motor.Transform = CFrame.new(0, y, 0)
 				* CFrame.Angles(0, e.yawOff + idleYaw, 0)
-				* CFrame.Angles(e.lean, 0, waddle + e.roll)
+				* CFrame.Angles(e.lean * amp, 0, waddle + e.roll)
 		end
 	end)
 end

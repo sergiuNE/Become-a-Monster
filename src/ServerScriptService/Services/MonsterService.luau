@@ -186,7 +186,10 @@ local function applyMorph(player: Player, char: Model, name: string)
 			motor.Name = "MorphMotor"
 			motor.Part0 = hrp
 			motor.Part1 = m
-			motor.C0 = hrp.CFrame:ToObjectSpace(m.CFrame)
+			-- scharnier op de voeten: waggelen en leunen draaien rond de onderkant (stappen, niet tollen)
+			local feet = CFrame.new(0, -m.Size.Y / 2, 0)
+			motor.C0 = hrp.CFrame:ToObjectSpace(m.CFrame * feet)
+			motor.C1 = feet
 			motor.Parent = m
 			m.Parent = folder
 		end

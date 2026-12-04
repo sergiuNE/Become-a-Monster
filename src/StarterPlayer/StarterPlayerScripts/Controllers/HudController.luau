@@ -38,6 +38,9 @@ local RARITY_PAL = {
 	Mythic = { hex("FF2A1A"), hex("E00012"), hex("8F0010") },
 }
 
+-- iconen die zachtjes zweven en kantelen (elk een eigen fase)
+local floaters: { any } = {}
+
 local function new(class: string, props: { [string]: any }, parent: Instance?): any
 	local o = Instance.new(class)
 	if o:IsA("GuiObject") then
@@ -152,7 +155,9 @@ local function button(
 	new("UIGradient", { Rotation = 90, Color = ColorSequence.new(pal[1], pal[2]) }, face)
 	studs(face, 15)
 	if icon then
-		sticker(b, icon, text and h * 0.66 or h * 0.78, UDim2.fromOffset(w / 2, text and h * 0.4 or h * 0.47), 4)
+		local ic =
+			sticker(b, icon, text and h * 0.66 or h * 0.78, UDim2.fromOffset(w / 2, text and h * 0.4 or h * 0.47), 4)
+		table.insert(floaters, { ic, ic.Position, #floaters })
 	end
 	if text then
 		label(b, text, math.floor(h * 0.2), UDim2.fromOffset(w / 2, h * 0.8), 6)
@@ -161,18 +166,11 @@ local function button(
 	local function to(v: number, t: number)
 		TweenService:Create(sc, TweenInfo.new(t, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = v }):Play()
 	end
-	local ic = b:FindFirstChild("Icon") :: Frame?
 	b.MouseEnter:Connect(function()
 		to(1.08, 0.2)
-		if ic then
-			TweenService:Create(ic, TweenInfo.new(0.2, Enum.EasingStyle.Back), { Rotation = 8 }):Play()
-		end
 	end)
 	b.MouseLeave:Connect(function()
 		to(1, 0.2)
-		if ic then
-			TweenService:Create(ic, TweenInfo.new(0.2, Enum.EasingStyle.Back), { Rotation = 0 }):Play()
-		end
 	end)
 	b.MouseButton1Down:Connect(function()
 		to(0.92, 0.07)
@@ -403,6 +401,18 @@ function HudController.init()
 	local cardName = label(card, "", 20, UDim2.fromOffset(88, 18), 5)
 	local cardPower = label(card, "", 22, UDim2.fromOffset(88, 150), 5, hex("FFE600"))
 	local cardRarity = label(card, "", 13, UDim2.fromOffset(88, 38), 5)
+
+	-- ---------- zwevende iconen ----------
+	game:GetService("RunService").RenderStepped:Connect(function()
+		local t = os.clock()
+		for _, f in floaters do
+			local ic, base, i = f[1], f[2], f[3]
+			if ic.Parent then
+				ic.Position = base + UDim2.fromOffset(0, math.sin(t * 2.2 + i * 0.9) * 4)
+				ic.Rotation = math.sin(t * 1.6 + i * 1.3) * 5
+			end
+		end
+	end)
 
 	-- ---------- gedrag ----------
 	local shown = 0
