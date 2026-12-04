@@ -92,49 +92,106 @@ local function burst(info: any)
 	end)
 end
 
--- ---------- daily ----------
+-- ---------- daily (mockup v2/daily.webp) ----------
 local daily: ScreenGui
-local dayCards: { Frame } = {}
+local dayCards: { any } = {}
 local dailyBtn: TextButton
+local todayText: TextLabel
+local todayBox: Frame
+
+local function dayIcon(day: any): string
+	if day.spins and not day.candy then
+		return Config.Icons.spin
+	elseif day.boost and day.candy < 1000 then
+		return Config.Icons.potion
+	end
+	return Config.Icons.candy
+end
+
+local function dayText(day: any): string
+	return "+" .. day.candy .. " Candy"
+end
 
 local function buildDaily(pg: Instance)
-	local gui, win, close = UiBits.window(pg, "FolkDaily", 900, 360, "Daily Gifts", Config.Icons.gift)
+	local gui, win, close = UiBits.window2(pg, "FolkDaily", 1000, 560, "Daily Gifts", Config.Icons.gift, true)
 	daily = gui
 	close.Activated:Connect(function()
 		M.show(gui, false)
 	end)
-	for i, day in Config.Daily.days do
-		local x = 22 + (i - 1) * 124
-		local big = i == #Config.Daily.days
+	UiBits.label(win, "Login 7 days for amazing rewards!", 30, UDim2.fromOffset(500, 70), 6, Color3.new(1, 1, 1))
+	local days = Config.Daily.days
+	for i, day in days do
+		local big = i == #days
+		local w = if big then 170 else 120
+		local x = 26 + (i - 1) * 132 + (if big then 0 else 0)
 		local card = UiBits.card(
 			win,
 			"Day" .. i,
-			UDim2.fromOffset(x, 50),
-			UDim2.fromOffset(112, 200),
+			UDim2.fromOffset(x, 108),
+			UDim2.fromOffset(w, 250),
 			if big then PAL.purple else PAL.blue,
-			3
+			4
 		)
-		UiBits.label(card, "Day " .. i, 24, UDim2.fromOffset(56, 22), 6)
-		UiBits.sticker(card, Config.Icons.gift, if big then 84 else 70, UDim2.fromOffset(56, 92), 5)
-		local reward = "+" .. day.candy
-		UiBits.label(card, reward, 22, UDim2.fromOffset(56, 148), 6, hex("FFE600"))
+		UiBits.label(card, "Day " .. i, 28, UDim2.fromOffset(w / 2, 26), 7)
+		local icon = UiBits.sticker(
+			card,
+			if big then Config.Icons.gift else dayIcon(day),
+			if big then 110 else 78,
+			UDim2.fromOffset(w / 2, 104),
+			6
+		)
+		UiBits.label(
+			card,
+			if big then "Epic Chest!" else dayText(day),
+			if big then 26 else 20,
+			UDim2.fromOffset(w / 2, 168),
+			7
+		)
 		if day.spins or day.boost then
 			UiBits.label(
 				card,
-				(if day.spins then "+" .. day.spins .. " SPIN " else "") .. (if day.boost then "2X" else ""),
-				16,
-				UDim2.fromOffset(56, 174),
-				6
+				(if day.spins then "+" .. day.spins .. " Spin " else "") .. (if day.boost then "2x" else ""),
+				17,
+				UDim2.fromOffset(w / 2, 192),
+				7,
+				hex("FFE14A")
 			)
 		end
-		local check = UiBits.label(card, "✓", 70, UDim2.fromOffset(56, 92), 8, hex("8CFF00"))
-		check.Name = "Check"
+		local pillF = UiBits.new("Frame", {
+			Name = "Pill",
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromOffset(w / 2, 222),
+			Size = UDim2.fromOffset(w - 20, 34),
+			BackgroundColor3 = hex("19A23A"),
+			ZIndex = 6,
+			Visible = false,
+		}, card)
+		UiBits.corner(pillF, 12)
+		UiBits.new("UIStroke", { Thickness = 3, Color = hex("0A4A1A") }, pillF)
+		UiBits.label(pillF, "Claimed", 20, UDim2.fromScale(0.5, 0.5), 7)
+		local check = UiBits.label(card, "✓", 80, UDim2.fromOffset(w / 2, 92), 9, hex("8CFF00"))
 		check.Visible = false
-		dayCards[i] = card
+		dayCards[i] = { card = card, pill = pillF, check = check, icon = icon }
 	end
-	dailyBtn = UiBits.button(win, "Claim", UDim2.fromOffset(450, 305), 300, 64, PAL.lime, nil, "CLAIM!", 34)
+	-- vandaag-vak (goud) met CLAIM
+	todayBox = UiBits.card(win, "Today", UDim2.fromOffset(300, 384), UDim2.fromOffset(400, 160), PAL.sun, 4)
+	UiBits.label(todayBox, "Today's Reward:", 26, UDim2.fromOffset(200, 26), 7)
+	todayText = UiBits.label(todayBox, "", 34, UDim2.fromOffset(200, 64), 7)
+	dailyBtn = UiBits.gloss(todayBox, "Claim", UDim2.fromOffset(200, 120), 320, 62, PAL.mint, 18, "CLAIM!", 40)
 	dailyBtn.Activated:Connect(function()
 		Net.get("ClaimDaily"):FireServer()
+	end)
+	-- vak van vandaag stuitert zachtjes
+	local sc = UiBits.new("UIScale", {}, todayBox)
+	task.spawn(function()
+		while true do
+			if gui.Enabled and player:GetAttribute("DailyReady") then
+				TweenService:Create(sc, TweenInfo.new(0.45, Enum.EasingStyle.Sine), { Scale = 1.04 }):Play()
+				task.wait(0.45)
+				TweenService:Create(sc, TweenInfo.new(0.45, Enum.EasingStyle.Sine), { Scale = 1 }):Play()
+			end
+			task.wait(0.5)
+		end
 	end)
 end
 
@@ -147,21 +204,25 @@ local function refreshDaily()
 		Rewards.daily(state.lastDaily or 0, state.dailyStreak or 0, now(), C.cooldown, C.resetAfter, #C.days)
 	local streak = state.dailyStreak or 0
 	if ok and nextDay == 1 then
-		streak = 0 -- reeks begint opnieuw
+		streak = 0
 	end
-	for i, card in dayCards do
-		local done = i <= streak and not (ok and nextDay == 1)
+	for i, d in dayCards do
+		local done = i <= streak
 		local today = ok and i == nextDay
-		local pal = if today then PAL.gold elseif done then PAL.green elseif i == #C.days then PAL.purple else PAL.blue
-		UiBits.setCardColor(card, pal)
-		card.Check.Visible = done
+		local pal = if done then PAL.mint elseif today then PAL.sun elseif i == #C.days then PAL.purple else PAL.sky
+		UiBits.setCardColor(d.card, pal)
+		d.pill.Visible = done
+		d.check.Visible = done
 	end
+	local show = if ok then nextDay else math.min((state.dailyStreak or 0) % #C.days + 1, #C.days)
+	todayText.Text = dayText(C.days[show])
+	local lbl = dailyBtn:FindFirstChild("Label") :: TextLabel
 	if ok then
-		dailyBtn.Label.Text = "CLAIM DAY " .. nextDay .. "!"
-		UiBits.setButtonColor(dailyBtn, PAL.lime)
+		lbl.Text = "CLAIM!"
+		UiBits.setGloss(dailyBtn, PAL.mint)
 	else
-		dailyBtn.Label.Text = "NEXT IN " .. fmtTime(left)
-		UiBits.setButtonColor(dailyBtn, PAL.blue)
+		lbl.Text = "NEXT IN " .. fmtTime(left)
+		UiBits.setGloss(dailyBtn, PAL.sky)
 	end
 	player:SetAttribute("DailyReady", ok)
 end
@@ -360,39 +421,39 @@ local function playSpin(index: number, text: string, kind: string?)
 	refreshSpin()
 end
 
--- ---------- codes ----------
+-- ---------- codes (mockup v2/codes-top-settings.webp) ----------
 local codes: ScreenGui
 local codeResult: TextLabel
 
 local function buildCodes(pg: Instance)
-	local gui, win, close = UiBits.window(pg, "FolkCodes", 560, 280, "Codes", Config.Icons.codes)
+	local gui, win, close = UiBits.window2(pg, "FolkCodes", 520, 330, "Codes", Config.Icons.codes, true)
 	codes = gui
 	close.Activated:Connect(function()
 		M.show(gui, false)
 	end)
 	local boxBack = UiBits.new("Frame", {
-		Position = UDim2.fromOffset(30, 60),
-		Size = UDim2.fromOffset(500, 70),
-		BackgroundColor3 = Color3.new(1, 1, 1),
+		Position = UDim2.fromOffset(40, 70),
+		Size = UDim2.fromOffset(440, 76),
+		BackgroundColor3 = hex("241A3A"),
 		ZIndex = 3,
 	}, win)
-	UiBits.corner(boxBack, 14)
-	UiBits.outline(boxBack)
+	UiBits.corner(boxBack, 16)
+	UiBits.new("UIStroke", { Thickness = 4, Color = hex("120C1E") }, boxBack)
 	local box = UiBits.new("TextBox", {
 		BackgroundTransparency = 1,
-		Size = UDim2.new(1, -20, 1, 0),
-		Position = UDim2.fromOffset(10, 0),
+		Size = UDim2.new(1, -24, 1, 0),
+		Position = UDim2.fromOffset(12, 0),
 		FontFace = UiBits.FONT,
-		TextSize = 32,
-		PlaceholderText = "ENTER CODE",
-		PlaceholderColor3 = hex("9A9A9A"),
+		TextSize = 34,
+		PlaceholderText = "ENTER CODE...",
+		PlaceholderColor3 = hex("7A7092"),
 		Text = "",
-		TextColor3 = hex("1A1A1A"),
+		TextColor3 = Color3.new(1, 1, 1),
 		ClearTextOnFocus = false,
 		ZIndex = 4,
 	}, boxBack)
-	codeResult = UiBits.label(win, "", 22, UDim2.fromOffset(280, 150), 5)
-	local btn = UiBits.button(win, "Redeem", UDim2.fromOffset(280, 215), 280, 62, PAL.lime, nil, "REDEEM", 32)
+	codeResult = UiBits.label(win, "", 22, UDim2.fromOffset(260, 172), 5)
+	local btn = UiBits.gloss(win, "Redeem", UDim2.fromOffset(260, 250), 300, 76, PAL.mint, 38, "REDEEM", 40)
 	btn.Activated:Connect(function()
 		if #box.Text > 0 then
 			Net.get("RedeemCode"):FireServer(box.Text)
@@ -400,38 +461,67 @@ local function buildCodes(pg: Instance)
 	end)
 end
 
--- ---------- quests (kit) ----------
+-- ---------- quests (mockup v2/quests.webp) ----------
 local quests: ScreenGui
+local questRows: { [string]: any } = {}
 
-local function questCfg(): any
-	local list = {}
-	local cols = { M.COLOR.crimson, M.COLOR.blue, M.COLOR.pink, M.COLOR.green, M.COLOR.gold }
-	for i, q in Config.Quests do
-		table.insert(list, {
-			id = q.id,
-			title = q.title,
-			desc = q.desc,
-			have = 0,
-			need = q.need,
-			reward = "+" .. q.candy,
-			color = cols[(i - 1) % #cols + 1],
-			icon = if q.stat == "defeated" then M.ART.sword else Config.Icons.candy,
-		})
+local function buildQuests(pg: Instance)
+	local list = Config.Quests
+	local h = 84 + #list * 118
+	local gui, win, close = UiBits.window2(pg, "FolkQuests", 760, h, "Daily Quests", Config.Icons.quests)
+	quests = gui
+	close.Activated:Connect(function()
+		M.show(gui, false)
+	end)
+	local pals = { PAL.tangerine, PAL.sky, PAL.lime, PAL.violet, PAL.red2 }
+	for i, q in list do
+		local y = 64 + (i - 1) * 118
+		local row = UiBits.card(
+			win,
+			"Q" .. q.id,
+			UDim2.fromOffset(24, y),
+			UDim2.fromOffset(712, 104),
+			pals[(i - 1) % #pals + 1],
+			4
+		)
+		local icon = if q.stat == "defeated"
+			then Config.SwordModels.icon.CandyCane
+			elseif q.stat == "brewed" then Config.Icons.potion
+			elseif q.stat == "tamed" then Config.Icons.gift
+			elseif q.stat == "spins" then Config.Icons.spin
+			else Config.Icons.candy
+		UiBits.sticker(row, icon, 82, UDim2.fromOffset(56, 50), 6)
+		local t = UiBits.label(row, string.upper(q.title), 28, UDim2.fromOffset(112, 30), 7)
+		t.AnchorPoint = Vector2.new(0, 0.5)
+		local track = UiBits.new("Frame", {
+			Position = UDim2.fromOffset(112, 54),
+			Size = UDim2.fromOffset(380, 30),
+			BackgroundColor3 = hex("241A3A"),
+			BackgroundTransparency = 0.25,
+			ZIndex = 6,
+		}, row)
+		UiBits.corner(track, 15)
+		local fill = UiBits.new("Frame", {
+			Size = UDim2.fromScale(0.05, 1),
+			BackgroundColor3 = Color3.new(1, 1, 1),
+			BackgroundTransparency = 0.15,
+			ZIndex = 6,
+		}, track)
+		UiBits.corner(fill, 15)
+		local count = UiBits.label(track, "0/" .. q.need, 20, UDim2.fromScale(0.5, 0.5), 8)
+		UiBits.label(row, "+" .. q.candy, 28, UDim2.fromOffset(600, 26), 7, hex("FFE14A"))
+		UiBits.sticker(row, Config.Icons.candy, 40, UDim2.fromOffset(668, 26), 7)
+		local btn = UiBits.gloss(row, "Btn", UDim2.fromOffset(620, 70), 150, 48, PAL.sky, 14, "GO", 26)
+		btn.Activated:Connect(function()
+			local st = btn:GetAttribute("State")
+			if st == "ready" then
+				Net.get("ClaimQuest"):FireServer(q.id)
+			elseif st == "go" then
+				M.show(gui, false)
+			end
+		end)
+		questRows[q.id] = { fill = fill, count = count, btn = btn, need = q.need }
 	end
-	return {
-		name = "FolkQuests",
-		title = "Quests",
-		icon = Config.Icons.quests,
-		sections = {
-			{
-				name = "Daily",
-				timer = "NEW QUESTS EVERY DAY",
-				icon = Config.Icons.quests,
-				color = M.COLOR.green,
-				quests = list,
-			},
-		},
-	}
 end
 
 local function refreshQuests()
@@ -442,48 +532,163 @@ local function refreshQuests()
 	local fresh = today.day == (now() // 86400)
 	local ready = false
 	for _, q in Config.Quests do
+		local r = questRows[q.id]
 		local have = if fresh then math.min(today[q.stat] or 0, q.need) else 0
 		local claimed = fresh and state.claimedQuests and state.claimedQuests[q.id]
 		local st = if claimed then "done" elseif have >= q.need then "ready" else "go"
-		if st == "ready" then
-			ready = true
+		ready = ready or st == "ready"
+		r.count.Text = have .. "/" .. q.need
+		TweenService:Create(r.fill, TweenInfo.new(0.3), { Size = UDim2.fromScale(math.max(have / q.need, 0.05), 1) })
+			:Play()
+		r.btn:SetAttribute("State", st)
+		local lbl = r.btn:FindFirstChild("Label") :: TextLabel
+		if st == "done" then
+			lbl.Text = "✓ DONE"
+			UiBits.setGloss(r.btn, PAL.lime)
+		elseif st == "ready" then
+			lbl.Text = "CLAIM"
+			UiBits.setGloss(r.btn, PAL.mint)
+		else
+			lbl.Text = "GO"
+			UiBits.setGloss(r.btn, PAL.sky)
 		end
-		pcall(M.setQuest, quests, q.id, have, q.need, st)
 	end
 	player:SetAttribute("QuestReady", ready)
 end
 
 -- ---------- ranglijst ----------
 local top: ScreenGui
-local topCols: { [string]: { TextLabel } } = {}
+local topCols: { [string]: { any } } = {}
 local topMine: { [string]: TextLabel } = {}
 
 local function buildTop(pg: Instance)
-	local gui, win, close = UiBits.window(pg, "FolkTop", 760, 560, "Top", Config.Icons.trophy)
+	local gui, win, close = UiBits.window2(pg, "FolkTop", 760, 620, "Top Players", Config.Icons.trophy, true)
 	top = gui
 	close.Activated:Connect(function()
 		M.show(gui, false)
 	end)
+	-- goud, zilver, brons; de rest donker
+	local medal = { PAL.sun, { hex("E8EEF5"), hex("AEB9C6") }, { hex("F2A46A"), hex("C8682E") } }
+	local heads = { PAL.red2, PAL.violet }
 	for c, b in Config.Leaderboards do
-		local x = 20 + (c - 1) * 370
-		local card = UiBits.card(
-			win,
-			"Board" .. b.id,
-			UDim2.fromOffset(x, 50),
-			UDim2.fromOffset(350, 490),
-			if c == 1 then PAL.pink else PAL.blue,
-			3
-		)
-		UiBits.label(card, b.title, 28, UDim2.fromOffset(175, 26), 6, hex("FFE600"))
+		local x = 26 + (c - 1) * 360
+		local head =
+			UiBits.card(win, "Head" .. c, UDim2.fromOffset(x, 62), UDim2.fromOffset(348, 50), heads[(c - 1) % 2 + 1], 4)
+		UiBits.label(head, b.title, 26, UDim2.fromScale(0.5, 0.5), 7)
 		local rows = {}
 		for i = 1, 10 do
-			local l = UiBits.label(card, i .. ".  ---", 20, UDim2.fromOffset(20, 56 + i * 36), 6)
-			l.AnchorPoint = Vector2.new(0, 0.5)
-			rows[i] = l
+			local y = 122 + (i - 1) * 42
+			local row = UiBits.new("Frame", {
+				Name = "Row" .. i,
+				Position = UDim2.fromOffset(x, y),
+				Size = UDim2.fromOffset(348, 36),
+				BackgroundColor3 = if i <= 3 then hex("FFF6D8") else hex("FFFFFF"),
+				ZIndex = 4,
+			}, win)
+			UiBits.corner(row, 12)
+			UiBits.new("UIStroke", { Thickness = 2.5, Color = hex("241A3A") }, row)
+			local pal = medal[i] or { hex("4A3F66"), hex("241A3A") }
+			local badge = UiBits.new("Frame", {
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromOffset(20, 18),
+				Size = UDim2.fromOffset(if i <= 3 then 40 else 32, if i <= 3 then 40 else 32),
+				BackgroundColor3 = Color3.new(1, 1, 1),
+				ZIndex = 6,
+			}, row)
+			UiBits.corner(badge, 20)
+			UiBits.new("UIGradient", { Color = ColorSequence.new(pal[1], pal[2]), Rotation = 90 }, badge)
+			UiBits.new("UIStroke", { Thickness = 3, Color = hex("241A3A") }, badge)
+			UiBits.label(badge, tostring(i), if i <= 3 then 22 else 18, UDim2.fromScale(0.5, 0.5), 7)
+			local name = UiBits.label(row, "---", 20, UDim2.fromOffset(48, 18), 6, hex("241A3A"))
+			name.AnchorPoint = Vector2.new(0, 0.5)
+			local st = name:FindFirstChildOfClass("UIStroke")
+			if st then
+				st.Thickness = 0
+			end
+			local value =
+				UiBits.label(row, "", 20, UDim2.fromOffset(336, 18), 6, if i <= 3 then hex("FF9A00") else hex("19A23A"))
+			value.AnchorPoint = Vector2.new(1, 0.5)
+			rows[i] = { name = name, value = value }
 		end
 		topCols[b.id] = rows
-		topMine[b.id] = UiBits.label(card, "YOU: -", 22, UDim2.fromOffset(175, 462), 6, hex("8CFF00"))
+		local mine =
+			UiBits.card(win, "Mine" .. c, UDim2.fromOffset(x + 44, 548), UDim2.fromOffset(260, 46), PAL.mint, 4)
+		topMine[b.id] = UiBits.label(mine, "YOU: -", 24, UDim2.fromScale(0.5, 0.5), 7)
 	end
+end
+
+-- ---------- settings ----------
+local function slider(win: Frame, y: number, title: string, pal: { Color3 }, onChange: (number) -> ())
+	UiBits.label(win, title, 30, UDim2.fromOffset(260, y), 6, hex("241A3A")):FindFirstChildOfClass("UIStroke").Color =
+		Color3.new(1, 1, 1)
+	local track = UiBits.new("Frame", {
+		Position = UDim2.fromOffset(40, y + 26),
+		Size = UDim2.fromOffset(440, 30),
+		BackgroundColor3 = hex("241A3A"),
+		ZIndex = 5,
+	}, win)
+	UiBits.corner(track, 15)
+	local fill =
+		UiBits.new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(1, 1, 1), ZIndex = 5 }, track)
+	UiBits.corner(fill, 15)
+	UiBits.new("UIGradient", { Color = ColorSequence.new(pal[1], pal[2]) }, fill)
+	local knob = UiBits.gloss(track, "Knob", UDim2.fromScale(1, 0.5), 46, 46, pal, 23)
+	local dragging = false
+	local UIS = game:GetService("UserInputService")
+	local function setFrac(f: number)
+		f = math.clamp(f, 0, 1)
+		fill.Size = UDim2.fromScale(f, 1)
+		knob.Position = UDim2.fromScale(f, 0.5)
+		onChange(f)
+	end
+	local function fromX(x: number)
+		setFrac((x - track.AbsolutePosition.X) / math.max(track.AbsoluteSize.X, 1))
+	end
+	knob.InputBegan:Connect(function(io)
+		if io.UserInputType == Enum.UserInputType.MouseButton1 or io.UserInputType == Enum.UserInputType.Touch then
+			dragging = true
+		end
+	end)
+	track.InputBegan:Connect(function(io)
+		if io.UserInputType == Enum.UserInputType.MouseButton1 or io.UserInputType == Enum.UserInputType.Touch then
+			dragging = true
+			fromX(io.Position.X)
+		end
+	end)
+	UIS.InputChanged:Connect(function(io)
+		if
+			dragging
+			and (io.UserInputType == Enum.UserInputType.MouseMovement or io.UserInputType == Enum.UserInputType.Touch)
+		then
+			fromX(io.Position.X)
+		end
+	end)
+	UIS.InputEnded:Connect(function(io)
+		if io.UserInputType == Enum.UserInputType.MouseButton1 or io.UserInputType == Enum.UserInputType.Touch then
+			dragging = false
+		end
+	end)
+end
+
+local settingsGui: ScreenGui
+local function buildSettings(pg: Instance)
+	local Sfx = require(ReplicatedStorage.Shared.Sfx)
+	local gui, win, close = UiBits.window2(pg, "FolkSettings2", 520, 400, "Settings", Config.Icons.settings, true)
+	settingsGui = gui
+	close.Activated:Connect(function()
+		M.show(gui, false)
+	end)
+	slider(win, 70, "MUSIC", PAL.lime, function(f)
+		Sfx.setVolume("Music", f)
+	end)
+	slider(win, 170, "SFX", PAL.sky, function(f)
+		Sfx.setVolume("Effects", f)
+	end)
+	local replay = UiBits.gloss(win, "Replay", UDim2.fromOffset(260, 320), 380, 70, PAL.sun, 35, "REPLAY TUTORIAL", 30)
+	replay.Activated:Connect(function()
+		M.show(gui, false)
+		player:SetAttribute("TutorialStep", 1)
+	end)
 end
 
 function RewardsController.init()
@@ -497,16 +702,8 @@ function RewardsController.init()
 	buildSpin(pg)
 	buildCodes(pg)
 	buildTop(pg)
-	quests = M.quests(pg, questCfg())
-	quests.Enabled = false
-	M.live(quests, {
-		go = function()
-			M.show(quests, false)
-		end,
-		claim = function(id: string)
-			Net.get("ClaimQuest"):FireServer(id)
-		end,
-	})
+	buildQuests(pg)
+	buildSettings(pg)
 
 	-- in het gedeelde open/dicht-systeem van de HUD zetten
 	local ui = require(script.Parent.UiController) :: any
@@ -514,7 +711,16 @@ function RewardsController.init()
 	while not ui.register and waited < 10 do -- UiController start tegelijk; wacht tot hij klaar is
 		waited += task.wait(0.1)
 	end
-	for name, g in { FolkDaily = daily, FolkSpin = spinGui, FolkCodes = codes, FolkQuests = quests, FolkTop = top } do
+	for name, g in
+		{
+			FolkDaily = daily,
+			FolkSpin = spinGui,
+			FolkCodes = codes,
+			FolkQuests = quests,
+			FolkTop = top,
+			FolkSettings = settingsGui,
+		}
+	do
 		ui.register(name, g)
 	end
 	top:GetPropertyChangedSignal("Enabled"):Connect(function()
@@ -547,9 +753,10 @@ function RewardsController.init()
 	Net.get("LeaderboardData").OnClientEvent:Connect(function(cache: any, mine: any)
 		for _, b in Config.Leaderboards do
 			local list = cache[b.id] or {}
-			for i, l in topCols[b.id] do
+			for i, r in topCols[b.id] do
 				local e = list[i]
-				l.Text = if e then (i .. ".  " .. e.name .. "   " .. tostring(e.value)) else (i .. ".  ---")
+				r.name.Text = if e then e.name else "---"
+				r.value.Text = if e then tostring(e.value) else ""
 			end
 			topMine[b.id].Text = "YOU: " .. tostring(mine and mine[b.id] or 0)
 		end

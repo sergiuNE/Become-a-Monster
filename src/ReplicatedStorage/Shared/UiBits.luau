@@ -211,8 +211,7 @@ function UiBits.window(
 	w: number,
 	h: number,
 	title: string,
-	icon: string,
-	light: boolean?
+	icon: string
 ): (ScreenGui, Frame, TextButton)
 	local gui = new("ScreenGui", {
 		Name = name,
