@@ -118,6 +118,7 @@ function HudController.init()
 	}, player:WaitForChild("PlayerGui"))
 	-- ontworpen op 1000 hoog; nooit kleiner dan 0.55 (tikbaar op telefoon)
 	local root = new("Frame", { Name = "Root", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1) }, gui)
+	local relayout: ((number) -> ())? = nil
 	local fit = new("UIScale", { Name = "Fit" }, root)
 	local function refit()
 		local v = gui.AbsoluteSize
@@ -127,6 +128,9 @@ function HudController.init()
 		local s = math.clamp(v.Y / 1000, 0.55, 1)
 		fit.Scale = s
 		root.Size = UDim2.fromOffset(v.X / s, v.Y / s)
+		if relayout then
+			relayout(v.Y / s)
+		end
 	end
 	refit()
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(refit)
@@ -139,6 +143,7 @@ function HudController.init()
 		{ "Daily", Config.Icons.gift, PAL.sky, "FolkDaily", "DailyReady" },
 		{ "Spin", Config.Icons.spin, PAL.sun, "FolkSpin", "SpinReady" },
 	}
+	local leftBtns: { TextButton } = {}
 	for i, m in menu do
 		local b = UiBits.gloss(
 			root,
@@ -157,6 +162,7 @@ function HudController.init()
 		b.Activated:Connect(function()
 			openScreen(m[4])
 		end)
+		leftBtns[i] = b
 		float(b)
 		if m[5] then
 			badge(b, m[5])
@@ -200,6 +206,7 @@ function HudController.init()
 			end,
 		},
 	}
+	local rightBtns: { TextButton } = {}
 	for i, m in right do
 		local b = UiBits.gloss(
 			root,
@@ -216,6 +223,7 @@ function HudController.init()
 			true
 		)
 		b.Activated:Connect(m[4])
+		rightBtns[i] = b
 		float(b)
 	end
 
@@ -314,6 +322,127 @@ function HudController.init()
 		}, bonkBtn)
 		UiBits.corner(st, 11)
 	end
+
+	-- ---------- telefoon: compacte layout als het scherm laag is ----------
+	-- Gewone layout heeft ~760 eenheden hoogte nodig. Daaronder: icoonknoppen in 2 kolommen links,
+	-- een kolom icoonknoppen rechts, en BONK links van de springknop van Roblox (touch).
+	local UIS = game:GetService("UserInputService")
+	local saved: { [Instance]: any } = {}
+	local function remember(b: TextButton)
+		if saved[b] then
+			return
+		end
+		local lbl = b:FindFirstChild("Label") :: TextLabel?
+		local icon = b:FindFirstChild("Icon") :: Frame?
+		local face = b:FindFirstChild("Face") :: Frame?
+		local sizes = {}
+		if icon then
+			for _, c in icon:GetChildren() do
+				sizes[c] = (c :: ImageLabel).Size
+			end
+		end
+		saved[b] = {
+			pos = b.Position,
+			size = b.Size,
+			lblPos = lbl and lbl.Position,
+			lblSize = lbl and lbl.TextSize,
+			iconPos = icon and icon.Position,
+			sizes = sizes,
+			corner = face and face:FindFirstChildOfClass("UICorner") and (
+				face:FindFirstChildOfClass("UICorner") :: UICorner
+			).CornerRadius,
+		}
+	end
+	local function square(b: TextButton, pos: UDim2, compact: boolean)
+		remember(b)
+		local sv = saved[b]
+		local lbl = b:FindFirstChild("Label") :: TextLabel?
+		local icon = b:FindFirstChild("Icon") :: Frame?
+		if compact then
+			b.Position = pos
+			b.Size = UDim2.fromOffset(104, 104)
+			if lbl then
+				lbl.Position = UDim2.fromOffset(52, 84)
+				lbl.TextSize = 22
+			end
+			if icon then
+				icon.Position = UDim2.fromOffset(52, 42)
+				for c in sv.sizes do
+					(c :: ImageLabel).Size = UDim2.fromOffset(76, 76)
+				end
+			end
+		else
+			b.Position = sv.pos
+			b.Size = sv.size
+			if lbl then
+				lbl.Position = sv.lblPos
+				lbl.TextSize = sv.lblSize
+			end
+			if icon then
+				icon.Position = sv.iconPos
+				for c, sz in sv.sizes do
+					(c :: ImageLabel).Size = sz
+				end
+			end
+		end
+		-- zweef-basis mee verplaatsen
+		for _, f in floaters do
+			if icon and f[1] == icon then
+				f[2] = icon.Position
+			end
+		end
+	end
+	local bonkBase = bonkHolder.Position
+	local bonkScale = new("UIScale", {}, bonkHolder)
+	relayout = function(h: number)
+		local compact = h < 760
+		-- links 3 kolommen x 2 rijen; rechts Invite en Codes naast het tandwiel, Top eronder,
+		-- zodat de hoek rechtsonder vrij is voor BONK en de springknop
+		for i, b in leftBtns do
+			local col, row = (i - 1) % 3, (i - 1) // 3
+			square(b, UDim2.fromOffset(70 + col * 116, 126 + row * 112), compact)
+		end
+		local rightPos = { UDim2.new(1, -186, 0, 66), UDim2.new(1, -302, 0, 66), UDim2.new(1, -70, 0, 182) }
+		for i, b in rightBtns do
+			square(b, rightPos[i], compact)
+		end
+		-- op touch pakt BONK het zwaard; de Roblox-werkbalk is dan overbodig
+		pcall(function()
+			game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, not UIS.TouchEnabled)
+		end)
+		bonkScale.Scale = if compact then 0.8 else 1
+		-- touch: BONK links naast de echte springknop van Roblox (gemeten), nooit eroverheen
+		local pg = player:FindFirstChild("PlayerGui")
+		local jump = UIS.TouchEnabled and pg and pg:FindFirstChild("JumpButton", true) :: GuiObject?
+		if jump and jump.AbsoluteSize.X > 0 and fit.Scale > 0 then
+			local rightGap = (root.AbsolutePosition.X + root.AbsoluteSize.X - jump.AbsolutePosition.X) / fit.Scale
+			local bottomGap = (
+				root.AbsolutePosition.Y
+				+ root.AbsoluteSize.Y
+				- (jump.AbsolutePosition.Y + jump.AbsoluteSize.Y)
+			) / fit.Scale
+			bonkHolder.Position = UDim2.new(1, -(rightGap + 6), 1, -math.max(bottomGap - 10, 0))
+		else
+			bonkHolder.Position = bonkBase
+		end
+	end
+	-- de springknop komt pas na het spawnen
+	task.spawn(function()
+		local pg = player:WaitForChild("PlayerGui")
+		local jump = pg:FindFirstChild("JumpButton", true)
+		local tries = 0
+		while not jump and tries < 30 do
+			tries += 1
+			task.wait(1)
+			jump = pg:FindFirstChild("JumpButton", true)
+		end
+		if jump then
+			task.wait(0.2)
+			refit()
+			jump:GetPropertyChangedSignal("AbsolutePosition"):Connect(refit)
+		end
+	end)
+	refit()
 
 	-- ---------- zweven en wiebelen ----------
 	RunService.RenderStepped:Connect(function()

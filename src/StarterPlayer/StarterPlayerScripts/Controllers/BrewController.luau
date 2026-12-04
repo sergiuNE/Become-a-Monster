@@ -132,6 +132,13 @@ local function bricks(parent: Instance, n: number, from: Vector2)
 end
 
 local function overlay(alpha: number): Frame
+	-- open menu's eerst dicht, zodat het grote moment alleen staat
+	pcall(function()
+		local ui = require(script.Parent.UiController) :: any
+		if ui.toggle then
+			ui.toggle("")
+		end
+	end)
 	local dim = UiBits.new("Frame", {
 		Name = "Dim",
 		Size = UDim2.fromScale(1, 1),

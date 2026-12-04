@@ -494,7 +494,15 @@ function UiBits.window2(
 	local function refit()
 		local v = gui.AbsoluteSize
 		if v.Y > 10 then
-			fit.Scale = math.min(1, (v.Y - 90) / (h + 110), (v.X - 30) / (w + 90))
+			if v.Y < 600 then
+				-- telefoon: zo groot mogelijk, kleine marges (notch links/rechts ~45 pt)
+				-- iets lager, zodat titel en icoon vrij blijven van de Roblox-knoppen linksboven
+				fit.Scale = math.min(1, (v.Y - 56) / (h + 60), (v.X - 90) / (w + 40))
+				root.Position = UDim2.new(0.5, 0, 0.5, 20)
+			else
+				root.Position = UDim2.fromScale(0.5, 0.53)
+				fit.Scale = math.min(1, (v.Y - 90) / (h + 110), (v.X - 30) / (w + 90))
+			end
 		end
 	end
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(refit)
