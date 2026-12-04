@@ -289,7 +289,34 @@ local function handleInvite(player: Player)
 	end
 end
 
+-- ---------- Starter Pack (eenmalig, na de tutorial) ----------
+local function starterPack(player: Player)
+	if limited(player, "starter", 2) then
+		return
+	end
+	local d = DataService.get(player)
+	if not d or d.starter then
+		return
+	end
+	d.starter = true
+	local S = Config.Starter
+	DataService.addCandy(player, S.candy)
+	d.extraSpins += S.spins
+	addBoost(player, S.boostSeconds)
+	DataService.sync(player)
+	DataService.save(player)
+	Net.get("RewardBurst"):FireClient(player, {
+		title = "STARTER PACK!",
+		items = {
+			"+" .. S.candy .. " candy",
+			"+" .. S.spins .. " spins",
+			"2x candy " .. S.boostSeconds // 60 .. " min",
+		},
+	})
+end
+
 function RewardsService.init()
+	Net.get("TutorialDone").OnServerEvent:Connect(starterPack)
 	Net.get("ClaimDaily").OnServerEvent:Connect(claimDaily)
 	Net.get("Spin").OnServerEvent:Connect(spin)
 	Net.get("RedeemCode").OnServerEvent:Connect(redeem)

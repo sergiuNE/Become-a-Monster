@@ -570,6 +570,17 @@ Config.PowerOrb = {
 	pickupRadius = 5,
 }
 
+-- Starter Pack na de tutorial (TikTok-tip: een flinke beloning in de eerste 5 minuten). Eenmalig.
+Config.Starter = { candy = 300, spins = 2, boostSeconds = 10 * 60 }
+
+-- Huisdier: loopt achter je over de grond.
+Config.Pet = {
+	scale = 0.7, -- t.o.v. het wilde wezen
+	offset = Vector3.new(3, 0, 4), -- rechts achter je
+	maxSpeed = 30,
+	teleportDistance = 45,
+}
+
 Config.Tame = {
 	windowSeconds = 6, -- zo lang is een verslagen tembaar wezen duizelig en tembaar
 	petCandyBonus = 0.25, -- +25% snoep met een huisdier

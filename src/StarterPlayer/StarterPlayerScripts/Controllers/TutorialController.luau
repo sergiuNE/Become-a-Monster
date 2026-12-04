@@ -2,8 +2,8 @@
 -- Tutorial voor de eerste 5 minuten, zonder tekst: gele pijlen OP DE GROND van jou naar het doel
 -- (een lichtgolf loopt erdoorheen), een springende pijl boven het doel, en voor UI-stappen een
 -- springende pijl naast de knop.
---   1 snoep verzamelen  ->  2 zwaard vasthouden en een wezen bonken  ->  3 brouwen bij de groene ketel
---   ->  4 de Shop openen
+--   1 snoep  ->  2 een wezen bonken  ->  3 krachtbol pakken (kracht stelen)  ->  4 brouwen (monster worden)
+--   ->  5 temmen (huisdier)  ->  6 de Shop openen  ->  Starter Pack van de server
 -- Start vanzelf als je nog geen monster hebt; opnieuw via Settings (attribuut TutorialStep).
 
 local CollectionService = game:GetService("CollectionService")
@@ -216,14 +216,30 @@ function TutorialController.init()
 			setStep(1)
 		end
 	end)
+	-- 1 snoep -> 2 bonken -> 3 krachtbol pakken (kracht stelen) -> 4 brouwen (monster worden)
+	-- -> 5 een wezen temmen (huisdier) -> 6 de Shop -> Starter Pack
+	local stepStart = os.clock()
+	player:GetAttributeChangedSignal("TutorialStep"):Connect(function()
+		stepStart = os.clock()
+	end)
 	Net.get("CreatureDefeated").OnClientEvent:Connect(function(_pos, _kind, _color, attacker: Player)
 		if attacker == player and player:GetAttribute("TutorialStep") == 2 then
 			setStep(3)
 		end
 	end)
-	Net.get("BrewResult").OnClientEvent:Connect(function(name: string?)
-		if name and player:GetAttribute("TutorialStep") == 3 then
+	Net.get("PowerBoost").OnClientEvent:Connect(function()
+		if player:GetAttribute("TutorialStep") == 3 then
 			setStep(4)
+		end
+	end)
+	Net.get("BrewResult").OnClientEvent:Connect(function(name: string?)
+		if name and player:GetAttribute("TutorialStep") == 4 then
+			setStep(5)
+		end
+	end)
+	Net.get("Tamed").OnClientEvent:Connect(function()
+		if player:GetAttribute("TutorialStep") == 5 then
+			setStep(6)
 		end
 	end)
 
@@ -323,19 +339,44 @@ function TutorialController.init()
 				end
 			end
 		elseif step == 3 then
+			-- krachtbol: zo steel je de kracht van het wezen. Geen bol meer in de buurt = verder.
+			say("GRAB THE ORB: STEAL A POWER!", Config.Icons.potion)
+			local orb = nearestTagged("PowerOrb", hrp.Position)
+			if not orb or (orb.Position - hrp.Position).Magnitude > 80 or os.clock() - stepStart > 25 then
+				setStep(4)
+				return
+			end
+			pointAt(orb)
+		elseif step == 4 then
 			local price = Config.Zones[1].potionPrice
 			if candy >= price then
-				say("BREW A POTION!", Config.Icons.potion)
+				say("BREW: BECOME A MONSTER!", Config.Icons.potion)
 			else
 				say("GET CANDY FOR A POTION", Config.Icons.candy, candy, price)
 			end
 			pointAt(if candy >= price then cauldron() else nearestTagged("Candy", hrp.Position))
-		elseif step == 4 then
+		elseif step == 5 then
+			-- temmen: een Jelly of Pumpkin Pup bonken, dan "Tame" drukken terwijl hij duizelig is
+			say("BONK + TAME A PET!", Config.Icons.pets)
+			local dizzy = nearestTagged("Creature", hrp.Position, function(m)
+				return m:GetAttribute("Dizzy") == true
+			end)
+			local target = dizzy
+				or nearestTagged("Creature", hrp.Position, function(m)
+					local def = Config.Creatures[m.Name]
+					return def ~= nil and def.tameable == true
+				end)
+			pointAt(target)
+			if os.clock() - stepStart > 120 then
+				setStep(6) -- niet blijven hangen als het niet lukt
+			end
+		elseif step == 6 then
 			say("OPEN THE SHOP!", Config.Icons.shop)
 			pointAt(nil)
 			local shop = player.PlayerGui:FindFirstChild("FolkShop") :: ScreenGui?
 			if shop and shop.Enabled then
 				setStep(nil)
+				Net.get("TutorialDone"):FireServer() -- de server geeft (één keer) het Starter Pack
 			else
 				pointAtUi(shopTile())
 			end

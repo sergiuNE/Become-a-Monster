@@ -1,6 +1,6 @@
 --!strict
--- Getemd wezen loopt mee naast je en geeft extra snoep (attribuut PetBonus).
--- Het huisdier hangt met AlignPosition aan je romp; jouw client simuleert het (vloeiend, geen lag).
+-- Getemd wezen loopt achter je aan OVER DE GROND (eigen Humanoid, stapt en huppelt zoals de wilde wezens)
+-- en geeft extra snoep (attribuut PetBonus). Te ver weg (vastgelopen, teleport) = het springt naar je toe.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -32,38 +32,43 @@ function PetService.spawn(player: Player)
 	if not kind or not Config.Creatures[kind] or not hrp then
 		return
 	end
-	local model = CreatureService.build(kind, 0.55, false)
+	local model = CreatureService.build(kind, Config.Pet.scale, true)
 	model.Name = player.Name .. "_Pet"
+	-- botst met niets (je loopt er niet tegenaan), de Humanoid houdt het op de grond
+	for _, part in model:GetDescendants() do
+		if part:IsA("BasePart") then
+			part.CanCollide = false
+			part.CanQuery = false
+			part.CanTouch = false
+		end
+	end
 	local root = model.PrimaryPart :: BasePart
-	root.CanCollide = false
-	root.Massless = false
-	model:PivotTo(hrp.CFrame * CFrame.new(3, 0, 3))
-
-	local a0 = Instance.new("Attachment")
-	a0.Parent = root
-	local a1 = Instance.new("Attachment")
-	a1.Name = "PetSlot"
-	a1.Position = Vector3.new(3, 0.5, 2.5)
-	a1.Parent = hrp
-	local ap = Instance.new("AlignPosition")
-	ap.Attachment0 = a0
-	ap.Attachment1 = a1
-	ap.MaxForce = 1e5
-	ap.Responsiveness = 18
-	ap.Parent = root
-	local ao = Instance.new("AlignOrientation")
-	ao.Attachment0 = a0
-	ao.Attachment1 = a1
-	ao.MaxTorque = 1e5
-	ao.Responsiveness = 18
-	ao.Parent = root
+	local hum = model:FindFirstChildOfClass("Humanoid") :: Humanoid
+	model:PivotTo(hrp.CFrame * CFrame.new(Config.Pet.offset))
 	model.Parent = folder
 	pcall(function()
-		root:SetNetworkOwner(player)
+		root:SetNetworkOwner(player) -- jouw client loopt het: vloeiend, geen lag
 	end)
 	pets[player] = model
-	model.Destroying:Connect(function()
-		a1:Destroy()
+	task.spawn(function()
+		while model.Parent and player.Parent do
+			local c = player.Character
+			local h = c and c:FindFirstChild("HumanoidRootPart") :: BasePart?
+			if h and hum then
+				local target = (h.CFrame * CFrame.new(Config.Pet.offset)).Position
+				local dist = (Vector3.new(target.X, 0, target.Z) - Vector3.new(root.Position.X, 0, root.Position.Z)).Magnitude
+				if dist > Config.Pet.teleportDistance or math.abs(target.Y - root.Position.Y) > 25 then
+					model:PivotTo(CFrame.new(target + Vector3.new(0, 2, 0)) * h.CFrame.Rotation)
+				elseif dist > 1.2 then
+					-- sneller als het verder achter loopt, rustig als het vlakbij is
+					hum.WalkSpeed = math.clamp(dist * 3, 6, Config.Pet.maxSpeed)
+					hum:MoveTo(target)
+				else
+					hum:MoveTo(root.Position)
+				end
+			end
+			task.wait(0.25)
+		end
 	end)
 	player:SetAttribute("Pet", kind)
 	player:SetAttribute("PetBonus", 1 + Config.Tame.petCandyBonus)

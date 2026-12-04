@@ -36,7 +36,14 @@ end
 local function setAvatarVisible(char: Model, visible: boolean)
 	local morph = char:FindFirstChild(MORPH)
 	for _, d in char:GetDescendants() do
-		if d:IsA("BasePart") and d.Name ~= "HumanoidRootPart" and not (morph and d:IsDescendantOf(morph)) then
+		-- het zwaard (Tool) blijft zichtbaar, ook als je een monster bent
+		local inTool = d:FindFirstAncestorWhichIsA("Tool") ~= nil
+		if
+			d:IsA("BasePart")
+			and d.Name ~= "HumanoidRootPart"
+			and not inTool
+			and not (morph and d:IsDescendantOf(morph))
+		then
 			if d:GetAttribute("OrigT") == nil then
 				d:SetAttribute("OrigT", d.Transparency)
 			end
