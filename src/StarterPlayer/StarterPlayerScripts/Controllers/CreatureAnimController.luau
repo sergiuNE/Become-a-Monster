@@ -98,10 +98,81 @@ local function approach(a: number, b: number, rate: number, dt: number): number
 	return a + (b - a) * (1 - math.exp(-rate * dt))
 end
 
+-- Spelers in een monster: het morph-model beweegt met dezelfde regels als de dieren.
+local function newEntry(root: BasePart, motor: Motor6D, scale: number): Entry
+	return {
+		motor = motor,
+		root = root,
+		scale = scale,
+		flyer = false,
+		seed = math.random() * 10,
+		phase = 0,
+		w = 0,
+		yawOff = 0,
+		yawVel = 0,
+		lastYaw = yawOf(root.CFrame),
+		lastSpeed = 0,
+		lean = 0,
+		roll = 0,
+		nextIdle = os.clock() + 3,
+		idleKind = nil,
+		idleT = 0,
+		glance = 0,
+	}
+end
+
+local function watchCharacter(player: Player, char: Model)
+	local function scan()
+		local morph = char:FindFirstChild("MonsterMorph")
+		local motor = morph and morph:FindFirstChild("MorphMotor", true) :: Motor6D?
+		local root = char:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if motor and root then
+			local h = (player:GetAttribute("MonsterHeight") :: number?) or 4
+			-- grote monsters huppen relatief minder hoog
+			local e: any = newEntry(root, motor, math.min(h, 9) * 0.55)
+			e.isPlayer = true
+			entries[char] = e
+		else
+			entries[char] = nil
+		end
+	end
+	char.DescendantAdded:Connect(function(d)
+		if d.Name == "MorphMotor" then
+			task.defer(scan)
+		end
+	end)
+	-- verwijderen en toevoegen van de morph kan in willekeurige volgorde binnenkomen: altijd opnieuw kijken
+	char.ChildRemoved:Connect(function(c)
+		if c.Name == "MonsterMorph" then
+			task.defer(scan)
+		end
+	end)
+	char.ChildAdded:Connect(function(c)
+		if c.Name == "MonsterMorph" then
+			task.delay(0.2, scan)
+		end
+	end)
+	scan()
+end
+
 function CreatureAnimController.init()
 	watch("Creatures")
 	watch("Pets")
-	RunService.RenderStepped:Connect(function(dt)
+	local Players = game:GetService("Players")
+	local function hookPlayer(p: Player)
+		p.CharacterAdded:Connect(function(c)
+			watchCharacter(p, c)
+		end)
+		if p.Character then
+			watchCharacter(p, p.Character)
+		end
+	end
+	Players.PlayerAdded:Connect(hookPlayer)
+	for _, p in Players:GetPlayers() do
+		hookPlayer(p)
+	end
+	-- vaste plek in de renderstap (na de camera), zodat de volgorde altijd dezelfde is
+	RunService:BindToRenderStep("CreatureAnim", Enum.RenderPriority.Character.Value + 1, function(dt)
 		dt = math.min(dt, 0.05)
 		local cam = workspace.CurrentCamera.CFrame.Position
 		local now = os.clock()
@@ -174,6 +245,14 @@ function CreatureAnimController.init()
 				e.idleKind = nil
 			end
 
+			-- spelers in de lucht (springen): niet huppen, iets voorover
+			if (e :: any).isPlayer then
+				local hum = (m :: Model):FindFirstChildOfClass("Humanoid")
+				if hum and hum.FloorMaterial == Enum.Material.Air then
+					hop = 0
+					idleY = 0
+				end
+			end
 			local y = hop + idleY
 			if e.flyer then
 				y = s * 0.35 + math.sin(now * 5 + e.seed) * s * 0.12

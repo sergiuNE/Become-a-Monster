@@ -1,6 +1,6 @@
 --!strict
 -- Alle geluid van de game, op een plek. Speelt op ROL via Sfx (nooit een asset-id hier).
--- Muziek: vrolijke hub-loop + bosgeluiden; dichtbij een baas wordt het baasmuziek.
+-- Muziek: vrolijke hub-loop (Cute Cat Adventure V) + bosgeluiden.
 -- Daarnaast de "zonder geluid"-regel: fouten en respawn krijgen een flits of schok,
 -- zodat elk moment ook op mute te lezen is (de rest zit al in Combat/Candy/Brew).
 
@@ -16,17 +16,8 @@ local Sfx = require(ReplicatedStorage.Shared.Sfx)
 local player = Players.LocalPlayer
 local SoundController = {}
 
-local BOSS_MUSIC_RANGE = 90 -- studs tot een baas waarbinnen de baasmuziek begint
-local FADE = 1.2
-
 local gui: ScreenGui
 local shakeUntil = 0
-
-local function fadeTo(sound: Sound?, volume: number)
-	if sound then
-		TweenService:Create(sound, TweenInfo.new(FADE), { Volume = volume }):Play()
-	end
-end
 
 local function flash(color: Color3, strength: number)
 	local f = Instance.new("Frame")
@@ -73,38 +64,9 @@ function SoundController.init()
 	task.spawn(Sfx.preload)
 
 	-- Muziek en sfeer
-	local hub = Sfx.play("music_hub")
-	local boss = Sfx.play("music_boss")
-	local hubVol = hub and hub.Volume or 0
-	local bossVol = boss and boss.Volume or 0
-	if boss then
-		boss.Volume = 0
-	end
+	Sfx.play("music_hub")
+	-- Geen aparte baasmuziek meer (de "Boss Battle"-track klonk als rock en paste niet): de hub-muziek blijft spelen.
 	Sfx.play("ambience")
-	local inBoss = false
-	task.spawn(function()
-		while true do
-			task.wait(1)
-			local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
-			local near = false
-			local folder = workspace:FindFirstChild("Creatures")
-			if hrp and folder then
-				for _, m in folder:GetChildren() do
-					if isBoss(m) and m:IsA("Model") and m.PrimaryPart then
-						if (m.PrimaryPart.Position - hrp.Position).Magnitude < BOSS_MUSIC_RANGE then
-							near = true
-							break
-						end
-					end
-				end
-			end
-			if near ~= inBoss then
-				inBoss = near
-				fadeTo(hub, if near then 0 else hubVol)
-				fadeTo(boss, if near then bossVol else 0)
-			end
-		end
-	end)
 
 	-- Snoep
 	Net.get("CandyPop").OnClientEvent:Connect(function(pos: Vector3)

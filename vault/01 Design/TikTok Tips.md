@@ -20,3 +20,11 @@ tags: [design, research]
 - **Unlock**: drankjes en monsters, nieuwe zones
 - **Flex**: groot zeldzaam monster (grootte = rarity), mooi zwaard, huisdier
 - **Repeat**: volgende zone, hogere drankjes
+
+## Extra (4 dec 2026)
+| Bron | Tip | Waar |
+|---|---|---|
+| @oddblockstudios | Mobiele emulator: elk menu testen op overlappende tekst, afgekapte UI, te kleine knoppen; alle telefoonmaten. | Deel 10 |
+| @cordhub_ | Brick-dieren in hogere resolutie, kleinere bricks, meer tinten: dat is de lat voor dieren. | Dierenmodellen |
+| @momentumcash | Speel als een 16-jarige die AI-werk zoekt; fix de grootste "AI-weggevers" (generieke UI, stijl die niet klopt). | Polish-ronde |
+| @momentumcash | Map laten leven: omgevingsanimaties, sfeergeluid, deeltjes, details die reageren op spelers, zonder perf-verlies. | Polish-ronde |

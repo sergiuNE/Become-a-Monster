@@ -181,10 +181,13 @@ local function applyMorph(player: Player, char: Model, name: string)
 			m.CanTouch = false
 			m.Massless = true
 			m.CFrame = hrp.CFrame * CFrame.new(0, feetY + m.Size.Y / 2, 0)
-			local w = Instance.new("WeldConstraint")
-			w.Part0 = hrp
-			w.Part1 = m
-			w.Parent = m
+			-- Motor6D i.p.v. weld: de client laat het monster huppen, waggelen en leunen (Transform)
+			local motor = Instance.new("Motor6D")
+			motor.Name = "MorphMotor"
+			motor.Part0 = hrp
+			motor.Part1 = m
+			motor.C0 = hrp.CFrame:ToObjectSpace(m.CFrame)
+			motor.Parent = m
 			m.Parent = folder
 		end
 	else
