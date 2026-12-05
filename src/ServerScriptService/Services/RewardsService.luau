@@ -86,6 +86,56 @@ local function claimDaily(player: Player)
 	Net.get("RewardBurst"):FireClient(player, { title = "DAY " .. streak .. "!", items = items })
 end
 
+-- ---------- playtime-cadeaus ----------
+local sessionStart: { [Player]: number } = {}
+local giftsClaimed: { [Player]: { [number]: boolean } } = {}
+
+local function startSession(player: Player)
+	sessionStart[player] = workspace:GetServerTimeNow()
+	giftsClaimed[player] = {}
+	player:SetAttribute("PlaytimeStart", sessionStart[player])
+	player:SetAttribute("GiftsClaimed", "")
+end
+
+local function claimPlaytime(player: Player, index: any)
+	if typeof(index) ~= "number" or limited(player, "playtime", 0.4) then
+		return
+	end
+	local gift = Config.Playtime.gifts[index]
+	local start = sessionStart[player]
+	local claimed = giftsClaimed[player]
+	local d = DataService.get(player)
+	if not gift or not start or not claimed or not d or claimed[index] then
+		return
+	end
+	local left = start + gift.minutes * 60 - workspace:GetServerTimeNow()
+	if left > 1 then
+		return notify(player, "Gift in " .. fmtTime(math.ceil(left)), "warn")
+	end
+	claimed[index] = true
+	local items = {}
+	if gift.candy then
+		DataService.addCandy(player, gift.candy)
+		table.insert(items, "+" .. gift.candy .. " candy")
+	end
+	if gift.spins then
+		d.extraSpins += gift.spins
+		table.insert(items, "+" .. gift.spins .. " spin")
+	end
+	if gift.boost then
+		addBoost(player, gift.boost)
+		table.insert(items, "2x candy " .. gift.boost // 60 .. " min")
+	end
+	local list = {}
+	for i in claimed do
+		table.insert(list, tostring(i))
+	end
+	player:SetAttribute("GiftsClaimed", table.concat(list, ","))
+	DataService.sync(player)
+	DataService.save(player)
+	Net.get("RewardBurst"):FireClient(player, { title = "GIFT!", items = items })
+end
+
 -- ---------- draairad ----------
 local function spin(player: Player)
 	if limited(player, "spin", 4.5) then
@@ -318,6 +368,11 @@ end
 function RewardsService.init()
 	Net.get("TutorialDone").OnServerEvent:Connect(starterPack)
 	Net.get("ClaimDaily").OnServerEvent:Connect(claimDaily)
+	Net.get("ClaimPlaytime").OnServerEvent:Connect(claimPlaytime)
+	Players.PlayerAdded:Connect(startSession)
+	for _, p in Players:GetPlayers() do
+		startSession(p)
+	end
 	Net.get("Spin").OnServerEvent:Connect(spin)
 	Net.get("RedeemCode").OnServerEvent:Connect(redeem)
 	Net.get("ClaimQuest").OnServerEvent:Connect(claimQuest)
@@ -327,6 +382,8 @@ function RewardsService.init()
 	end)
 	Players.PlayerRemoving:Connect(function(p)
 		last[p] = nil
+		sessionStart[p] = nil
+		giftsClaimed[p] = nil
 	end)
 	-- boost aflopen
 	task.spawn(function()

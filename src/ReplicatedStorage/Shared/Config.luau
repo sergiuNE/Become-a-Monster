@@ -407,6 +407,22 @@ Config.Daily = {
 	},
 }
 
+-- Playtime-cadeaus (TikTok-tip dreamspiredev): elke sessie opnieuw, cadeaus tot 1 uur spelen.
+-- Houdt spelers langer in de game. Tijd telt vanaf het joinen; de server controleert.
+Config.Playtime = {
+	gifts = {
+		{ minutes = 1, candy = 50 },
+		{ minutes = 3, candy = 150 },
+		{ minutes = 5, spins = 1 },
+		{ minutes = 8, candy = 400 },
+		{ minutes = 12, boost = 10 * 60 },
+		{ minutes = 18, candy = 1000 },
+		{ minutes = 25, spins = 2 },
+		{ minutes = 40, candy = 2500 },
+		{ minutes = 60, candy = 6000, spins = 2, boost = 30 * 60 }, -- groot eindcadeau
+	},
+}
+
 -- Draairad: gratis elke 4 uur. Prijs wordt meteen opgeslagen (weggaan tijdens draaien = niets kwijt).
 Config.Spin = {
 	freeCooldown = 4 * 3600,

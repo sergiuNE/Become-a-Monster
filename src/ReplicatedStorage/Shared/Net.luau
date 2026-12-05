@@ -22,6 +22,7 @@ local NAMES = {
 	"ShopResult", -- S->C (ok, swordName, price) uitkomst van een zwaard-upgrade of -aankoop
 	"StateRequest", -- C->S () stuur mijn staat opnieuw (UI die later laadt)
 	"ClaimDaily", -- C->S () dagelijkse beloning
+	"ClaimPlaytime", -- C->S (index) playtime-cadeau (server checkt de speeltijd)
 	"Spin", -- C->S () draai het rad
 	"BuySuperSpin", -- C->S () vraag de Robux-aankoop van een Super Spin
 	"SpinResult", -- S->C (index, text) welk vak; de prijs is al opgeslagen

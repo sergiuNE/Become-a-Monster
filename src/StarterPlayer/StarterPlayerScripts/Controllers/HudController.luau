@@ -142,6 +142,7 @@ function HudController.init()
 		{ "Quests", Config.Icons.quests, PAL.tangerine, "FolkQuests", "QuestReady" },
 		{ "Daily", Config.Icons.gift, PAL.sky, "FolkDaily", "DailyReady" },
 		{ "Spin", Config.Icons.spin, PAL.sun, "FolkSpin", "SpinReady" },
+		{ "Gifts", Config.Icons.gift, PAL.mint, "FolkGifts", "GiftReady" },
 	}
 	local leftBtns: { TextButton } = {}
 	for i, m in menu do
@@ -163,6 +164,15 @@ function HudController.init()
 			openScreen(m[4])
 		end)
 		leftBtns[i] = b
+		if m[1] == "Gifts" then
+			-- toont de tijd tot het volgende playtime-cadeau (RewardsController zet GiftTimer)
+			local lbl = b:FindFirstChild("Label", true) :: TextLabel?
+			player:GetAttributeChangedSignal("GiftTimer"):Connect(function()
+				if lbl then
+					lbl.Text = (player:GetAttribute("GiftTimer") :: string?) or "Gifts"
+				end
+			end)
+		end
 		float(b)
 		if m[5] then
 			badge(b, m[5])

@@ -703,6 +703,109 @@ local function buildSettings(pg: Instance)
 	end)
 end
 
+-- ---------- playtime-cadeaus (TikTok-tip: beloon spelers tot een uur lang) ----------
+local gifts: ScreenGui
+local giftCards: { { card: Frame, btn: TextButton, done: TextLabel } } = {}
+
+local function giftText(g: any): string
+	if g.candy and (g.spins or g.boost) then
+		return "Mega Gift!"
+	elseif g.candy then
+		return "+" .. g.candy .. " Candy"
+	elseif g.spins then
+		return "+" .. g.spins .. " Spin" .. (if g.spins > 1 then "s" else "")
+	end
+	return "2x Candy " .. g.boost // 60 .. "m"
+end
+
+local function giftIcon(g: any): string
+	if g.candy and (g.spins or g.boost) then
+		return Config.Icons.gift
+	elseif g.candy then
+		return Config.Icons.candy
+	elseif g.spins then
+		return Config.Icons.spin
+	end
+	return Config.Icons.potion
+end
+
+local function buildGifts(pg: Instance)
+	local gui, win, close = UiBits.window2(pg, "FolkGifts", 780, 640, "Playtime Gifts", Config.Icons.gift, true)
+	gifts = gui
+	close.Activated:Connect(function()
+		M.show(gui, false)
+	end)
+	UiBits.label(win, "Play longer, get more gifts!", 28, UDim2.fromOffset(390, 66), 6, Color3.new(1, 1, 1))
+	for i, g in Config.Playtime.gifts do
+		local col, row = (i - 1) % 3, (i - 1) // 3
+		local big = i == #Config.Playtime.gifts
+		local card = UiBits.card(
+			win,
+			"Gift" .. i,
+			UDim2.fromOffset(30 + col * 245, 100 + row * 175),
+			UDim2.fromOffset(230, 162),
+			if big then PAL.purple else PAL.sky,
+			4
+		)
+		UiBits.label(card, g.minutes .. " MIN", 22, UDim2.fromOffset(115, 20), 7)
+		UiBits.sticker(card, giftIcon(g), if big then 70 else 58, UDim2.fromOffset(52, 78), 6)
+		UiBits.label(card, giftText(g), 20, UDim2.fromOffset(150, 70), 7)
+		local btn = UiBits.gloss(card, "Claim", UDim2.fromOffset(115, 130), 200, 42, PAL.sky, 14, "", 24)
+		local idx = i
+		btn.Activated:Connect(function()
+			Net.get("ClaimPlaytime"):FireServer(idx)
+		end)
+		local done = UiBits.label(card, "✓", 70, UDim2.fromOffset(52, 78), 9, hex("8CFF00"))
+		done.Visible = false
+		giftCards[i] = { card = card, btn = btn, done = done }
+	end
+end
+
+-- elke halve seconde: tijden, CLAIM-knoppen, badge en HUD-teller bijwerken
+local function refreshGifts()
+	local start = player:GetAttribute("PlaytimeStart") :: number?
+	if not start or not gifts then
+		return
+	end
+	local claimed = {}
+	for n in string.gmatch((player:GetAttribute("GiftsClaimed") :: string?) or "", "%d+") do
+		claimed[tonumber(n) :: number] = true
+	end
+	local played = workspace:GetServerTimeNow() - start
+	local ready, nextLeft = false, math.huge
+	for i, g in Config.Playtime.gifts do
+		local c = giftCards[i]
+		local left = g.minutes * 60 - played
+		local lbl = c.btn:FindFirstChild("Label", true) :: TextLabel?
+		c.done.Visible = claimed[i] == true
+		c.btn.Visible = not claimed[i]
+		if claimed[i] then
+			UiBits.setCardColor(c.card, PAL.mint)
+		elseif left <= 0 then
+			ready = true
+			UiBits.setCardColor(c.card, PAL.sun)
+			UiBits.setGloss(c.btn, PAL.mint)
+			if lbl then
+				lbl.Text = "CLAIM!"
+			end
+		else
+			nextLeft = math.min(nextLeft, left)
+			UiBits.setGloss(c.btn, PAL.sky)
+			if lbl then
+				lbl.Text = string.format("%d:%02d", left // 60, math.floor(left % 60))
+			end
+		end
+	end
+	player:SetAttribute("GiftReady", ready)
+	player:SetAttribute(
+		"GiftTimer",
+		if ready
+			then "Claim!"
+			elseif nextLeft < math.huge then string.format("%d:%02d", nextLeft // 60, math.floor(nextLeft % 60))
+			else "Gifts"
+	)
+end
+
 function RewardsController.init()
 	local pg = player:WaitForChild("PlayerGui")
 	overlay = UiBits.new(
@@ -716,6 +819,13 @@ function RewardsController.init()
 	buildTop(pg)
 	buildQuests(pg)
 	buildSettings(pg)
+	buildGifts(pg)
+	task.spawn(function()
+		while true do
+			refreshGifts()
+			task.wait(0.5)
+		end
+	end)
 
 	-- in het gedeelde open/dicht-systeem van de HUD zetten
 	local ui = require(script.Parent.UiController) :: any
@@ -731,6 +841,7 @@ function RewardsController.init()
 			FolkQuests = quests,
 			FolkTop = top,
 			FolkSettings = settingsGui,
+			FolkGifts = gifts,
 		}
 	do
 		ui.register(name, g)
