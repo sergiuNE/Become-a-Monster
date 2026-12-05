@@ -9,6 +9,7 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
+local LimbRig = require(ReplicatedStorage.Shared.LimbRig)
 local DataService = require(script.Parent.DataService)
 
 local MonsterService = {}
@@ -171,6 +172,7 @@ local function applyMorph(player: Player, char: Model, name: string)
 	local lib = ServerStorage:FindFirstChild("Monsters")
 	local model = lib and lib:FindFirstChild(name)
 	local meshes = {}
+	local height = 0
 	if model then
 		for _, d in model:GetDescendants() do
 			if d:IsA("MeshPart") then
@@ -184,6 +186,20 @@ local function applyMorph(player: Player, char: Model, name: string)
 	if #meshes > 0 then
 		setAvatarVisible(char, false)
 		local feetY = -(hum.HipHeight + hrp.Size.Y / 2)
+		-- v3: losse delen (Body + ledematen) houden hun plek t.o.v. elkaar
+		local multi = false
+		for _, src in meshes do
+			if LimbRig.isBody(src.Name) then
+				multi = true
+			end
+		end
+		local bottom = CFrame.new()
+		if multi and model and model:IsA("Model") then
+			local bb, bs = model:GetBoundingBox()
+			bottom = CFrame.new(bb.Position - Vector3.new(0, bs.Y / 2, 0))
+			height = bs.Y
+		end
+		local bodyClone: BasePart? = nil
 		for _, src in meshes do
 			local m = src:Clone()
 			m.Anchored = false
@@ -191,18 +207,32 @@ local function applyMorph(player: Player, char: Model, name: string)
 			m.CanQuery = false
 			m.CanTouch = false
 			m.Massless = true
-			m.CFrame = hrp.CFrame * CFrame.new(0, feetY + m.Size.Y / 2, 0)
+			if multi then
+				m.CFrame = hrp.CFrame * CFrame.new(0, feetY, 0) * bottom:ToObjectSpace(src.CFrame)
+				if not LimbRig.isBody(src.Name) then
+					m.Parent = folder -- ledemaat: scharnier volgt hieronder via LimbRig
+					continue
+				end
+				bodyClone = m
+			else
+				m.CFrame = hrp.CFrame * CFrame.new(0, feetY + m.Size.Y / 2, 0)
+			end
 			-- Motor6D i.p.v. weld: de client laat het monster huppen, waggelen en leunen (Transform)
 			local motor = Instance.new("Motor6D")
 			motor.Name = "MorphMotor"
 			motor.Part0 = hrp
 			motor.Part1 = m
 			-- scharnier op de voeten: waggelen en leunen draaien rond de onderkant (stappen, niet tollen)
-			local feet = CFrame.new(0, -m.Size.Y / 2, 0)
+			local feet = if multi
+				then CFrame.new(m.CFrame:PointToObjectSpace((hrp.CFrame * CFrame.new(0, feetY, 0)).Position))
+				else CFrame.new(0, -m.Size.Y / 2, 0)
 			motor.C0 = hrp.CFrame:ToObjectSpace(m.CFrame * feet)
 			motor.C1 = feet
 			motor.Parent = m
 			m.Parent = folder
+		end
+		if bodyClone then
+			LimbRig.rig(folder, bodyClone)
 		end
 	else
 		local hl = Instance.new("Highlight")
@@ -213,10 +243,11 @@ local function applyMorph(player: Player, char: Model, name: string)
 		hl.Parent = hrp
 	end
 	-- Hoogte van het monster: naam erboven, camera schaalt mee (client leest MonsterHeight).
-	local height = 0
-	for _, m in folder:GetChildren() do
-		if m:IsA("BasePart") then
-			height = math.max(height, m.Size.Y)
+	if height == 0 then
+		for _, m in folder:GetChildren() do
+			if m:IsA("BasePart") then
+				height = math.max(height, m.Size.Y)
+			end
 		end
 	end
 	player:SetAttribute("MonsterHeight", height > 0 and height or nil)

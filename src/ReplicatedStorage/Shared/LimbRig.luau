@@ -1,0 +1,120 @@
+--!strict
+-- Losse ledematen van een v3-monster (Body, ArmL, ArmR, LegL, LegR, LegFL/FR/BL/BR, Tail, WingL/R, Jaw).
+-- rig(): koppelt elk lid met een Motor6D "Limb" aan het lijf, met het scharnier op de juiste plek
+--        (benen en armen bovenaan, staart en vleugels aan de kant van het lijf).
+-- pose(): zet elke frame de Transform: benen en armen zwaaien tegengesteld, staart zwiept, vleugels slaan.
+-- Server roept rig() aan, de client animeert (Transform is lokaal en kost de server niets).
+
+local LimbRig = {}
+
+export type Limb = { motor: Motor6D, kind: string, side: number, back: boolean, len: number }
+
+-- "JungleKing_ArmL" -> "ArmL"
+local function partName(n: string): string
+	return string.match(n, "([%a%d]+)$") or n
+end
+
+function LimbRig.kindOf(n: string): (string?, number, boolean)
+	local p = partName(n)
+	local kind = string.match(p, "^(%a-)[FB]?[LR]%d*$") or string.match(p, "^(Tail)%d*$") or string.match(p, "^(Jaw)$")
+	if kind ~= "Arm" and kind ~= "Leg" and kind ~= "Wing" and kind ~= "Tail" and kind ~= "Jaw" then
+		return nil, 0, false
+	end
+	local side = if string.find(p, "L%d*$") then -1 elseif string.find(p, "R%d*$") then 1 else 0
+	local back = string.find(p, "B[LR]%d*$") ~= nil
+	return kind, side, back
+end
+
+function LimbRig.isBody(n: string): boolean
+	return partName(n) == "Body"
+end
+
+-- Scharnierpunt in wereldruimte.
+local function jointOf(part: BasePart, kind: string, body: BasePart): Vector3
+	local cf, sz = part.CFrame, part.Size
+	if kind == "Arm" or kind == "Leg" then
+		return (cf * CFrame.new(0, sz.Y * 0.42, 0)).Position
+	end
+	if kind == "Jaw" then
+		return (cf * CFrame.new(0, sz.Y * 0.3, sz.Z * 0.4)).Position
+	end
+	-- staart/vleugel: het punt van de doos dat het dichtst bij het midden van het lijf ligt
+	local rel = cf:PointToObjectSpace(body.Position)
+	local h = sz / 2
+	local p = Vector3.new(math.clamp(rel.X, -h.X, h.X), math.clamp(rel.Y, -h.Y, h.Y), math.clamp(rel.Z, -h.Z, h.Z))
+	return cf:PointToWorldSpace(p)
+end
+
+-- Koppelt alle ledematen in `container` aan `body`. Bestaande lassen op de ledematen worden vervangen.
+function LimbRig.rig(container: Instance, body: BasePart): number
+	local n = 0
+	for _, d in container:GetDescendants() do
+		if d:IsA("BasePart") and d ~= body then
+			local kind = LimbRig.kindOf(d.Name)
+			if kind then
+				for _, w in d:GetChildren() do
+					if w:IsA("WeldConstraint") or w:IsA("Weld") then
+						w:Destroy()
+					end
+				end
+				local j = CFrame.new(jointOf(d, kind, body)) * body.CFrame.Rotation
+				local m = Instance.new("Motor6D")
+				m.Name = "Limb"
+				m.Part0 = body
+				m.Part1 = d
+				m.C0 = body.CFrame:ToObjectSpace(j)
+				m.C1 = d.CFrame:ToObjectSpace(j)
+				m.Parent = d
+				n += 1
+			end
+		end
+	end
+	return n
+end
+
+function LimbRig.collect(container: Instance): { Limb }
+	local out = {}
+	for _, d in container:GetDescendants() do
+		if d:IsA("Motor6D") and d.Name == "Limb" and d.Part1 then
+			local kind, side, back = LimbRig.kindOf((d.Part1 :: BasePart).Name)
+			if kind then
+				table.insert(
+					out,
+					{ motor = d, kind = kind, side = side, back = back, len = (d.Part1 :: BasePart).Size.Y }
+				)
+			end
+		end
+	end
+	return out
+end
+
+-- phase: stapritme, w: 0 stil .. 1 lopen, now: tijd, attack: 0..1 slag (armen naar voren)
+function LimbRig.pose(limbs: { Limb }, phase: number, w: number, now: number, attack: number?)
+	local atk = attack or 0
+	for _, l in limbs do
+		local t: CFrame
+		if l.kind == "Leg" then
+			-- links en rechts tegengesteld; bij vier poten lopen de diagonalen samen
+			local s = l.side * (if l.back then -1 else 1)
+			local a = math.sin(phase) * 0.55 * w * s
+			local lift = math.max(0, math.sin(phase) * s) * 0.15 * w
+			t = CFrame.Angles(a - lift, 0, 0)
+		elseif l.kind == "Arm" then
+			local a = -math.sin(phase) * 0.45 * w * l.side
+			local idle = math.sin(now * 1.8 + l.side) * 0.05 * (1 - w)
+			-- slaan: arm omhoog en naar voren
+			local hit = -atk * 1.4
+			t = CFrame.Angles(a + idle + hit, 0, l.side * (0.04 + 0.03 * math.sin(now * 2)))
+		elseif l.kind == "Tail" then
+			t = CFrame.Angles(math.sin(now * 2.2) * 0.08, math.sin(now * 3 + phase) * (0.25 + 0.2 * w), 0)
+		elseif l.kind == "Wing" then
+			local flap = math.sin(now * (6 + 4 * w)) * (0.25 + 0.3 * w)
+			t = CFrame.Angles(0, 0, flap * l.side)
+		else -- Jaw
+			t = CFrame.Angles(-math.max(0, math.sin(now * 1.3)) * 0.12 - atk * 0.4, 0, 0)
+		end
+		l.motor.Transform = t
+	end
+end
+
+return LimbRig

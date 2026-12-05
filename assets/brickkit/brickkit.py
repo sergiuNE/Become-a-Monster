@@ -346,23 +346,23 @@ def bake(low, highs, outdir, tex=1024):
     nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
 
 
-def center_base(objs, vox):
-    """Origin = midden van de onderkant (roblox-map verwacht dat)."""
-    x0, x1, y0, _, z0, z1 = vox.bounds()
+def center_base(objs, vox, base=None):
+    """Origin = midden van de onderkant (roblox-map verwacht dat). base = bounds van het hele model (losse ledematen)."""
+    x0, x1, y0, _, z0, z1 = base or vox.bounds()
     cx, cz = (x0 + x1 + 1) / 2, (z0 + z1 + 1) / 2
     off = Vector((-cx, -cz, -y0 * PLATE))
     for o in objs:
         o.location = off
 
 
-def make_asset(name, vox, outdir, tex=1024, rough_mix=None, seed=1):
+def make_asset(name, vox, outdir, tex=1024, rough_mix=None, seed=1, base=None):
     """Bouwt zwaar + licht, bakt, en laat het lichte model (met name) achter. Geeft (low, tris, bricks)."""
     for o in list(bpy.data.objects):
         if o.name == name or o.name.startswith(name + "_"):
             bpy.data.objects.remove(o, do_unlink=True)
     highs, nb = build_high(name, vox, seed=seed, rough_mix=rough_mix)
     low = build_low(name, vox)
-    center_base(highs + [low], vox)
+    center_base(highs + [low], vox, base)
     # Tris-budget: Roblox weigert >20k per MeshPart; mobiel wil minder. Eerst vlakken samenvoegen, dan collapse.
     low.data.calc_loop_triangles()
     n = len(low.data.loop_triangles)

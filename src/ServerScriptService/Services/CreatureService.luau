@@ -10,6 +10,7 @@ local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local LimbRig = require(ReplicatedStorage.Shared.LimbRig)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Combat = require(ReplicatedStorage.Shared.Core.Combat)
 local DataService = require(script.Parent.DataService)
@@ -175,6 +176,13 @@ function CreatureService.build(kind: string, scale: number, withHumanoid: boolea
 				w.Part0 = visual
 				w.Part1 = d
 				w.Parent = d
+			end
+		end
+		-- v3-monsters met losse ledematen: armen/benen/staart/vleugels krijgen een scharnier aan het lijf
+		for _, d in c:GetDescendants() do
+			if d:IsA("BasePart") and LimbRig.isBody(d.Name) then
+				LimbRig.rig(c, d)
+				break
 			end
 		end
 		c.Parent = model

@@ -27,10 +27,10 @@ Toets bij twijfel: zou een kind van 8 het spannend vinden of er nachtmerries van
 - Elke zone een kleurtoon: Pumpkin Town oranje, Glow Woods paars en neongroen, Moon Meadow roze en zilver, Frosty Peaks ijsblauw, Candy Castle goud en roze.
 - Rarity-kleuren staan in `Config.Rarities`.
 
-## 3D-stijl: glad en gedetailleerd (sinds 4 dec 2026, vervangt brick-built)
-- Referenties: `vault/02 Monsters/references/v2/` (Gemini, met draaiblad). Dat is de lat.
-- Gladde gesculpte vormen, echte materialen (vacht, stof, slijm, kristal), juiste kleuren per dier, 3-4 tinten plus een accent.
-- NIET van bricks, blokjes of voxels.
+## 3D-stijl: fijne voxels, 1 op 1 met de referenties (sinds 5 dec 2026, vervangt "glad")
+- Referenties: `vault/02 Monsters/references/v3/` (bazen-sheets met draaiblad en kleurpalet, zone-sets met 9 dieren). Dat is de lat: zelfde vormen, kleuren en details.
+- Fijne voxels (brickkit, K=2), gloeiende ogen en kristallen als accent, 3-4 tinten per kleur.
+- Dieren die niet op een sheet staan: zelfde stijl en creativiteit als de sheets.
 - Ledematen apart (armen, benen, staart, vleugels) zodat ze bewegen bij het lopen (12 animatieprincipes: aanloop, doorzwaaien, gewicht).
 - **Grootte = rarity**: Common kniehoogte, Uncommon taille, Rare schouder, Epic 1.5x, Legendary 3x, Mythic 5x de speler.
 - Spannend mag (gloeiende ogen, tanden), gruwelijk niet. Spoken en kleine monsters iets vriendelijker dan de referentie.

@@ -7,7 +7,10 @@
 --  * duizelig: wiebelen; vleermuis: zweven en fladderen
 -- Ver weg = niet animeren (mobiel).
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+
+local LimbRig = require(ReplicatedStorage.Shared.LimbRig)
 
 local CreatureAnimController = {}
 
@@ -35,6 +38,8 @@ type Entry = {
 	landT: number, -- moment van de laatste landing (natrillen)
 	knock: Vector3, -- terugdeinzen na een tik (lokaal, verdwijnt vanzelf)
 	knockAt: number,
+	limbs: { LimbRig.Limb }?, -- v3: losse armen/benen/staart/vleugels
+	limbScan: number,
 }
 
 local entries: { [Model]: Entry } = {}
@@ -89,6 +94,8 @@ local function track(m: Instance)
 			landT = -10,
 			knock = Vector3.zero,
 			knockAt = -10,
+			limbs = nil,
+			limbScan = 0,
 		}
 		m.AncestryChanged:Connect(function()
 			if not m:IsDescendantOf(workspace) then
@@ -139,6 +146,8 @@ local function newEntry(root: BasePart, motor: Motor6D, scale: number): Entry
 		landT = -10,
 		knock = Vector3.zero,
 		knockAt = -10,
+		limbs = nil,
+		limbScan = 0,
 	}
 end
 
@@ -237,6 +246,12 @@ function CreatureAnimController.init()
 			e.lean = approach(e.lean, math.clamp(-accel * 0.01, -0.18, 0.12) - 0.07 * e.w, 6, dt)
 			e.roll = approach(e.roll, math.clamp(e.yawVel * 0.06, -0.22, 0.22), 8, dt)
 
+			-- ledematen opnieuw zoeken tot ze er zijn (ze kunnen later binnenkomen)
+			if (not e.limbs or #e.limbs == 0) and now - e.limbScan > 1.5 then
+				e.limbScan = now
+				e.limbs = LimbRig.collect(m)
+			end
+
 			if m:GetAttribute("Dizzy") then
 				e.motor.Transform = CFrame.Angles(math.sin(now * 6) * 0.25, 0, math.cos(now * 6) * 0.25)
 				continue
@@ -314,6 +329,13 @@ function CreatureAnimController.init()
 			if push > 0.001 then
 				knockOff = root.CFrame:VectorToObjectSpace(e.knock) * s * 0.35 * push
 				pitch += push * 0.35
+			end
+			if e.limbs and #e.limbs > 0 then
+				-- bij een tik: armen zwaaien even naar voren (schrikreactie)
+				LimbRig.pose(e.limbs, e.phase, e.w, now, push)
+				-- benen doen het stappen: het lijf hupt en waggelt minder
+				y *= 0.4
+				waddle *= 0.5
 			end
 			local rot = CFrame.Angles(0, e.yawOff + idleYaw, 0)
 				* CFrame.Angles(e.lean * amp + pitch, 0, waddle + roll + jiggle)
