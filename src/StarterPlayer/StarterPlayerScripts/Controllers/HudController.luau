@@ -310,27 +310,31 @@ function HudController.init()
 		Position = UDim2.new(1, -30, 1, -30),
 		Size = UDim2.fromOffset(250, 190),
 	}, root)
-	local wrap = new("ImageLabel", {
-		Name = "Wrapper",
-		BackgroundTransparency = 1,
-		Image = Config.Icons.candy,
-		ImageColor3 = hex("FF5A4A"),
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromOffset(290, 290),
-		ZIndex = 3,
-	}, bonkHolder)
-	local bonkBtn = UiBits.gloss(bonkHolder, "BtnBonk", UDim2.fromScale(0.5, 0.5), 170, 170, PAL.red2, 85, "BONK", 44)
+	-- UI v3: ronde knop met het gloeiende Gemini-zwaard, tekst eronder (geen snoepwikkel meer)
+	local bonkBtn = UiBits.gloss(
+		bonkHolder,
+		"BtnBonk",
+		UDim2.fromScale(0.5, 0.5),
+		176,
+		176,
+		PAL.red2,
+		88,
+		"BONK!",
+		40,
+		Config.Icons.boosts.DoublePower,
+		118,
+		false
+	)
 	bonkBtn.Activated:Connect(bonk)
-	for _, p in { { -36, -40 }, { 36, -40 }, { -50, 6 }, { 50, 6 } } do
-		local st = new("Frame", {
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.new(0.5, p[1], 0.5, p[2]),
-			Size = UDim2.fromOffset(22, 22),
-			BackgroundColor3 = hex("FF8A7A"),
-			ZIndex = 6,
-		}, bonkBtn)
-		UiBits.corner(st, 11)
+	-- zwaard gecentreerd boven, BONK! onderaan
+	for _, c in bonkBtn:GetChildren() do
+		if c:IsA("Frame") and c.Name == "Icon" then
+			c.Position = UDim2.fromScale(0.5, 0.4)
+		end
+	end
+	local lbl = bonkBtn:FindFirstChild("Label", true) :: TextLabel?
+	if lbl then
+		lbl.Position = UDim2.new(0.5, 0, 1, -32)
 	end
 
 	-- ---------- telefoon: compacte layout als het scherm laag is ----------

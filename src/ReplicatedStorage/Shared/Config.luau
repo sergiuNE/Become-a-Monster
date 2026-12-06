@@ -586,6 +586,9 @@ Config.Combat = {
 
 -- Wilde wezens in Pumpkin Town. Verslaan = poef + snoep + krachtbol. Tembaar = word je huisdier.
 -- power: de kracht die de krachtbol je even geeft.
+-- Zwaard als je een monster bent: de rechterarm van het monster houdt een kopie vast, op maat van het monster.
+Config.MonsterSword = { baseHeight = 6, minScale = 0.6, maxScale = 3 }
+
 Config.Creatures = {
 	Jelly = {
 		hp = 3,

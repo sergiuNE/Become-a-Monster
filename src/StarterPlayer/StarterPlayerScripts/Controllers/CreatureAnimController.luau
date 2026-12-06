@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local LimbRig = require(ReplicatedStorage.Shared.LimbRig)
+local Net = require(ReplicatedStorage.Shared.Net)
 
 local CreatureAnimController = {}
 
@@ -200,6 +201,12 @@ local function watchCharacter(player: Player, char: Model)
 end
 
 function CreatureAnimController.init()
+	Net.get("Swing").OnClientEvent:Connect(function(p: Player)
+		local e = p and p.Character and entries[p.Character]
+		if e then
+			(e :: any).swingAt = os.clock()
+		end
+	end)
 	watch("Creatures")
 	watch("Pets")
 	local Players = game:GetService("Players")
@@ -332,7 +339,10 @@ function CreatureAnimController.init()
 			end
 			if e.limbs and #e.limbs > 0 then
 				-- bij een tik: armen zwaaien even naar voren (schrikreactie)
-				LimbRig.pose(e.limbs, e.phase, e.w, now, push)
+				-- slag met het zwaard (Swing van de server): arm omhoog en naar voren, snel terug
+				local st = now - ((e :: any).swingAt or -10)
+				local swing = if st < 0.35 then math.sin(math.min(st / 0.35, 1) * math.pi) else 0
+				LimbRig.pose(e.limbs, e.phase, e.w, now, math.max(push, swing))
 				-- benen doen het stappen: het lijf hupt en waggelt minder
 				y *= 0.4
 				waddle *= 0.5

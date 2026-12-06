@@ -263,6 +263,131 @@ local function applyMorph(player: Player, char: Model, name: string)
 	player:SetAttribute("Monster", name)
 	player:SetAttribute("CandyBonus", rarity.bonus * zoneBonus(def.zone))
 	setPower(player, hum, def.power)
+	pcall(MonsterService.refreshSword, char)
+end
+
+-- ---------- zwaard in de hand van het monster ----------
+-- Het echte Tool-zwaard hangt aan de (onzichtbare) avatarhand. Ben je een monster met een rechterarm (of een lijf),
+-- dan verbergen we het Tool-zwaard en zetten een kopie op maat in de hand van het monster.
+local function setToolHidden(tool: Tool, hidden: boolean)
+	for _, d in tool:GetDescendants() do
+		if d:IsA("BasePart") then
+			if d:GetAttribute("OrigT") == nil then
+				d:SetAttribute("OrigT", d.Transparency)
+			end
+			d.Transparency = if hidden then 1 else d:GetAttribute("OrigT") :: number
+		elseif d:IsA("Trail") then
+			d.Enabled = not hidden
+		end
+	end
+end
+
+function MonsterService.refreshSword(char: Model)
+	local morph = char:FindFirstChild(MORPH)
+	local old = morph and morph:FindFirstChild("MorphSword")
+	if old then
+		old:Destroy()
+	end
+	local tool = char:FindFirstChildOfClass("Tool")
+	if not tool then
+		return
+	end
+	local handle = tool:FindFirstChild("Handle") :: BasePart?
+	local arm, body = nil, nil
+	if morph then
+		for _, d in morph:GetChildren() do
+			if d:IsA("BasePart") then
+				local n = string.match(d.Name, "_(%w+)$")
+				if n == "ArmR" then
+					arm = d
+				elseif n == "Body" then
+					body = d
+				end
+			end
+		end
+	end
+	local hold = arm or body
+	if not morph or not handle or not hold then
+		setToolHidden(tool, false)
+		return
+	end
+	local owner = Players:GetPlayerFromCharacter(char)
+	local h = (owner and owner:GetAttribute("MonsterHeight") :: number?) or Config.MonsterSword.baseHeight
+	local C = Config.MonsterSword
+	local scale = math.clamp(h / C.baseHeight, C.minScale, C.maxScale)
+	-- kopie van alle zwaardonderdelen als model
+	local m = Instance.new("Model")
+	m.Name = "MorphSword"
+	for _, d in tool:GetDescendants() do
+		if d:IsA("BasePart") then
+			local c = d:Clone()
+			c:ClearAllChildren()
+			for _, k in d:GetChildren() do
+				if k:IsA("DataModelMesh") or k:IsA("SurfaceAppearance") or k:IsA("Decal") or k:IsA("Texture") then
+					k:Clone().Parent = c
+				end
+			end
+			c.Transparency = (d:GetAttribute("OrigT") :: number?) or d.Transparency
+			c.Anchored = false
+			c.CanCollide = false
+			c.CanQuery = false
+			c.CanTouch = false
+			c.Massless = true
+			c.Parent = m
+			if d == handle then
+				m.PrimaryPart = c
+			end
+		end
+	end
+	if not m.PrimaryPart then
+		m:Destroy()
+		return
+	end
+	m:ScaleTo(scale)
+	-- greep in de vuist: onderkant van de arm (of zijkant van het lijf), lemmet omhoog en iets naar voren
+	local gripCF
+	if arm then
+		gripCF = arm.CFrame * CFrame.new(0, -arm.Size.Y * 0.38, -arm.Size.Z * 0.15)
+	else
+		local b = hold :: BasePart
+		gripCF = b.CFrame * CFrame.new(b.Size.X * 0.5, 0, -b.Size.Z * 0.2)
+	end
+	-- zelfde greep als in de echte avatarhand (RightGrip), maar op de arm van het monster en op schaal
+	local hand = char:FindFirstChild("RightHand")
+	local grip = hand and hand:FindFirstChild("RightGrip") :: Motor6D?
+	local rel = if grip then grip.C0 * grip.C1:Inverse() else CFrame.Angles(math.rad(-90), 0, 0)
+	rel = (rel - rel.Position) + rel.Position * scale
+	local primary = m.PrimaryPart :: BasePart
+	m:PivotTo(gripCF * rel * primary.CFrame:ToObjectSpace(m:GetPivot()))
+	for _, d in m:GetDescendants() do
+		if d:IsA("BasePart") then
+			local w = Instance.new("WeldConstraint")
+			w.Part0 = hold
+			w.Part1 = d
+			w.Parent = d
+		end
+	end
+	m.Parent = morph
+	setToolHidden(tool, true)
+end
+
+local function hookSword(char: Model)
+	char.ChildAdded:Connect(function(c)
+		if c:IsA("Tool") then
+			task.wait() -- laat RightGrip eerst ontstaan
+			pcall(MonsterService.refreshSword, char)
+		end
+	end)
+	char.ChildRemoved:Connect(function(c)
+		if c:IsA("Tool") then
+			setToolHidden(c, false)
+			local morph = char:FindFirstChild(MORPH)
+			local old = morph and morph:FindFirstChild("MorphSword")
+			if old then
+				old:Destroy()
+			end
+		end
+	end)
 end
 
 function MonsterService.equip(player: Player, name: string): boolean
@@ -303,6 +428,7 @@ function MonsterService.init()
 	end)
 	local function hook(player: Player)
 		player.CharacterAdded:Connect(function(char)
+			hookSword(char)
 			char:WaitForChild("HumanoidRootPart", 10)
 			local d = DataService.get(player)
 			if d and d.equipped then

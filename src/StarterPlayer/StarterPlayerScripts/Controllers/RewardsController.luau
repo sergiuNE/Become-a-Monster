@@ -238,12 +238,35 @@ local freeInfo: TextLabel
 local oddsText: TextLabel
 local spinning = false
 
+local wheelIcons: { ImageLabel } = {}
+
+-- plaatje per vak van het rad: snoep (meer snoep = hoop, kist), boost, extra spins, zwaard, monster-schild
+local function segIcon(seg: any): string
+	local I = Config.Icons
+	if seg.kind == "candy" then
+		return if seg.amount >= 2000 then I.chest elseif seg.amount >= 250 then I.candyPile else I.candy
+	elseif seg.kind == "boost" then
+		return I.boosts.DoubleCandy
+	elseif seg.kind == "spins" then
+		return I.spin
+	elseif seg.kind == "sword" then
+		return Config.SwordModels.icon[seg.id] or I.shop
+	elseif seg.kind == "monster" then
+		return I.rarityShield[seg.rarity] or I.book
+	end
+	return I.gift
+end
+
 local function setWheel(kind: string)
 	local segs = if kind == "super" then Config.SuperSpin.segments else Config.Spin.segments
 	wheel.Image = if kind == "super" then Config.Icons.superWheel else Config.Icons.wheel
 	for i, l in wheelLabels do
-		l.Text = segs[i] and segs[i].label or ""
-		l.TextSize = if #l.Text > 6 then 22 else 30
+		local seg = segs[i]
+		l.Text = seg and seg.label or ""
+		l.TextSize = if #l.Text > 6 then 16 else 22
+		if wheelIcons[i] then
+			wheelIcons[i].Image = if seg then segIcon(seg) else ""
+		end
 	end
 end
 
@@ -290,7 +313,18 @@ local function buildSpin(pg: Instance)
 	local n = 8
 	for i = 1, n do
 		local a = math.rad((i - 1) * 360 / n)
-		local l = UiBits.label(wheel, "", 30, UDim2.new(0.5, math.sin(a) * R * 0.66, 0.5, -math.cos(a) * R * 0.66), 7)
+		-- groot plaatje buiten in het vak, klein getal eronder (naar het midden toe)
+		local icon = UiBits.new("ImageLabel", {
+			Name = "SegIcon" .. i,
+			BackgroundTransparency = 1,
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.new(0.5, math.sin(a) * R * 0.7, 0.5, -math.cos(a) * R * 0.7),
+			Size = UDim2.fromOffset(74, 74),
+			Rotation = (i - 1) * 360 / n,
+			ZIndex = 7,
+		}, wheel)
+		wheelIcons[i] = icon
+		local l = UiBits.label(wheel, "", 22, UDim2.new(0.5, math.sin(a) * R * 0.44, 0.5, -math.cos(a) * R * 0.44), 7)
 		l.Rotation = (i - 1) * 360 / n
 		wheelLabels[i] = l
 	end
