@@ -38,3 +38,11 @@ Brick-props: `assets/models/pumpkin_town/props.py` + `assets/brickkit/brickkit.p
 - Echte potion-flesjes als prop (nu weggelaten).
 - Roltrack zelf en de activiteiten (deel Kernlus).
 - Brug naar de stad als echte brug.
+
+## Jungle en moeras (6 dec 2026)
+Nieuw land westelijk van de hub, gebouwd in Studio met Luau-scripts in `map/` (Rojo synct de Workspace niet):
+- `map/jungle_swamp_terrain.luau`: terrein. Jungle rond (-455, -110), moeras rond (-400, 255), landbrug vanaf de westpoort (-205, 0) en een brug jungle-moeras. Water blijft op Y 48.
+- `map/jungle_swamp_props.luau`: `workspace.JungleSwamp`. 70 dikke junglebomen met plankwortels en lianen, 160 struiken met bloemen, ruïnes met fakkels en een stenen poort op de open plek van de Jungle King (-470, -120); 34 mangroves, 140 waterlelies, riet, lichtgevende paddenstoelen, mist en het hol van de Swamp Croc (-420, 270).
+- `map/spawn_plaza.luau`: `PumpkinTown.SpawnDecor`. Welkomstpoort met snoepstok-pilaren en bord PUMPKIN TOWN boven de spawn, wegwijzer, bloemenperkjes.
+- Grenzen nu x -770..300, z -380..480.
+- Bazen spawnen in hun gebied via `area` in `Config.Creatures`; snoep ook in jungle en moeras via `Config.Candy.extraAreas`.

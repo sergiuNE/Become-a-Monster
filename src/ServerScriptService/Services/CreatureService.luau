@@ -255,7 +255,7 @@ end
 local rayParams = RaycastParams.new()
 rayParams.FilterType = Enum.RaycastFilterType.Exclude
 
-local function groundAt(x: number, z: number): Vector3?
+local function groundAt(x: number, z: number, minY: number?): Vector3?
 	local list: { Instance } = { folder, orbFolder }
 	local candy = workspace:FindFirstChild("CandyDrops")
 	if candy then
@@ -268,13 +268,32 @@ local function groundAt(x: number, z: number): Vector3?
 	end
 	rayParams.FilterDescendantsInstances = list
 	local hit = workspace:Raycast(Vector3.new(x, 400, z), Vector3.new(0, -500, 0), rayParams)
-	if not hit or hit.Material == Enum.Material.Water or hit.Position.Y < W.minGroundY then
+	-- alleen op terrein (niet op daken, boomkruinen of ruïnes) en niet in het water
+	if
+		not hit
+		or hit.Instance ~= workspace.Terrain
+		or hit.Material == Enum.Material.Water
+		or hit.Position.Y < (minY or W.minGroundY)
+	then
 		return nil
 	end
 	return hit.Position
 end
 
-local function randomSpot(): Vector3?
+local function randomSpot(def: any?): Vector3?
+	local area = def and def.area
+	if area then
+		-- bazen met een eigen gebied (jungle, moeras) spawnen daar
+		for _ = 1, 30 do
+			local a = rng:NextNumber(0, math.pi * 2)
+			local r = math.sqrt(rng:NextNumber()) * area.radius
+			local pos = groundAt(area.x + math.cos(a) * r, area.z + math.sin(a) * r, area.minY)
+			if pos then
+				return pos
+			end
+		end
+		return nil
+	end
 	for _ = 1, 30 do
 		local a = rng:NextNumber(0, math.pi * 2)
 		local r = if rng:NextNumber() < W.nearSpawnChance
@@ -290,7 +309,7 @@ end
 
 local function spawnOne(kind: string)
 	local def = Config.Creatures[kind]
-	local pos = randomSpot()
+	local pos = randomSpot(def)
 	if not pos then
 		task.delay(W.respawnSeconds, spawnOne, kind)
 		return

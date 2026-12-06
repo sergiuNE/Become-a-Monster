@@ -22,12 +22,26 @@ rayParams.FilterType = Enum.RaycastFilterType.Include
 rayParams.FilterDescendantsInstances = { workspace.Terrain }
 
 local function findSpot(): Vector3?
+	-- soms in de jungle of het moeras i.p.v. de hub
+	local area: any = nil
+	local roll = rng:NextNumber()
+	for _, ar in C.extraAreas do
+		if roll < ar.chance then
+			area = ar
+			break
+		end
+		roll -= ar.chance
+	end
 	for _ = 1, 12 do
 		local a = rng:NextNumber(0, math.pi * 2)
-		local d = math.sqrt(rng:NextNumber()) * C.spawnRadius
-		local x, z = math.cos(a) * d, math.sin(a) * d
+		local d = math.sqrt(rng:NextNumber()) * (if area then area.radius else C.spawnRadius)
+		local x, z = math.cos(a) * d + (if area then area.x else 0), math.sin(a) * d + (if area then area.z else 0)
 		local hit = workspace:Raycast(Vector3.new(x, 400, z), Vector3.new(0, -500, 0), rayParams)
-		if hit and hit.Material ~= Enum.Material.Water and hit.Position.Y > C.minGroundY then
+		if
+			hit
+			and hit.Material ~= Enum.Material.Water
+			and hit.Position.Y > (if area and area.minY then area.minY else C.minGroundY)
+		then
 			-- niet in een gebouw: kijk of er geen part boven de grond hangt
 			local above = workspace:Raycast(hit.Position + Vector3.new(0, 30, 0), Vector3.new(0, -29, 0))
 			if not above or above.Instance == workspace.Terrain then

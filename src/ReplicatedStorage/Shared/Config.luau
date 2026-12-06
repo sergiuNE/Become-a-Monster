@@ -248,6 +248,11 @@ Config.Candy = {
 	pickupRadius = 4.5,
 	spawnRadius = 195, -- rond het midden van de hub
 	minGroundY = 54, -- niet in of vlak bij het water (wereldhoogte)
+	-- ook snoep in de jungle en het moeras, zodat verkennen loont (kans per nieuw snoepje)
+	extraAreas = {
+		{ x = -455, z = -110, radius = 170, chance = 0.2 }, -- jungle
+		{ x = -400, z = 255, radius = 130, chance = 0.12, minY = 48.5 }, -- moeras
+	},
 	-- eerste 30 seconden: altijd snoep vlak bij de spawn (TikTok-tip: meteen iets te doen)
 	spawnRing = { min = 5, radius = 25, dropRadius = { 8, 18 } },
 	colors = {
@@ -563,6 +568,7 @@ Config.Creatures = {
 		speed = 9,
 		color = Color3.fromRGB(240, 195, 48),
 		boss = true,
+		area = { x = -470, z = -120, radius = 55 }, -- open plek met ruïnes in de jungle (west)
 	},
 	SwampCroc = {
 		hp = 300,
@@ -574,6 +580,7 @@ Config.Creatures = {
 		speed = 8,
 		color = Color3.fromRGB(125, 255, 46),
 		boss = true,
+		area = { x = -420, z = 270, radius = 40, minY = 47 }, -- hol in het moeras (zuidwest)
 	},
 }
 
