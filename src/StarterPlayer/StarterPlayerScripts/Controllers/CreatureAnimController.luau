@@ -246,8 +246,8 @@ function CreatureAnimController.init()
 			e.lean = approach(e.lean, math.clamp(-accel * 0.01, -0.18, 0.12) - 0.07 * e.w, 6, dt)
 			e.roll = approach(e.roll, math.clamp(e.yawVel * 0.06, -0.22, 0.22), 8, dt)
 
-			-- ledematen opnieuw zoeken tot ze er zijn (ze kunnen later binnenkomen)
-			if (not e.limbs or #e.limbs == 0) and now - e.limbScan > 1.5 then
+			-- ledematen opnieuw zoeken (ze kunnen later binnenkomen of wisselen bij een ander monster)
+			if now - e.limbScan > (if e.limbs and #e.limbs > 0 then 2 else 0.5) then
 				e.limbScan = now
 				e.limbs = LimbRig.collect(m)
 			end

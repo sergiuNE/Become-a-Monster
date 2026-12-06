@@ -298,6 +298,447 @@ def AncientGuardian(m):
         moss(v, {ST, ST_D, ST_L, "#3a3c40"}, MOSS, chance=0.4, block=4)
 
 
+@mon
+def Slimey(m):
+    """Kleine paarse slijmbol (Common): blokjesslijm, gloeiende witte ogen, klein kroontje, zwevende kubusjes."""
+    PU, PU_L, PU_D, PU_DD = "#8a3cf0", "#a866ff", "#6a22c8", "#4e1496"
+    MAG, GOLD = "#e040c8", "#ffc21a"
+    b = m["Body"]
+
+    def slime(nx, ny, nz):
+        if ny > 0.55 and nx < 0:
+            return PU_L
+        if ny < -0.6:
+            return PU_D
+        return PU
+
+    b.ellipsoid(0, Y(4.6), 0, 6.5, Y(4.6), 6, PU, fn=slime)
+    b.cyl(0, 0, 7.6, 0, Y(0.8), PU_DD)  # plasje
+    # gloeiende ogen (boos-schattig, schuine bovenkant)
+    for s in (-1, 1):
+        b.box(s * 2.4 - 1.2, s * 2.4 + 1.2, Y(4.6), Y(6.4), -6.6, -5.6, "#f6e8ff!")
+        b.box(s * 2.4 - 1.2 if s < 0 else s * 2.4, s * 2.4 if s < 0 else s * 2.4 + 1.2, Y(6.0), Y(6.4), -6.7, -5.5, PU)
+    # klein gouden kroontje met paarse steen
+    b.cyl(0, 0, 2.4, Y(9.0), Y(9.8), GOLD, inner=1.2)
+    for i in range(5):
+        a = i / 5 * math.tau
+        b.box(math.cos(a) * 2 - 0.4, math.cos(a) * 2 + 0.4, Y(9.8), Y(10.6), math.sin(a) * 2 - 0.4, math.sin(a) * 2 + 0.4, GOLD)
+    b.box(-0.5, 0.5, Y(9.2), Y(9.9), -2.6, -2.2, MAG)
+    texture(b, PU, [PU_L, PU_D], chance=0.35, block=3)
+
+
+@mon
+def PumpkinKing(m):
+    """Pompoen-vogelverschrikkerkoning (Mythic), naar de Scarecrow King-sheet: gloeiend pompoenhoofd, heksenhoed,
+    stro-kraag, gelapte groene tuniek, houten armen en benen, zeis, kraai op de schouder."""
+    WOOD, WOOD_D, WOOD_L = "#7a4a26", "#5a3418", "#94603a"
+    CL, CL_D, CL_L = "#5f7a34", "#465c24", "#7a9a48"
+    BR, BR_D = "#7a4a2a", "#5a3420"
+    STRAW, STRAW_D = "#f2c23a", "#d89a1c"
+    OR, OR_D = "#f07a1c", "#c85a10"
+    GLOW = "#ffd23a!"
+    HAT, HAT_D = "#5a3a2a", "#422818"
+    METAL, RUST = "#8a8d94", "#d0702a"
+    body = m["Body"]
+    # tuniek: smal boven, breder en rafelig onderaan, met lapjes en touw
+    for yp in range(Y(8), Y(17.5)):
+        c = yp / P
+        r = 3.2 + (17.5 - c) * 0.22
+        for x in range(-int(r) - 1, int(r) + 1):
+            for z in range(-3, 3):
+                if abs(x + 0.5) <= r:
+                    if c < 9.5 and _h(x, 0, z, 9) < (9.5 - c) / 1.5:
+                        continue  # rafelige zoom
+                    body.put(x, yp, z, CL_L if c > 16 else CL)
+    body.box(-2.5, -0.5, Y(12.5), Y(14.5), -3.3, -2.9, BR)  # lapje
+    body.box(1.5, 3.2, Y(9.6), Y(11.2), -3.3, -2.9, BR_D)
+    body.box(-4, 4, Y(11.6), Y(12.2), -3.2, 3.2, STRAW_D)  # touw
+    # stro-kraag
+    for i in range(14):
+        a = i / 14 * math.tau
+        x, z = math.cos(a) * 3.8, math.sin(a) * 3.2
+        body.capsule((x * 0.6, Y(17.6), z * 0.6), (x * 1.5, Y(16.6), z * 1.5), 0.6, STRAW if i % 2 else STRAW_D)
+    # pompoenhoofd met gloeiend gezicht
+    def pumpkin(nx, ny, nz):
+        return OR_D if math.cos(math.atan2(nz, nx) * 8) > 0.7 else OR
+
+    body.ellipsoid(0, Y(20.8), 0, 4.4, Y(3.4), 4.2, OR, fn=pumpkin)
+    for s in (-1, 1):
+        body.tri((s * 1.0, Y(21.6), -4.4), (s * 2.8, Y(21.6), -4.4), (s * 2.6, Y(23.0), -4.4), GLOW)
+    for i in range(6):
+        x = -2.6 + i
+        body.box(x, x + 0.9, Y(18.6 if i % 2 else 19.0), Y(19.8), -4.6, -3.6, GLOW)  # zigzagmond
+    # heksenhoed met geknikte punt en gouden gesp
+    body.cyl(0, 0, 6.4, Y(23.4), Y(24.0), HAT_D)
+    for yp in range(Y(24.0), Y(31)):
+        c = yp / P
+        t = (c - 24) / 7
+        r = 3.4 * (1 - t) + 0.5
+        bend = 2.6 * t * t
+        R = int(r) + 2
+        for x in range(-R, R + 1):
+            for z in range(-R, R + 1):
+                if math.hypot(x + 0.5 - bend, z + 0.5) <= r:
+                    body.put(x, yp, z, HAT if t < 0.85 else HAT_D)
+    body.cyl(0, 0, 3.6, Y(24.0), Y(24.8), BR_D, inner=2.6)
+    body.box(-0.8, 0.8, Y(24.0), Y(25.0), -3.9, -3.4, "#ffc21a")
+    # kraai op de linkerschouder
+    body.ellipsoid(-4.4, Y(18.6), 0.5, 1.4, Y(1.1), 1.8, "#1c1a22")
+    body.ellipsoid(-4.4, Y(19.8), -0.8, 1.0, Y(0.8), 1.0, "#1c1a22")
+    body.box(-4.7, -4.1, Y(19.6), Y(19.9), -2.3, -1.6, "#ffb01a")  # snavel
+    body.box(-5.2, -4.9, Y(20.0), Y(20.3), -1.6, -1.3, "#ffd23a!")  # oogje
+    # armen: dunne houten stokken met stro bij de pols en klauwhandjes; rechts de zeis
+    for s, nm in ((-1, "ArmL"), (1, "ArmR")):
+        a = m[nm]
+        a.capsule((s * 4.0, Y(16.4), 0), (s * 7.6, Y(10.6), -1), 0.95, WOOD)
+        for k in range(5):
+            a.capsule((s * 7.6, Y(11.0), -1), (s * (7.6 + (k - 2) * 0.6), Y(9.4), -1 + (k % 2) * 0.6), 0.45, STRAW if k % 2 else STRAW_D)
+        for k in range(3):
+            a.capsule((s * 7.8, Y(10.4), -1), (s * (8.4 + k * 0.3), Y(8.6), -1.8 + k * 0.6), 0.4, WOOD_D)
+    arm = m["ArmR"]
+    arm.capsule((8.2, Y(4.0), -1.5), (8.2, Y(23.5), -1.5), 0.55, WOOD_L)
+    for yy in (8, 15, 21):
+        arm.cyl(8.2, -1.5, 0.9, Y(yy), Y(yy + 0.6), "#ffc21a")
+    arm.tri((8.2, Y(23.4), -1.5), (14.5, Y(21.2), -1.5), (8.2, Y(22.0), -1.5), METAL, fn=lambda u, w: RUST if u > 0.7 else METAL, thick=2)
+    # benen: houten palen met stro en voetjes
+    for s, nm in ((-1, "LegL"), (1, "LegR")):
+        g = m[nm]
+        g.capsule((s * 2.0, Y(9.0), 0), (s * 2.4, Y(1.4), 0), 1.05, WOOD)
+        for k in range(4):
+            g.capsule((s * 2.4, Y(2.6), 0), (s * (2.4 + (k - 1.5) * 0.7), Y(1.4), -0.6 + (k % 2)), 0.45, STRAW_D)
+        g.box(s * 2.4 - 1.4, s * 2.4 + 1.4, 0, Y(1.2), -2.4, 1.2, WOOD_D)
+    for v in m.p.values():
+        texture(v, WOOD, [WOOD_D, WOOD_L], chance=0.35, block=2)
+        texture(v, CL, [CL_D, CL_L], chance=0.4, block=3)
+
+
+@mon
+def VenomWidow(m):
+    """Spin-baas: zwart en diep paars pantser, gifgroene zandloper en ogen, stekelpoten met violette gewrichten."""
+    BL, BL_L = "#1c1724", "#2c2338"
+    PU, PU_D, VIO = "#4a2470", "#33184f", "#a040ff"
+    TOX = "#9cff1a!"
+    FANG = "#8d8a96"
+    b = m["Body"]
+    b.ellipsoid(0, Y(7.2), -3, 4.2, Y(2.8), 4.4, BL, fn=lambda nx, ny, nz: PU_D if ny > 0.5 else BL)
+    b.ellipsoid(0, Y(7.0), -7, 3.2, Y(2.4), 2.6, BL)
+
+    def abdomen(nx, ny, nz):
+        if ny > 0.35 and abs(nx) < 0.12 + 0.5 * abs(nz):
+            return TOX
+        return PU if ny > 0.6 else (BL_L if ny > 0 else BL)
+
+    b.ellipsoid(0, Y(10.5), 6.5, 7.2, Y(6.2), 7.8, BL, fn=abdomen)
+    for s in (-1, 1):  # grote ogen + kleine ogen
+        b.box(s * 1.3 - 0.7, s * 1.3 + 0.7, Y(7.6), Y(8.5), -9.7, -9.2, TOX)
+        b.box(s * 2.4 - 0.4, s * 2.4 + 0.4, Y(8.4), Y(8.9), -9.2, -8.7, TOX)
+        b.box(s * 0.6 - 0.3, s * 0.6 + 0.3, Y(8.8), Y(9.2), -9.4, -8.9, TOX)
+        b.capsule((s * 1.2, Y(6.0), -9.0), (s * 1.0, Y(3.6), -10.2), 0.6, FANG, r2=0.3)  # hoektanden
+        b.box(s * 1.0 - 0.25, s * 1.0 + 0.25, Y(2.6), Y(3.6), -10.5, -10.0, TOX)  # druppel
+    for i, z in enumerate((-5.0, -2.5, 0.5, 3.0)):
+        fb = "F" if i < 2 else "B"
+        for s, sd in ((-1, "L"), (1, "R")):
+            g = m["Leg" + fb + sd + str(i % 2 + 1)]
+            hip = (s * 3.6, Y(7.0), z)
+            knee = (s * 9.5, Y(12.5), z * 1.35)
+            foot = (s * 13.5, Y(0.4), z * 1.7)
+            g.capsule(hip, knee, 1.0, BL, r2=0.9)
+            g.capsule(knee, foot, 0.9, BL, r2=0.5)
+            g.ellipsoid(knee[0], knee[1], knee[2], 1.3, Y(1.2), 1.3, VIO)
+            g.capsule(((hip[0] + knee[0]) / 2, (hip[1] + knee[1]) / 2 + 2, (hip[2] + knee[2]) / 2),
+                      ((hip[0] + knee[0]) / 2, (hip[1] + knee[1]) / 2 + 6, (hip[2] + knee[2]) / 2), 0.35, PU)  # stekel
+            g.capsule((foot[0], Y(1.6), foot[2]), (foot[0] + s * 0.4, 0, foot[2]), 0.45, FANG)
+    texture(b, BL, [BL_L, PU_D], chance=0.3, block=3)
+
+
+@mon
+def KingSlime(m):
+    """Koninklijke slijm-baas: grote paarse blokjesbol, gloeiende ogen, grote gouden kroon met paarse edelsteen, zwevende kubussen."""
+    PU, PU_L, PU_D, PU_DD = "#8a3cf0", "#b070ff", "#6a22c8", "#4e1496"
+    GOLD, GOLD_D, GEM = "#ffc21a", "#d8961a", "#b048ff!"
+    b = m["Body"]
+
+    def slime(nx, ny, nz):
+        if ny > 0.5 and nx < 0:
+            return PU_L
+        return PU_D if ny < -0.55 else PU
+
+    b.ellipsoid(0, Y(8), 0, 11, Y(8), 10, PU, fn=slime)
+    b.cyl(0, 0, 13, 0, Y(0.8), PU_DD)
+    for a in range(8):
+        ang = a / 8 * math.tau
+        b.ellipsoid(math.cos(ang) * 12, Y(1.2), math.sin(ang) * 11, 1.8, 3, 1.8, PU_DD)
+    for s in (-1, 1):  # boze gloeiende ogen (schuine bovenkant)
+        b.box(s * 4 - 2, s * 4 + 2, Y(7.6), Y(10.6), -10.6, -9.4, "#fbe8ff!")
+        b.tri((s * 2, Y(10.6), -10.7), (s * 6, Y(10.6), -10.7), (s * 6 if s < 0 else s * 2, Y(9.4), -10.7), PU, thick=2)
+    # grote kroon
+    b.cyl(0, 0, 6.5, Y(15.2), Y(17.0), GOLD, inner=5.2)
+    for i in range(8):
+        a = i / 8 * math.tau
+        x, z = math.cos(a) * 5.8, math.sin(a) * 5.8
+        b.box(x - 0.9, x + 0.9, Y(17.0), Y(19.2 if i % 2 == 0 else 18.2), z - 0.9, z + 0.9, GOLD if i % 2 == 0 else GOLD_D)
+    b.box(-1.4, 1.4, Y(15.6), Y(18.0), -6.9, -6.2, GEM)
+    # zwevende kubussen rond de baas
+    for i in range(10):
+        a = i / 10 * math.tau + 0.4
+        x, z, yy = math.cos(a) * 15, math.sin(a) * 13, 5 + (i % 4) * 3.5
+        c = GOLD if i % 3 == 0 else PU_L
+        b.box(x - 1, x + 1, Y(yy), Y(yy + 2), z - 1, z + 1, c)
+    texture(b, PU, [PU_L, PU_D], chance=0.4, block=4)
+
+
+@mon
+def TyrantRex(m):
+    """Gepantserde T-rex: rood met zwarte strepen, beige buik, hoorns en rugpunten, gele gloeiende ogen."""
+    R, R_L, R_D = "#c41e24", "#e0383a", "#951418"
+    BLK, BEIGE, BEIGE_D = "#241a1c", "#efe0c0", "#d4c09a"
+    EYE, MOUTH = "#ffd21a!", "#7a1a1e"
+    body, jaw, tail = m["Body"], m["Jaw"], m["Tail"]
+
+    def hide(nx, ny, nz):
+        if ny < -0.35 and nz < 0.4:
+            return BEIGE
+        if ny > -0.2 and math.sin(nz * 11) > 0.72:
+            return BLK
+        return R
+
+    body.ellipsoid(0, Y(13), 1, 5.8, Y(5.2), 8.5, R, fn=hide)
+    body.capsule((0, Y(15), -5), (0, Y(17.6), -10), 3.6, R)
+    body.ellipsoid(0, Y(18.6), -12, 4.4, Y(3.0), 4.6, R)
+    body.box(-3.6, 3.6, Y(16.6), Y(19.4), -19.5, -11, R)  # bovenkaak/snuit
+    body.box(-3.0, 3.0, Y(16.4), Y(16.8), -19, -11, MOUTH)
+    for s in (-1, 1):
+        for z in range(-19, -11, 2):
+            body.box(s * 3.3 - 0.35, s * 3.3 + 0.35, Y(15.6), Y(16.6), z, z + 0.7, BEIGE)
+        body.box(s * 3.7 - 0.5, s * 3.7 + 0.5, Y(19.0), Y(19.8), -15, -13.6, EYE)
+        body.box(s * 3.4 - 0.9, s * 3.4 + 0.9, Y(19.8), Y(20.5), -15.5, -13, BLK)  # boze wenkbrauw
+        body.capsule((s * 2.6, Y(20.6), -10.5), (s * 3.8, Y(23.6), -8.4), 0.9, BEIGE, r2=0.4)  # hoorns
+    for z in range(-8, 12, 3):  # rugpunten
+        body.box(-0.8, 0.8, Y(17.4 - max(0, z) * 0.12), Y(19.4 - max(0, z) * 0.14), z, z + 1.6, BEIGE)
+    # onderkaak
+    jaw.box(-3.2, 3.2, Y(14.2), Y(16.2), -18.8, -10.5, R)
+    jaw.box(-2.6, 2.6, Y(15.9), Y(16.3), -18, -11, MOUTH)
+    jaw.box(-2.8, 2.8, Y(14.0), Y(14.6), -18, -11, BEIGE)
+    for s in (-1, 1):
+        for z in range(-18, -11, 2):
+            jaw.box(s * 2.9 - 0.35, s * 2.9 + 0.35, Y(16.2), Y(17.0), z, z + 0.7, BEIGE)
+    # staart
+    tail.capsule((0, Y(13), 8), (0, Y(8.6), 32), 4.6, R, r2=0.8,
+                 fn=lambda t, nx, ny, nz: BLK if ny > -0.3 and int(t * 16) % 3 == 0 else (BEIGE if ny < -0.6 else R))
+    for z in range(10, 30, 3):
+        tail.box(-0.6, 0.6, Y(16.8 - (z - 8) * 0.24), Y(18.0 - (z - 8) * 0.26), z, z + 1.4, BEIGE)
+    # dikke poten
+    for s, nm in ((-1, "LegL"), (1, "LegR")):
+        g = m[nm]
+        g.ellipsoid(s * 5.2, Y(10.2), 2, 3.2, Y(4.0), 4.2, R, fn=lambda nx, ny, nz: BLK if math.sin(ny * 9) > 0.8 else R)
+        g.capsule((s * 5.6, Y(8), 3), (s * 5.6, Y(1.6), 1), 2.0, R_D)
+        g.box(s * 5.6 - 2.4, s * 5.6 + 2.4, 0, Y(1.4), -3.6, 2.6, R_D)
+        for t in range(3):
+            x = s * 5.6 - 1.9 + t * 1.6
+            g.box(x, x + 0.9, 0, Y(1.0), -4.6, -3.4, BEIGE)
+    # kleine armpjes
+    for s, nm in ((-1, "ArmL"), (1, "ArmR")):
+        a = m[nm]
+        a.capsule((s * 4.2, Y(13.2), -6), (s * 5.0, Y(10.6), -9), 0.95, R)
+        a.capsule((s * 5.0, Y(10.6), -9), (s * 5.2, Y(9.8), -10), 0.4, BEIGE)
+    for v in (body, tail):
+        texture(v, R, [R_L, R_D], chance=0.35, block=3)
+
+
+def _quad_legs(m, xs, zf, zb, top, col, claw, r=1.6, paw=None):
+    """Vier poten: voor (zf) en achter (zb), met klauwen."""
+    for fb, z in (("F", zf), ("B", zb)):
+        for s, sd in ((-1, "L"), (1, "R")):
+            g = m["Leg" + fb + sd]
+            g.capsule((s * xs, Y(top), z), (s * (xs + 0.4), Y(1.2), z - 0.5), r, col, r2=r * 0.85)
+            g.box(s * (xs + 0.4) - r, s * (xs + 0.4) + r, 0, Y(1.2), z - r - 1.2, z + r * 0.8, paw or col)
+            for t in range(3):
+                x = s * (xs + 0.4) - r * 0.8 + t * r * 0.7
+                g.box(x, x + 0.5, 0, Y(0.8), z - r - 1.8, z - r - 1.1, claw)
+
+
+@mon
+def StormGriffin(m):
+    """Storm-griffioen: witte adelaarskop, grijze vleugels met blauwe bliksem, gouden leeuwenlijf, staart met bliksempluim."""
+    WH, WH_D, GR, GR_D, GR_L = "#f2f2f4", "#c8cad2", "#7c7f8a", "#55575f", "#a2a5ae"
+    GOLD, GOLD_D, GOLD_L = "#e8b23a", "#c08a1c", "#f6cc5a"
+    BOLT, BEAK, CLAW = "#4ad8ff!", "#f2b81a", "#26252b"
+    b = m["Body"]
+    b.ellipsoid(0, Y(9), 2.5, 4.6, Y(3.6), 7.2, GOLD, fn=lambda nx, ny, nz: GOLD_L if ny > 0.5 else GOLD)
+    b.ellipsoid(0, Y(11.5), -3.8, 4.6, Y(4.2), 3.6, WH, fn=lambda nx, ny, nz: WH_D if (ny * 5) % 1 < 0.25 else WH)
+    b.ellipsoid(0, Y(15.6), -6, 3.4, Y(3.0), 3.4, WH, fn=lambda nx, ny, nz: GR_L if ny > 0.6 else WH)
+    b.box(-1.2, 1.2, Y(14.0), Y(15.8), -10.4, -8.6, BEAK)
+    b.box(-0.8, 0.8, Y(13.4), Y(14.2), -10.6, -9.6, "#c08a0c")
+    for s in (-1, 1):
+        b.box(s * 1.9 - 0.6, s * 1.9 + 0.6, Y(16.0), Y(16.8), -9.4, -8.9, BOLT)
+        b.box(s * 1.9 - 0.9, s * 1.9 + 0.9, Y(16.8), Y(17.3), -9.5, -8.6, GR_D)  # wenkbrauw
+    for s, nm in ((-1, "WingL"), (1, "WingR")):
+        w = m[nm]
+
+        def wing(u, v):
+            if abs((u * 5) % 1 - 0.5) < 0.07 and v < 0.45:
+                return BOLT
+            return GR_L if v > 0.55 else (GR if (u * 9) % 1 > 0.2 else GR_D)
+
+        w.tri((s * 3.6, Y(13), -2), (s * 18, Y(25), 3), (s * 15, Y(7), 5), GR, fn=wing, thick=2)
+        w.tri((s * 3.6, Y(13), -2), (s * 15, Y(7), 5), (s * 4, Y(8), 2), GR, fn=wing, thick=2)
+        w.capsule((s * 3.6, Y(13), -2), (s * 18, Y(25), 3), 0.9, WH)
+    _quad_legs(m, 2.8, -3.5, 7.0, 8, GOLD, CLAW, r=1.4)
+    for s in (-1, 1):  # voorpoten met donkere klauwen (adelaar)
+        m["LegF" + ("L" if s < 0 else "R")].box(s * 3.2 - 1.4, s * 3.2 + 1.4, 0, Y(1.4), -6, -3, CLAW)
+    t = m["Tail"]
+    t.capsule((0, Y(10), 9.5), (0, Y(6.5), 18), 0.8, GOLD_D)
+    t.ellipsoid(0, Y(6.5), 19, 2.4, Y(2.4), 2.4, GR, fn=lambda nx, ny, nz: BOLT if abs(nx) < 0.15 else GR_L)
+    texture(b, GOLD, [GOLD_D, GOLD_L], chance=0.3, block=2)
+
+
+@mon
+def FrostMammoth(m):
+    """IJsmammoet: bruine vacht, ijsblauwe platen en cyaan kristallen op de rug, ivoren slagtanden met ijspunt, gloeiende ogen."""
+    F, F_D, F_L = "#6a4430", "#4e2f20", "#8a5a40"
+    ICE, ICE_L, CRY = "#a8c8f0", "#d4e6ff", "#5ce8ff"
+    TUSK, GLOW = "#efe3c8", "#5cf4ff!"
+    b = m["Body"]
+
+    def fur(nx, ny, nz):
+        if ny > 0.45:
+            return ICE_L if ny > 0.8 else ICE
+        return F
+
+    b.ellipsoid(0, Y(13), 2, 8.2, Y(7), 11, F, fn=fur)
+    b.ellipsoid(0, Y(15), -9.5, 5.6, Y(5.0), 4.6, F, fn=lambda nx, ny, nz: ICE if ny > 0.55 else F)
+    for s in (-1, 1):
+        b.box(s * 2.4 - 0.8, s * 2.4 + 0.8, Y(15.6), Y(16.5), -14.2, -13.6, GLOW)
+        b.box(s * 2.6 - 1.3, s * 2.6 + 1.3, Y(16.5), Y(17.2), -14.0, -12.8, F_D)
+        b.capsule((s * 3.0, Y(11.5), -12.5), (s * 5.2, Y(7.2), -17.5), 1.1, TUSK, r2=0.9)
+        b.capsule((s * 5.2, Y(7.2), -17.5), (s * 4.0, Y(9.8), -21), 0.9, CRY, r2=0.4)
+    for i, z in enumerate(range(-6, 12, 3)):  # kristallen op de rug
+        h = 3.5 if i % 2 else 2.5
+        b.capsule((0, Y(19.5), z), (0.6 * (i % 3 - 1), Y(19.5 + h), z + 0.5), 1.0, CRY, r2=0.3)
+    trunk = m["Tail2"]
+    trunk.capsule((0, Y(12.5), -13.6), (0, Y(5), -17), 1.9, F, r2=1.3,
+                  fn=lambda t, nx, ny, nz: F_D if int(t * 10) % 2 else F)
+    trunk.capsule((0, Y(5), -17), (0, Y(2.8), -15.3), 1.2, F_D)
+    _quad_legs(m, 5.0, -5.5, 8.5, 9, F, TUSK, r=2.6, paw=F_D)
+    m["Tail"].capsule((0, Y(13), 12.5), (0, Y(8), 15), 0.8, F_D)
+    for v in m.p.values():
+        texture(v, F, [F_D, F_L], chance=0.45, block=2)
+
+
+@mon
+def CursedKitsune(m):
+    """Vervloekte kitsune: donkerpaarse vos, wit masker met rode tekens, rode sjaal met gouden belletjes,
+    zeven staarten met rode puntjes. Spannend, niet eng."""
+    PU, PU_D, PU_L = "#4a2470", "#2e1648", "#6a3a98"
+    RED, RED_D, GOLD = "#e0203a", "#a0142a", "#ffc21a"
+    MASK, GLOW = "#f2eef4", "#ff3a5a!"
+    b = m["Body"]
+    b.ellipsoid(0, Y(9), 1, 4.0, Y(3.4), 7.2, PU)
+    b.capsule((0, Y(10.5), -3.5), (0, Y(13), -5.5), 2.6, PU)
+    b.ellipsoid(0, Y(14), -6.5, 3.4, Y(3.0), 3.6, PU, fn=lambda nx, ny, nz: MASK if nz < -0.25 else PU)
+    b.box(-1.6, 1.6, Y(12.6), Y(14.4), -12, -8.8, MASK)  # snuit
+    b.box(-0.6, 0.6, Y(13.6), Y(14.4), -12.2, -11.6, "#2a2030")
+    for s in (-1, 1):
+        b.box(s * 1.7 - 0.8, s * 1.7 + 0.8, Y(14.4), Y(15.2), -10.0, -9.5, GLOW)
+        b.box(s * 1.7 - 0.2, s * 1.7 + 0.2, Y(15.2), Y(16.6), -10.1, -9.6, RED)  # tekentje
+        b.tri((s * 1.2, Y(16), -6), (s * 3.6, Y(16), -6), (s * 2.8, Y(21.5), -5.5), PU_D, thick=2)
+        b.tri((s * 1.8, Y(16.4), -6.4), (s * 3.0, Y(16.4), -6.4), (s * 2.7, Y(20), -6.2), RED)
+    b.box(-0.8, 0.8, Y(15.6), Y(16.2), -10.2, -9.7, RED)
+    b.cyl(0, -4.6, 3.4, Y(11.2), Y(12.8), RED, inner=1.8)  # sjaal
+    for x in (-1.8, 0, 1.8):
+        b.box(x - 0.55, x + 0.55, Y(10.0), Y(11.2), -8.3, -7.4, GOLD)  # belletjes
+    _quad_legs(m, 2.6, -4.2, 6.5, 7, PU_D, RED, r=1.15, paw=RED_D)
+    for s in (-1, 1):
+        for fb in ("F", "B"):
+            g = m["Leg" + fb + ("L" if s < 0 else "R")]
+            g.cyl(s * 2.9, -4.2 if fb == "F" else 6.5, 1.5, Y(2.2), Y(2.8), GOLD)
+    for i in range(7):
+        a = math.radians(-66 + i * 22)
+        t = m["Tail" + str(i + 1)]
+        end = (math.sin(a) * 13, Y(11 + math.cos(a) * 11), 15)
+        t.capsule((0, Y(10.5), 7.5), end, 1.6, PU, r2=2.6,
+                  fn=lambda tt, nx, ny, nz: (RED if tt < 0.9 else GLOW) if tt > 0.72 else (PU_L if ny > 0.3 else PU))
+    texture(b, PU, [PU_D, PU_L], chance=0.35, block=2)
+
+
+@mon
+def EmberDragon(m):
+    """Gloeiende draak: houtskoolzwart pantser met lavascheuren, rode vleugels, bruine hoorns, oranje buik en ogen."""
+    CH, CH_D, ST = "#2a2628", "#1c1a1c", "#4a4648"
+    LAVA, BELLY, WING, WING_D = "#ff7a1a!", "#ffb020", "#c0261a", "#8a1810"
+    HORN, TOOTH = "#7a5a44", "#efe0c8"
+
+    def armor(nx, ny, nz):
+        if ny < -0.4 and nz < 0.5:
+            return BELLY
+        if abs(math.sin(nx * 9 + nz * 7 + ny * 4)) < 0.13:
+            return LAVA
+        return CH
+
+    b = m["Body"]
+    b.ellipsoid(0, Y(11), 2, 6.2, Y(5), 10, CH, fn=armor)
+    b.capsule((0, Y(13), -7), (0, Y(17), -12), 3.2, CH, fn=lambda t, nx, ny, nz: BELLY if ny < -0.5 else CH)
+    b.ellipsoid(0, Y(18), -14.5, 3.8, Y(2.8), 4.4, CH)
+    b.box(-2.6, 2.6, Y(16.2), Y(18.6), -20.5, -15, CH)
+    b.box(-2.2, 2.2, Y(15.6), Y(16.4), -20, -15.5, "#ff9a2a!")  # gloeiende bek
+    for s in (-1, 1):
+        b.box(s * 2.4 - 0.6, s * 2.4 + 0.6, Y(18.6), Y(19.3), -17.4, -16.6, LAVA)
+        b.capsule((s * 2.4, Y(20), -13), (s * 4.6, Y(23.5), -8.5), 1.1, HORN, r2=0.5)
+        for z in range(-20, -15, 2):
+            b.box(s * 2.4 - 0.3, s * 2.4 + 0.3, Y(15.2), Y(16.2), z, z + 0.6, TOOTH)
+    for z in range(-10, 12, 3):
+        b.box(-0.7, 0.7, Y(16.4 - max(0, z) * 0.1), Y(18.2 - max(0, z) * 0.12), z, z + 1.6, ST)
+    for s, nm in ((-1, "WingL"), (1, "WingR")):
+        w = m[nm]
+        fn = lambda u, v: CH if (u * 5) % 1 < 0.13 else (WING_D if v > 0.6 else WING)
+        w.tri((s * 4.2, Y(16), -2), (s * 22, Y(27), 4), (s * 20, Y(8), 9), WING, fn=fn, thick=2)
+        w.tri((s * 4.2, Y(16), -2), (s * 20, Y(8), 9), (s * 5, Y(10), 7), WING, fn=fn, thick=2)
+        w.capsule((s * 4.2, Y(16), -2), (s * 22, Y(27), 4), 1.0, CH)
+    t = m["Tail"]
+    t.capsule((0, Y(11), 11), (0, Y(6), 32), 4.0, CH, r2=0.8,
+              fn=lambda tt, nx, ny, nz: LAVA if int(tt * 18) % 4 == 0 and ny > -0.2 else CH)
+    t.tri((-2.6, Y(6.4), 32), (2.6, Y(6.4), 32), (0, Y(6.4), 37), ST, thick=2)
+    _quad_legs(m, 5.0, -4.5, 8.0, 9, CH, TOOTH, r=2.2, paw=CH_D)
+    texture(b, CH, [CH_D, ST], chance=0.25, block=3)
+
+
+@mon
+def BoneHydra(m):
+    """Botten-hydra: donkerpaars lijf, botwitte platen en schedels, drie nekken, gifgroene gloed in de ribbenkast."""
+    PU, PU_D, BLACK = "#4a2a5a", "#331c40", "#24182c"
+    BONE, BONE_D, BONE_B = "#efe6d0", "#cfc4a8", "#a8987a"
+    TOX = "#8cff2a!"
+    b = m["Body"]
+    b.ellipsoid(0, Y(10), 2, 7, Y(5.5), 9, PU,
+                fn=lambda nx, ny, nz: TOX if abs(math.sin(nx * 8 + nz * 6)) < 0.08 and ny > -0.3 else (PU_D if ny < -0.4 else PU))
+    b.ellipsoid(0, Y(10.5), -5.5, 3.2, Y(3.0), 2.4, TOX)  # kern
+    for i in range(4):  # ribben
+        yy = 8.2 + i * 1.6
+        for s in (-1, 1):
+            b.capsule((s * 0.4, Y(yy), -8.2), (s * 4.6, Y(yy - 0.6), -6.2), 0.55, BONE)
+    b.box(-0.6, 0.6, Y(7.6), Y(14.8), -8.6, -7.6, BONE_D)  # borstbeen
+    for z in range(-2, 12, 3):
+        b.box(-0.8, 0.8, Y(15.2 - max(0, z) * 0.15), Y(17.2 - max(0, z) * 0.18), z, z + 1.6, BONE)
+    for i, x in enumerate((-5.5, 0, 5.5)):
+        n = m["Tail" + str(i + 1)]
+        top = 24 if x == 0 else 21
+        n.capsule((x * 0.5, Y(13), -4), (x, Y(top), -9), 2.0, PU,
+                  fn=lambda t, nx, ny, nz: BONE if ny > 0.2 and int(t * 9) % 2 == 0 else PU)
+        n.box(x - 2.3, x + 2.3, Y(top - 1.2), Y(top + 2.2), -13.5, -8, BONE)
+        n.box(x - 2.0, x + 2.0, Y(top - 2.2), Y(top - 1.2), -13.2, -8.5, BONE_D)  # kaak
+        for s in (-1, 1):
+            n.box(x + s * 1.2 - 0.5, x + s * 1.2 + 0.5, Y(top + 0.4), Y(top + 1.2), -13.8, -13.3, TOX)
+            n.capsule((x + s * 1.6, Y(top + 2.0), -9.5), (x + s * 2.6, Y(top + 3.8), -7.5), 0.5, BONE_B)
+        for k in range(4):
+            xx = x - 1.8 + k * 1.1
+            n.box(xx, xx + 0.5, Y(top - 1.6), Y(top - 0.9), -13.8, -13.3, BONE)
+    t = m["Tail4"]
+    t.capsule((0, Y(10), 10), (0, Y(5), 28), 3.4, PU, r2=0.6)
+    for z in range(12, 27, 3):
+        t.box(-0.5, 0.5, Y(12.6 - (z - 10) * 0.28), Y(14.2 - (z - 10) * 0.3), z, z + 1.2, BONE)
+    _quad_legs(m, 5.4, -4.0, 8.0, 9, PU_D, BONE, r=2.3, paw=BLACK)
+
+
 # ======================================================================
 def finish_parts(name, m, outdir, mode="clay"):
     os.makedirs(outdir, exist_ok=True)
@@ -385,8 +826,57 @@ def portrait(name, path, size=512):
     print("portrait ->", path)
 
 
-m = Parts()
-BUILD[MON](m)
+# ---------- bestaande Pumpkin Town-ontwerpen (monsters.py) opknippen in losse delen ----------
+def _side(x, base):
+    return base + ("L" if x < 0 else "R")
+
+
+SPLITS = {
+    "PumpkinPal": lambda x, y, z: (_side(x, "Leg") if y < 1.8 and 1.5 < abs(x) < 6.6 else
+                                   _side(x, "Arm") if abs(x) > 8.8 and 2.5 < y < 7.5 else None),
+    "MiniMummy": lambda x, y, z: (_side(x, "Leg") if y < 2.7 else
+                                  _side(x, "Arm") if abs(x) > 4.6 and z < -1.5 and 5.4 < y < 8.8 else None),
+    "Ghosty": lambda x, y, z: _side(x, "Arm") if abs(x) > 9.0 and 5.5 < y < 10.5 else None,
+    "Bony": lambda x, y, z: (_side(x, "Leg") if y < 3.5 else
+                             _side(x, "Arm") if abs(x) > 4.1 and 3.5 < y < 8.3 else None),
+    "BattyVamp": lambda x, y, z: (_side(x, "Leg") if y < 4.3 and z < 1.8 else
+                                  _side(x, "Arm") if abs(x) > 4.9 and 5.0 < y < 10 and z < 1.8 else None),
+    "Frankie": lambda x, y, z: (_side(x - 0.5, "Leg") if y < 6.0 else
+                                _side(x - 0.5, "Arm") if abs(x - 0.5) > 8.0 and y < 12.4 else None),
+    "LittleWitch": lambda x, y, z: (_side(x, "Leg") if y < 4.0 and abs(x) < 4 and z > -4.2 else
+                                    _side(x, "Arm") if abs(x) > 4.6 and 7.0 < y < 10.3 and -4.3 < z < 0.5 else None),
+    "PumpkinPup": lambda x, y, z: (("LegF" if z < 1 else "LegB") + ("L" if x < 0 else "R") if y < 3.2 else
+                                   "Tail" if z > 7.2 and y > 5 else None),
+    "BatBuddy": lambda x, y, z: _side(x, "Wing") if abs(x) > 4.6 and 2 < y < 11 else None,
+    "CandyGolem": lambda x, y, z: (_side(x, "Leg") if y < 4.0 else
+                                   _side(x, "Arm") if abs(x) > 9.6 and 3.5 < y < 12.2 else None),
+}
+
+
+def build_split(name):
+    src = open(os.path.join(ROOT, "models", "pumpkin_town_monsters", "monsters.py"), encoding="utf-8").read()
+    src = src[:src.index("v = SVox()")]
+    g = {"__name__": "pt", "MODE": "clay", "MON": name}
+    exec(src, g)
+    v = g["SVox"]()
+    g["BUILD"][name](v)
+    m = Parts()
+    rule = SPLITS[name]
+    kk, pp = g["K"], g["P"]
+    for (fx, fy, fz), col in v.c.items():
+        part = rule((fx + 0.5) / kk, (fy + 0.5) / (kk * pp), (fz + 0.5) / kk) or "Body"
+        m[part].c[(fx, fy, fz)] = col
+    return m
+
+
+if MON in BUILD:
+    m = Parts()
+    BUILD[MON](m)
+else:
+    m = build_split(MON)
+    print(MON, "parts", {k: len(v.c) for k, v in m.p.items()})
+    if MON in ("PumpkinPup", "BatBuddy", "CandyGolem"):
+        PORTRAITS = os.path.join(ROOT, "ui", "icons", "creatures")
 finish_parts(MON, m, OUT, MODE)
 if MODE == "final":
     os.makedirs(PORTRAITS, exist_ok=True)
