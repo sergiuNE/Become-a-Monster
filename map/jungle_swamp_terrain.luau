@@ -1,5 +1,7 @@
 -- Jungle (west, achter de westpoort) en moeras (zuidwest) als nieuw land aan Pumpkin Town.
--- Draait in Studio (execute_luau, Edit). Voegt terrein toe (union): bestaand land blijft, water blijft boven lage grond.
+-- Draait in Studio (execute_luau, Edit). LET OP: dit is v1 (union). De gebouwde versie herschreef het gebied buiten r=252
+-- volledig (grond op diepte: Rock > 9, Ground > 4, anders oppervlak; water tot Y 48; zeebodem 18; X0 = -800) en legde
+-- daarna een tweede landbrug (-450, 50) -> (-430, 150) met top 53. Zie het transcript van 6 dec 2026.
 -- Voortgang: workspace.Terrain attribuut "JSBuild" ("x/y" of "done").
 -- Water staat op Y = 48. Hoogtes hieronder zijn wereld-Y.
 
@@ -7,9 +9,9 @@ local T = workspace.Terrain
 local WATER = 48
 local RES = 4
 
-local JUNGLE = { cx = -470, cz = -110, rx = 235, rz = 205 }
-local SWAMP = { cx = -400, cz = 255, rx = 195, rz = 150 }
-local ARENA = { x = -480, z = -120, r = 42, h = 62 } -- open plek van de Jungle King, met ruïnes
+local JUNGLE = { cx = -455, cz = -110, rx = 215, rz = 200 }
+local SWAMP = { cx = -400, cz = 255, rx = 190, rz = 145 }
+local ARENA = { x = -470, z = -120, r = 42, h = 62 } -- open plek van de Jungle King, met ruïnes
 local DEN = { x = -420, z = 270, r = 34, h = 50 } -- hol van de Swamp Croc
 
 local function smooth(t: number): number
