@@ -288,6 +288,10 @@ local function reveal(name: string, rarity: string, isNew: boolean)
 	local pill = UiBits.card(stage, "Rarity", UDim2.fromOffset(640, 560), UDim2.fromOffset(220, 42), pal, 22)
 	pill.AnchorPoint = Vector2.new(0.5, 0.5)
 	UiBits.label(pill, string.upper(rarity), 24, UDim2.fromOffset(110, 19), 24)
+	local shield = Config.Icons.rarityShield and Config.Icons.rarityShield[rarity]
+	if shield then -- UI v3: glanzend rarity-schild naast de naam
+		UiBits.sticker(stage, shield, 74, UDim2.fromOffset(500, 556), 25)
+	end
 	if isNew then
 		pop(stage, "NEW!", 48, UDim2.fromOffset(820, 200), hex("FFE14A"), 14)
 	end
@@ -311,6 +315,23 @@ local function zoneUnlocked(zoneId: string)
 	local col = ZONE_COLOR[zoneId] or hex("FFB000")
 	rays(stage, 1000, hex("FFE14A"), 5)
 	bricks(stage, 40, Vector2.new(640, 260))
+	-- UI v3: de illustratie van de nieuwe zone, groot achter de titel
+	local banner = Config.Icons.zoneBanner and Config.Icons.zoneBanner[zoneId]
+	if banner then
+		local img = UiBits.new("ImageLabel", {
+			Name = "ZoneBanner",
+			Image = banner,
+			ScaleType = Enum.ScaleType.Crop,
+			BackgroundTransparency = 1,
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromOffset(640, 290),
+			Size = UDim2.fromOffset(0, 0),
+			ZIndex = 15,
+		}, stage)
+		UiBits.corner(img, 26)
+		UiBits.new("UIStroke", { Thickness = 6, Color = WHITE }, img)
+		tween(img, 0.45, { Size = UDim2.fromOffset(760, 274) }, Enum.EasingStyle.Back)
+	end
 	local l1 = pop(stage, pretty(zoneId), 96, UDim2.fromOffset(640, 220), col, -3)
 	task.delay(0.2, function()
 		pop(stage, "UNLOCKED!", 112, UDim2.fromOffset(640, 340), hex("FFE14A"), 2)

@@ -594,7 +594,31 @@ local function buildBook(pg: Instance)
 		)
 		UiBits.corner(fill, 9)
 		local count = UiBits.label(track, "0/9", 15, UDim2.fromScale(0.5, 0.5), 9)
-		UiBits.sticker(b, Config.Icons.gift, 58, UDim2.fromOffset(240, 36), 8)
+		-- UI v3: de zone-illustratie als achtergrond van de kaart, met een donkere verloop links voor de tekst
+		local banner = Config.Icons.zoneBanner and Config.Icons.zoneBanner[z.id]
+		if banner then
+			local img = UiBits.new("ImageLabel", {
+				Name = "Banner",
+				Image = banner,
+				ScaleType = Enum.ScaleType.Crop,
+				BackgroundTransparency = 1,
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.5),
+				Size = UDim2.new(1, -8, 1, -10),
+				ZIndex = 7,
+			}, b)
+			UiBits.corner(img, 12)
+			UiBits.new("UIGradient", {
+				Transparency = NumberSequence.new({
+					NumberSequenceKeypoint.new(0, 0.45),
+					NumberSequenceKeypoint.new(0.6, 0),
+					NumberSequenceKeypoint.new(1, 0),
+				}),
+				Color = ColorSequence.new(Color3.fromRGB(150, 150, 150), Color3.new(1, 1, 1)),
+			}, img)
+		else
+			UiBits.sticker(b, Config.Icons.gift, 58, UDim2.fromOffset(240, 36), 8)
+		end
 		local sel = UiBits.new("UIStroke", {
 			Name = "Sel",
 			Thickness = 5,
