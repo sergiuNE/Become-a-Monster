@@ -24,3 +24,4 @@ Thumbs.db
 
 # map-build output (wordt opnieuw gegenereerd)
 map/build/
+backups/

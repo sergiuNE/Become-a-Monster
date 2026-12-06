@@ -92,6 +92,18 @@ local function addPrompt(parent: Instance, zoneId: string)
 end
 
 function PotionService.init()
+	-- ketels op andere eilanden: part met tag "ZoneCauldron" en attribuut Zone
+	local CollectionService = game:GetService("CollectionService")
+	local function hook(c: Instance)
+		local zid = c:GetAttribute("Zone") :: string?
+		if zid and not c:FindFirstChild("BrewPrompt") then
+			addPrompt(c, zid)
+		end
+	end
+	for _, c in CollectionService:GetTagged("ZoneCauldron") do
+		hook(c)
+	end
+	CollectionService:GetInstanceAddedSignal("ZoneCauldron"):Connect(hook)
 	task.spawn(function()
 		local map = workspace:WaitForChild("PumpkinTown", 30)
 		local props = map and map:WaitForChild("Props", 30)

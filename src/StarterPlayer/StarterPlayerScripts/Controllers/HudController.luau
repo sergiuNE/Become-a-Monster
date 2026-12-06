@@ -491,20 +491,40 @@ function HudController.init()
 			end)
 		end
 		count.Text = fmt(target)
-		local nextZone = Config.Zones[2]
+		-- volgende eiland dat je nog niet hebt
+		local nextZone = nil
+		for _, z in Config.Zones do
+			if not player:GetAttribute("Zone_" .. z.id) and z.id ~= "PumpkinTown" then
+				nextZone = z
+				break
+			end
+		end
 		if nextZone then
 			local cur = math.min(target, nextZone.unlockPrice)
-			zoneText.Text = ("NEXT ZONE: %s  %s/%s"):format(
-				string.upper(pretty(nextZone.id)),
-				fmt(cur),
-				fmt(nextZone.unlockPrice)
-			)
+			local name = string.upper(pretty(nextZone.id))
+			if not nextZone.mapReady then
+				zoneText.Text = "MORE ISLANDS COMING SOON!"
+			elseif target >= nextZone.unlockPrice then
+				zoneText.Text = ("UNLOCK %s AT THE GATE!"):format(name)
+				-- eerste keer genoeg snoep: pijlen naar de poort
+				if not player:GetAttribute("GuideShown_" .. nextZone.id) then
+					player:SetAttribute("GuideShown_" .. nextZone.id, true)
+					player:SetAttribute("GuideZone", nextZone.id)
+				end
+			else
+				zoneText.Text = ("NEXT ISLAND: %s  %s/%s"):format(name, fmt(cur), fmt(nextZone.unlockPrice))
+			end
 			local frac = math.clamp(target / nextZone.unlockPrice, 0, 1)
 			TweenService:Create(fill, TweenInfo.new(0.3), { Size = UDim2.new(math.max(frac, 0.06), -8 * frac, 1, -8) })
 				:Play()
 		end
 	end
 	player:GetAttributeChangedSignal("Candy"):Connect(refreshCandy)
+	player.AttributeChanged:Connect(function(a)
+		if string.sub(a, 1, 5) == "Zone_" then
+			refreshCandy()
+		end
+	end)
 	refreshCandy()
 
 	local function refreshCard()

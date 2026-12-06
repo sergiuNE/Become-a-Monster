@@ -27,7 +27,7 @@ Config.Zones = {
 		potion = "PurplePotion",
 		potionPrice = 600,
 		bonus = 1.5,
-		mapReady = false,
+		mapReady = true, -- eiland noord van de hub (map/crystal_caves.luau), poort met slot bij de noordpoort
 	},
 	{
 		id = "SunnyDunes",
@@ -252,6 +252,7 @@ Config.Candy = {
 	extraAreas = {
 		{ x = -455, z = -110, radius = 170, chance = 0.2 }, -- jungle
 		{ x = -400, z = 255, radius = 130, chance = 0.12, minY = 48.5 }, -- moeras
+		{ x = 0, z = -540, radius = 170, chance = 0.15, minY = 52 }, -- Crystal Caves
 	},
 	-- eerste 30 seconden: altijd snoep vlak bij de spawn (TikTok-tip: meteen iets te doen)
 	spawnRing = { min = 5, radius = 25, dropRadius = { 8, 18 } },
@@ -650,6 +651,75 @@ Config.Creatures = {
 		color = Color3.fromRGB(125, 255, 46),
 		boss = true,
 		area = { x = -420, z = 270, radius = 40, minY = 47 }, -- hol in het moeras (zuidwest)
+	},
+	-- Crystal Caves (eiland noord): wilde wezens en twee bazen, alleen op dat eiland
+	EyeOrb = {
+		hp = 12,
+		candy = 25,
+		power = "Float",
+		tameable = true,
+		count = 5,
+		size = 4,
+		speed = 9,
+		color = Color3.fromRGB(176, 90, 255),
+		area = { x = 0, z = -540, radius = 160, minY = 52 },
+	},
+	GeodeCrawler = {
+		hp = 18,
+		candy = 35,
+		power = "Smash",
+		tameable = true,
+		count = 4,
+		size = 4.5,
+		speed = 11,
+		color = Color3.fromRGB(92, 232, 255),
+		area = { x = 0, z = -540, radius = 160, minY = 52 },
+	},
+	ShroomElder = {
+		hp = 15,
+		candy = 30,
+		power = "Bounce",
+		tameable = true,
+		count = 4,
+		size = 5,
+		speed = 7,
+		color = Color3.fromRGB(150, 80, 255),
+		area = { x = 0, z = -540, radius = 160, minY = 52 },
+	},
+	ChainWisp = {
+		hp = 10,
+		candy = 22,
+		power = "Float",
+		tameable = false,
+		count = 3,
+		size = 4,
+		speed = 12,
+		color = Color3.fromRGB(74, 232, 224),
+		area = { x = 0, z = -540, radius = 160, minY = 52 },
+	},
+	AncientGuardian = {
+		hp = 900,
+		candy = 4000,
+		power = "Smash",
+		tameable = false,
+		count = 1,
+		size = 26,
+		speed = 7,
+		color = Color3.fromRGB(63, 245, 255),
+		boss = true,
+		area = { x = 0, z = -560, radius = 40, minY = 52 },
+	},
+	VenomWidow = {
+		hp = 700,
+		candy = 3200,
+		power = "Bounce",
+		tameable = false,
+		count = 1,
+		size = 14,
+		speed = 9,
+		color = Color3.fromRGB(156, 255, 26),
+		boss = true,
+		area = { x = -90, z = -600, radius = 40, minY = 52 },
 	},
 }
 
