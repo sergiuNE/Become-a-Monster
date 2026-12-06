@@ -869,6 +869,8 @@ def build_split(name):
     return m
 
 
+exec(open(os.path.join(ROOT, "models", "v3", "zones.py"), encoding="utf-8").read())  # 45 zone-monsters
+
 if MON in BUILD:
     m = Parts()
     BUILD[MON](m)
