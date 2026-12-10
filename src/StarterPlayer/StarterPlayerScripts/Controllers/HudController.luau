@@ -1,7 +1,7 @@
 --!strict
 -- HUD volgens assets/ui/mockups/v2/hud.webp:
---   links : glanzende capsules met icoon dat uit de knop steekt (Shop, Monsters, Quests, Daily, Spin)
---   rechts: Invite, Codes, Top; rechtsboven een oranje tandwiel
+--   links : glanzende capsules met icoon dat uit de knop steekt (Quests, Daily, Gifts)
+--   rechts: Shop, Monsters, Spin; rechtsboven Invite, Codes, Top naast het oranje tandwiel
 --   boven : roze "NEXT ZONE"-balk + donkere snoepteller met groot snoepje en groene +
 --   linksonder: monsterkaart (portret in rarity-kader, naam, rarity, kracht)
 --   rechtsonder: grote BONK-knop (zwaard pakken + slaan; vooral voor telefoon)
@@ -137,33 +137,23 @@ function HudController.init()
 
 	-- ---------- links ----------
 	local menu = {
+		{ "Quests", Config.Icons.quests, PAL.tangerine, "FolkQuests", "QuestReady" },
+		{ "Daily", Config.Icons.daily, PAL.sky, "FolkDaily", "DailyReady" },
+		{ "Gifts", Config.Icons.playtime, PAL.mint, "FolkGifts", "GiftReady" },
+	}
+	-- rechts in het midden: de drie belangrijkste schermen
+	local mainMenu = {
 		{ "Shop", Config.Icons.shop, PAL.red2, "FolkShop", nil },
 		{ "Monsters", Config.Icons.book, PAL.violet, "FolkIndex", nil },
-		{ "Quests", Config.Icons.quests, PAL.tangerine, "FolkQuests", "QuestReady" },
-		{ "Daily", Config.Icons.gift, PAL.sky, "FolkDaily", "DailyReady" },
 		{ "Spin", Config.Icons.spin, PAL.sun, "FolkSpin", "SpinReady" },
-		{ "Gifts", Config.Icons.gift, PAL.mint, "FolkGifts", "GiftReady" },
 	}
 	local leftBtns: { TextButton } = {}
-	for i, m in menu do
-		local b = UiBits.gloss(
-			root,
-			"Btn" .. m[1],
-			UDim2.fromOffset(160, 175 + (i - 1) * 88),
-			270,
-			74,
-			m[3],
-			nil,
-			m[1],
-			36,
-			m[2],
-			96,
-			true
-		)
+	local mainBtns: { TextButton } = {}
+	local function menuButton(m, pos: UDim2): TextButton
+		local b = UiBits.gloss(root, "Btn" .. m[1], pos, 270, 74, m[3], nil, m[1], 36, m[2], 96, true)
 		b.Activated:Connect(function()
 			openScreen(m[4])
 		end)
-		leftBtns[i] = b
 		if m[1] == "Gifts" then
 			-- toont de tijd tot het volgende playtime-cadeau (RewardsController zet GiftTimer)
 			local lbl = b:FindFirstChild("Label", true) :: TextLabel?
@@ -177,6 +167,13 @@ function HudController.init()
 		if m[5] then
 			badge(b, m[5])
 		end
+		return b
+	end
+	for i, m in menu do
+		leftBtns[i] = menuButton(m, UDim2.fromOffset(160, 175 + (i - 1) * 88))
+	end
+	for i, m in mainMenu do
+		mainBtns[i] = menuButton(m, UDim2.new(1, -160, 0, 300 + (i - 1) * 88))
 	end
 
 	-- ---------- rechts ----------
@@ -221,7 +218,7 @@ function HudController.init()
 		local b = UiBits.gloss(
 			root,
 			"Btn" .. m[1],
-			UDim2.new(1, -140, 0, 300 + (i - 1) * 84),
+			UDim2.new(1, -186 - (#right - i) * 116, 0, 66),
 			230,
 			70,
 			m[3],
@@ -422,15 +419,17 @@ function HudController.init()
 	local bonkScale = new("UIScale", {}, bonkHolder)
 	relayout = function(h: number)
 		local compact = h < 760
-		-- links 3 kolommen x 2 rijen; rechts Invite en Codes naast het tandwiel, Top eronder,
+		-- compact: links Quests/Daily/Gifts op een rij, rechts Shop/Monsters/Spin onder elkaar,
 		-- zodat de hoek rechtsonder vrij is voor BONK en de springknop
 		for i, b in leftBtns do
-			local col, row = (i - 1) % 3, (i - 1) // 3
-			square(b, UDim2.fromOffset(70 + col * 116, 126 + row * 112), compact)
+			square(b, UDim2.fromOffset(70 + (i - 1) * 116, 126), compact)
 		end
-		local rightPos = { UDim2.new(1, -186, 0, 66), UDim2.new(1, -302, 0, 66), UDim2.new(1, -70, 0, 182) }
+		for i, b in mainBtns do
+			square(b, UDim2.new(1, -70, 0, 182 + (i - 1) * 112), compact)
+		end
+		-- Invite, Codes en Top staan altijd als vierkantjes naast het tandwiel
 		for i, b in rightBtns do
-			square(b, rightPos[i], compact)
+			square(b, UDim2.new(1, -186 - (#right - i) * 116, 0, 66), true)
 		end
 		-- op touch pakt BONK het zwaard; de Roblox-werkbalk is dan overbodig
 		pcall(function()

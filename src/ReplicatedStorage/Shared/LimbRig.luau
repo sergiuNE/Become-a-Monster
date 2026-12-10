@@ -32,8 +32,16 @@ end
 -- Scharnierpunt in wereldruimte.
 local function jointOf(part: BasePart, kind: string, body: BasePart): Vector3
 	local cf, sz = part.CFrame, part.Size
-	if kind == "Arm" or kind == "Leg" then
+	if kind == "Leg" then
 		return (cf * CFrame.new(0, sz.Y * 0.42, 0)).Position
+	end
+	if kind == "Arm" then
+		-- schouder: het punt van de arm dat het dichtst bij het lijf ligt (armen staan vaak schuin of opzij),
+		-- iets naar binnen zodat de arm niet om zijn eigen midden draait
+		local rel = cf:PointToObjectSpace(body.Position + Vector3.new(0, body.Size.Y * 0.25, 0))
+		local h = sz / 2
+		local p = Vector3.new(math.clamp(rel.X, -h.X, h.X), math.clamp(rel.Y, -h.Y, h.Y), math.clamp(rel.Z, -h.Z, h.Z))
+		return cf:PointToWorldSpace(p * 0.85)
 	end
 	if kind == "Jaw" then
 		return (cf * CFrame.new(0, sz.Y * 0.3, sz.Z * 0.4)).Position
