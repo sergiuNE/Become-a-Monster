@@ -369,6 +369,7 @@ Config.Icons = {
 	gift = "rbxassetid://133593238641308",
 	daily = "rbxassetid://86292762346711", -- FOLK kalender
 	playtime = "rbxassetid://140241324807492", -- FOLK gouden klok
+	home = "rbxassetid://85679553007773", -- FOLK blauw huis
 	quests = "rbxassetid://117883081335015",
 	spin = "rbxassetid://97139939010122",
 	codes = "rbxassetid://117606880269339",
@@ -759,6 +760,25 @@ Config.Pet = {
 Config.Tame = {
 	windowSeconds = 6, -- zo lang is een verslagen tembaar wezen duizelig en tembaar
 	petCandyBonus = 0.25, -- +25% snoep met een huisdier
+}
+
+-- Eigen huis: een zwevend eiland per speler, met wei (getemde dieren) en aquarium. Server beslist.
+Config.Home = {
+	price = 5000, -- snoep om het huis te kopen
+	freeAtMonsters = 10, -- of gratis zodra je zoveel verschillende monsters hebt
+	origin = Vector3.new(0, 300, 1500), -- midden van het eerste plot
+	spacing = 260,
+	columns = 4,
+	slots = 12,
+	farmMax = 6, -- zoveel getemde dieren lopen op je wei
+	petScale = 0.8,
+	candyRate = 0.5, -- per minuut: som van de snoep-waarde van je farmdieren x dit
+	tickSeconds = 60,
+	offlineMaxHours = 2, -- zo lang groeit snoep door als je weg bent
+	aquariumFish = { "ReefClownfish", "BlueTang", "Seahorse", "GoldenArowana", "EmberPuffer", "DragonKoi" },
+	fishSize = 3.5,
+	sharkSize = 7,
+	fallY = 150, -- lager dan dit bij je huis = terug naar het begin van je eiland
 }
 
 Config.Save = {

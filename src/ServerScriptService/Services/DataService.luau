@@ -36,10 +36,14 @@ export type Data = {
 	luckyBrews: number, -- Lucky Potions nog te gebruiken
 	xp: number, -- ervaring (zeemonsters verslaan)
 	skins: { [string]: boolean }, -- verdiende skins (bv. haaien)
+	home: boolean, -- eigen huis vrijgespeeld
+	homeLast: number, -- laatste farm-opbrengst (os.time), voor snoep terwijl je weg was
 }
 
 -- velden die gewoon 1-op-1 bewaard worden (naast candy/owned/... hieronder)
 local EXTRA = {
+	home = false,
+	homeLast = 0,
 	xp = 0,
 	skins = {},
 	goal = 1,
@@ -90,6 +94,8 @@ local function default(): Data
 		luckyBrews = 0,
 		xp = 0,
 		skins = {},
+		home = false,
+		homeLast = 0,
 	}
 end
 
@@ -164,6 +170,8 @@ local function save(player: Player): boolean
 				luckyBrews = d.luckyBrews,
 				xp = d.xp,
 				skins = d.skins,
+				home = d.home,
+				homeLast = d.homeLast,
 			}
 		end)
 	end)

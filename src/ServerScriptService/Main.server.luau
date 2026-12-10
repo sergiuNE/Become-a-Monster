@@ -19,6 +19,7 @@ local order = {
 	"GoalService",
 	"PassService",
 	"SeaMonsterService",
+	"HomeService",
 }
 for _, name in order do
 	local ok, err = pcall(function()
@@ -101,6 +102,15 @@ if game:GetService("RunService"):IsStudio() then
 			local from = t + Vector3.new(0, 1, 6)
 			hrp.CFrame = CFrame.lookAt(from, Vector3.new(t.X, from.Y, t.Z))
 			return m.Name
+		elseif cmd == "lockhome" then
+			-- Studio-test: huis weer op slot (koopscherm testen)
+			local d = DataService.get(p)
+			if d then
+				d.home = false
+			end
+			return "locked"
+		elseif cmd == "home" then
+			return require(Services.HomeService).request(p, (...) or "go")
 		elseif cmd == "state" then
 			local d = DataService.get(p)
 			return game:GetService("HttpService"):JSONEncode(d or {})

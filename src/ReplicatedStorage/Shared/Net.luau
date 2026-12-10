@@ -35,6 +35,8 @@ local NAMES = {
 	"RewardBurst", -- S->C ({ title, items }) groot beloningsscherm
 	"BuySword", -- C->S (swordId) koop dit zwaard met snoep, of trek het aan als je het al hebt
 	"BuyRobuxSword", -- C->S (swordId) vraag de Robux-aankoop van een premium zwaard
+	"HomeRequest", -- C->S (action) "go" = naar mijn huis, "buy" = huis kopen, "back" = terug naar de stad
+	"HomeState", -- S->C (info) { unlocked, price, have, need } voor het koopscherm
 }
 
 local Net = {}

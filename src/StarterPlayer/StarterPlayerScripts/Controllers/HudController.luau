@@ -1,6 +1,6 @@
 --!strict
 -- HUD volgens assets/ui/mockups/v2/hud.webp:
---   links : glanzende capsules met icoon dat uit de knop steekt (Quests, Daily, Gifts)
+--   links : glanzende capsules met icoon dat uit de knop steekt (Quests, Daily, Gifts, Home)
 --   rechts: Shop, Monsters, Spin; rechtsboven Invite, Codes, Top naast het oranje tandwiel
 --   boven : roze "NEXT ZONE"-balk + donkere snoepteller met groot snoepje en groene +
 --   linksonder: monsterkaart (portret in rarity-kader, naam, rarity, kracht)
@@ -14,6 +14,7 @@ local SocialService = game:GetService("SocialService")
 local TweenService = game:GetService("TweenService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Net = require(ReplicatedStorage.Shared.Net)
 local UiBits = require(ReplicatedStorage.Shared.UiBits)
 
 local player = Players.LocalPlayer
@@ -140,6 +141,7 @@ function HudController.init()
 		{ "Quests", Config.Icons.quests, PAL.tangerine, "FolkQuests", "QuestReady" },
 		{ "Daily", Config.Icons.daily, PAL.sky, "FolkDaily", "DailyReady" },
 		{ "Gifts", Config.Icons.playtime, PAL.mint, "FolkGifts", "GiftReady" },
+		{ "Home", Config.Icons.home, PAL.lime, "Home", nil },
 	}
 	-- rechts in het midden: de drie belangrijkste schermen
 	local mainMenu = {
@@ -152,8 +154,21 @@ function HudController.init()
 	local function menuButton(m, pos: UDim2): TextButton
 		local b = UiBits.gloss(root, "Btn" .. m[1], pos, 270, 74, m[3], nil, m[1], 36, m[2], 96, true)
 		b.Activated:Connect(function()
-			openScreen(m[4])
+			if m[4] == "Home" then
+				-- bij je huis: terug naar de stad; anders naar je huis (of het koopscherm)
+				Net.get("HomeRequest"):FireServer(if player:GetAttribute("AtHome") then "back" else "go")
+			else
+				openScreen(m[4])
+			end
 		end)
+		if m[4] == "Home" then
+			local lbl = b:FindFirstChild("Label", true) :: TextLabel?
+			player:GetAttributeChangedSignal("AtHome"):Connect(function()
+				if lbl then
+					lbl.Text = if player:GetAttribute("AtHome") then "Town" else "Home"
+				end
+			end)
+		end
 		if m[1] == "Gifts" then
 			-- toont de tijd tot het volgende playtime-cadeau (RewardsController zet GiftTimer)
 			local lbl = b:FindFirstChild("Label", true) :: TextLabel?
