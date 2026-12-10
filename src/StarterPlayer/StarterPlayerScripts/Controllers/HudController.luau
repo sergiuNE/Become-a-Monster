@@ -269,6 +269,18 @@ function HudController.init()
 		openScreen("FolkShop")
 	end)
 
+	-- level-badge links van de snoeppil (XP van zeemonsters)
+	local lvBadge = UiBits.gloss(top, "LevelBadge", UDim2.fromOffset(62, 96), 92, 84, UiBits.PAL.purple, 24, "Lv 1", 38)
+	local lvText = lvBadge:FindFirstChildWhichIsA("TextLabel", true)
+	local function refreshLevel()
+		local lv = (player:GetAttribute("Level") :: number?) or 1
+		if lvText then
+			lvText.Text = "Lv " .. lv
+		end
+	end
+	refreshLevel()
+	player:GetAttributeChangedSignal("Level"):Connect(refreshLevel)
+
 	-- ---------- linksonder: monsterkaart ----------
 	local card = UiBits.dark(root, "MonsterCard", UDim2.new(0, 22, 1, -170), UDim2.fromOffset(430, 150), 3, 0.2)
 	local frame = new("Frame", {
@@ -470,7 +482,6 @@ function HudController.init()
 				o.Rotation = math.sin(t * 1.6 + i * 1.3) * 5
 			end
 		end
-		wrap.Rotation = math.sin(t * 1.4) * 4
 	end)
 
 	-- ---------- gedrag ----------

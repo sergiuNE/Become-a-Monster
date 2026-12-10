@@ -25,3 +25,6 @@ Thumbs.db
 # map-build output (wordt opnieuw gegenereerd)
 map/build/
 backups/
+assets/external/
+vault/LihFolk/
+src/ReplicatedStorage/FishKit/

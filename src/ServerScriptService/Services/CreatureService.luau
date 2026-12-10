@@ -546,8 +546,17 @@ function CreatureService.swing(player: Player): number
 			c.nextWander = now + 1.5
 		end
 	end
+	-- andere doelen (zeemonsters) delen dezelfde zwaai, cooldown en schade
+	for _, fn in CreatureService.extraTargets do
+		local ok, n = pcall(fn, player, hrp, look, dmg)
+		if ok and type(n) == "number" then
+			hits += n
+		end
+	end
 	return hits
 end
+
+CreatureService.extraTargets = {} :: { (Player, BasePart, Vector3, number) -> number }
 
 -- Dichtstbijzijnde levende wezen (voor de tutorialpijl en tests).
 function CreatureService.nearest(pos: Vector3): Model?

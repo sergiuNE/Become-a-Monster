@@ -37,3 +37,8 @@ Vraag Sergiu altijd op het einde van een werksessie of je een handoff mag maken.
 ## Git
 - `git -C <map>`, branches nooit verwijderen.
 - Commits in het Engels, kort, zonder AI-vermelding.
+
+## LihFolk (kennis en assets)
+- Vault: `vault/LihFolk/` (niet in git, licentie). Zoeken: `python "vault/LihFolk/_tools/vault.py" "<vraag>"` voor Roblox-limieten, API's, worldbuilding en performance.
+- Plugin `lihfolk@lihfolk` staat geïnstalleerd (Claude Code).
+- Assets (niet in git): `assets/external/LihFolk_FishPack` (34 vissen, rigged, met Roblox-animatiescripts) en `assets/external/roblox-map-builder` (map-skill, niet herverdelen).

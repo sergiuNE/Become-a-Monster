@@ -415,18 +415,18 @@ Config.Icons = {
 		SandStinger = "rbxassetid://120022842242181",
 		SunHawk = "rbxassetid://78358624446660",
 		BoneDrake = "rbxassetid://83810021837735",
-		Slimey = "rbxassetid://80268162571342",
+		Slimey = "rbxassetid://82170974605257",
 		CactusGolem = "rbxassetid://76517189138459",
 		EyeOrb = "rbxassetid://72668372735177",
 		Bony = "rbxassetid://77542370934878",
 		PumpkinKing = "rbxassetid://87116122974687",
 		Shardback = "rbxassetid://126809826885109",
-		PumpkinPal = "rbxassetid://86694019413230",
+		PumpkinPal = "rbxassetid://81066608386732",
 		CrystalOrbit = "rbxassetid://97329338703374",
 		GeodeCrawler = "rbxassetid://132601151439886",
 		ChainWisp = "rbxassetid://112512799958940",
 		SandWorm = "rbxassetid://116427457787608",
-		LittleWitch = "rbxassetid://79657638327109",
+		LittleWitch = "rbxassetid://136237090525308",
 		Frankie = "rbxassetid://104097753328543",
 		MiniMummy = "rbxassetid://82364977960128",
 		RuneGolem = "rbxassetid://112829315097904",
@@ -434,7 +434,7 @@ Config.Icons = {
 		Mimic = "rbxassetid://97477951467386",
 		DuneSerpent = "rbxassetid://118175103099498",
 		CaravanCamel = "rbxassetid://115182278006477",
-		Ghosty = "rbxassetid://83428868160192",
+		Ghosty = "rbxassetid://129374913222676",
 		GlassWing = "rbxassetid://136018601011285",
 		ShroomElder = "rbxassetid://113021847896921",
 		FlameStag = "rbxassetid://124234370694622",
@@ -875,5 +875,84 @@ Config.Passes = {
 	},
 }
 Config.LuckyPotion = { robux = 25, productId = 0, rolls = 3 } -- volgende drankje: 3 keer rollen, de zeldzaamste telt
+
+-- Zeeleven (alleen client, cosmetisch). Vissen zwemmen rondjes in diep water rond de eilanden.
+Config.SeaLife = {
+	waterY = 48, -- wateroppervlak
+	minDepth = 10, -- alleen waar de bodem minstens zo diep ligt
+	swimDepth = { 2, 5 }, -- studs onder het oppervlak
+	bounds = { minX = -760, maxX = 290, minZ = -780, maxZ = 470 },
+	animDistance = 220, -- verder weg: niet animeren (performance)
+	hideDistance = 420, -- verder weg: helemaal verbergen
+	-- naam = { aantal, lengte in studs (de vis wordt daarop geschaald), snelheid studs/s }
+	fish = {
+		ReefClownfish = { 10, 2.4, 5 },
+		BlueTang = { 10, 2.6, 6 },
+		Seahorse = { 5, 2.2, 1.5 },
+		EmberPuffer = { 4, 3, 3 },
+		FlyingFish = { 5, 3.5, 9 },
+		GoldenArowana = { 4, 6, 6 },
+		DragonKoi = { 3, 8, 4 },
+		Stingray = { 4, 9, 4 },
+		CrystalManta = { 2, 20, 5 },
+		WhaleShark = { 1, 40, 4 },
+	},
+}
+
+-- Ervaring en levels (zeemonsters verslaan geeft XP).
+Config.Xp = { base = 100, growth = 1.3, maxLevel = 99 }
+
+-- Zeemonsters: haaien in het water rond de eilanden. Verslaan = snoep + XP, met een kans op hun skin.
+-- Verslaan, niet vermoorden: sterretjes, poef, en ze komen later terug.
+Config.SeaMonsters = {
+	surfaceY = 46, -- hoogte waarop ze zwemmen (water = 48), zodat zwemmende spelers ze kunnen raken
+	maxDistance = 330, -- alleen zwemrondjes zo dicht bij het midden (bereikbaar vanaf de eilanden)
+	respawnSeconds = 40,
+	fleeSeconds = 2.5,
+	fleeMult = 2.2,
+	kinds = {
+		Hammerhead = {
+			hp = 45,
+			candy = 110,
+			xp = 30,
+			skinChance = 0.2,
+			count = 3,
+			length = 12,
+			speed = 8,
+			color = Color3.fromRGB(120, 150, 175),
+		},
+		GreatWhite = {
+			hp = 60,
+			candy = 150,
+			xp = 40,
+			skinChance = 0.15,
+			count = 3,
+			length = 14,
+			speed = 8,
+			color = Color3.fromRGB(150, 170, 190),
+		},
+		TigerShark = {
+			hp = 80,
+			candy = 200,
+			xp = 55,
+			skinChance = 0.12,
+			count = 2,
+			length = 16,
+			speed = 7,
+			color = Color3.fromRGB(150, 130, 95),
+		},
+		Megalodon = {
+			hp = 600,
+			candy = 2000,
+			xp = 400,
+			skinChance = 0.05,
+			count = 1,
+			length = 36,
+			speed = 5,
+			color = Color3.fromRGB(90, 105, 125),
+			boss = true,
+		},
+	},
+}
 
 return Config

@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
+local Levels = require(ReplicatedStorage.Shared.Levels)
 
 export type Data = {
 	candy: number,
@@ -33,10 +34,14 @@ export type Data = {
 	goal: number, -- index in Config.Goals (volgend doel)
 	starter: boolean, -- Starter Pack al gekregen
 	luckyBrews: number, -- Lucky Potions nog te gebruiken
+	xp: number, -- ervaring (zeemonsters verslaan)
+	skins: { [string]: boolean }, -- verdiende skins (bv. haaien)
 }
 
 -- velden die gewoon 1-op-1 bewaard worden (naast candy/owned/... hieronder)
 local EXTRA = {
+	xp = 0,
+	skins = {},
 	goal = 1,
 	starter = false,
 	luckyBrews = 0,
@@ -83,6 +88,8 @@ local function default(): Data
 		goal = 1,
 		starter = false,
 		luckyBrews = 0,
+		xp = 0,
+		skins = {},
 	}
 end
 
@@ -155,6 +162,8 @@ local function save(player: Player): boolean
 				goal = d.goal,
 				starter = d.starter,
 				luckyBrews = d.luckyBrews,
+				xp = d.xp,
+				skins = d.skins,
 			}
 		end)
 	end)
@@ -191,6 +200,8 @@ function DataService.sync(player: Player)
 			serverTime = os.time(),
 		})
 		player:SetAttribute("Candy", d.candy)
+		player:SetAttribute("XP", d.xp)
+		player:SetAttribute("Level", Levels.levelFor(d.xp))
 	end
 end
 
@@ -207,6 +218,20 @@ function DataService.bump(player: Player, stat: string, n: number?)
 	end
 	d.stats[stat] = (d.stats[stat] or 0) + (n or 1)
 	d.today[stat] = (d.today[stat] or 0) + (n or 1)
+end
+
+-- Ervaring erbij; zet XP en Level als attribuut (HUD leest ze). Geeft true terug bij een level-up.
+function DataService.addXp(player: Player, amount: number): boolean
+	local d = profiles[player]
+	if not d then
+		return false
+	end
+	local before = Levels.levelFor(d.xp)
+	d.xp += math.max(0, math.floor(amount))
+	local after = Levels.levelFor(d.xp)
+	player:SetAttribute("XP", d.xp)
+	player:SetAttribute("Level", after)
+	return after > before
 end
 
 function DataService.addCandy(player: Player, amount: number)

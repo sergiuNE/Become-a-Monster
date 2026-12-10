@@ -324,7 +324,7 @@ function CreatureAnimController.init()
 			local roll = e.roll
 			if e.flyer then
 				-- fladderen: dobberen op het ritme van de vleugels, in bochten overhellen, voorover bij vliegen
-				y = s * 0.35 + math.sin(now * 5 + e.seed) * s * 0.12
+				y = s * 1.1 + math.sin(now * 5 + e.seed) * s * 0.18
 				waddle = math.sin(now * 11 + e.seed) * 0.06
 				roll = math.clamp(e.yawVel * 0.18, -0.5, 0.5)
 				pitch = -0.25 * e.w

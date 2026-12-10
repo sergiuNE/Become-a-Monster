@@ -156,11 +156,58 @@ function MonsterService.boost(player: Player, power: string, seconds: number)
 	end)
 end
 
+-- ---------- mensachtige monsters: een echt geriggede R15-avatar (ServerStorage.Avatars[naam]) ----------
+-- Die wordt je karakter: de Roblox-loopanimaties laten armen en benen natuurlijk bewegen en je zwaard zit
+-- gewoon in de hand. Andere monsters (dieren) blijven het model-op-je-avatar (Monsters-map, LimbRig).
+local function avatarFor(name: string): Model?
+	local lib = ServerStorage:FindFirstChild("Avatars")
+	local av = lib and lib:FindFirstChild(name)
+	return if av and av:IsA("Model") and av:FindFirstChildOfClass("Humanoid") then av else nil
+end
+
+local function swapToAvatar(player: Player, char: Model, av: Model, name: string)
+	local hrp = char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local new = av:Clone()
+	new.Name = player.Name
+	new:SetAttribute("AvatarMorph", name)
+	local hum = new:FindFirstChildOfClass("Humanoid") :: Humanoid
+	hum.DisplayName = player.DisplayName
+	if not hum:FindFirstChildOfClass("Animator") then
+		Instance.new("Animator").Parent = hum
+	end
+	local animate = char:FindFirstChild("Animate")
+	if animate and not new:FindFirstChild("Animate") then
+		animate:Clone().Parent = new
+	end
+	for _, d in new:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.Anchored = false
+		end
+	end
+	if hrp then
+		new:PivotTo(hrp.CFrame + Vector3.new(0, 1, 0))
+	end
+	player.Character = new
+	new.Parent = workspace
+	char:Destroy()
+end
+
 local function applyMorph(player: Player, char: Model, name: string)
 	local def = Config.Monsters[name]
 	local hum = char:FindFirstChildOfClass("Humanoid")
 	local hrp = char:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if not def or not hum or not hrp then
+		return
+	end
+	local current = char:GetAttribute("AvatarMorph") :: string?
+	local av = avatarFor(name)
+	if av and current ~= name then
+		-- wordt je echte karakter; CharacterAdded komt terug hier met AvatarMorph = name
+		swapToAvatar(player, char, av, name)
+		return
+	elseif current and current ~= name then
+		-- van een avatar-monster naar iets anders: eerst je gewone avatar terug
+		player:LoadCharacter()
 		return
 	end
 	clearMorph(char)
@@ -170,7 +217,7 @@ local function applyMorph(player: Player, char: Model, name: string)
 	folder.Parent = char
 
 	local lib = ServerStorage:FindFirstChild("Monsters")
-	local model = lib and lib:FindFirstChild(name)
+	local model = if current == name then nil else lib and lib:FindFirstChild(name)
 	local meshes = {}
 	local height = 0
 	if model then
@@ -234,7 +281,7 @@ local function applyMorph(player: Player, char: Model, name: string)
 		if bodyClone then
 			LimbRig.rig(folder, bodyClone)
 		end
-	else
+	elseif current ~= name then
 		local hl = Instance.new("Highlight")
 		hl.Name = "MonsterGlow"
 		hl.FillColor = rarity.color
@@ -284,7 +331,7 @@ end
 
 function MonsterService.refreshSword(char: Model)
 	local morph = char:FindFirstChild(MORPH)
-	local old = morph and morph:FindFirstChild("MorphSword")
+	local old = (morph or char):FindFirstChild("MorphSword")
 	if old then
 		old:Destroy()
 	end
@@ -293,6 +340,63 @@ function MonsterService.refreshSword(char: Model)
 		return
 	end
 	local handle = tool:FindFirstChild("Handle") :: BasePart?
+	-- geriggede avatar (bv. Little Witch): kopie op schaal in de echte RightHand, zelfde greep als RightGrip
+	if char:GetAttribute("AvatarMorph") ~= nil then
+		local hand = char:FindFirstChild("RightHand") :: BasePart?
+		local head = char:FindFirstChild("Head") :: BasePart?
+		local foot = char:FindFirstChild("RightFoot") :: BasePart?
+		local grip = hand and hand:FindFirstChild("RightGrip") :: Motor6D?
+		if not (hand and head and foot and grip and handle) then
+			setToolHidden(tool, false)
+			return
+		end
+		local h = (head.Position.Y + head.Size.Y / 2) - (foot.Position.Y - foot.Size.Y / 2)
+		local C = Config.MonsterSword
+		local scale = math.clamp(h / C.baseHeight, C.minScale, C.maxScale)
+		local m = Instance.new("Model")
+		m.Name = "MorphSword"
+		for _, d in tool:GetDescendants() do
+			if d:IsA("BasePart") then
+				local c = d:Clone()
+				c:ClearAllChildren()
+				for _, k in d:GetChildren() do
+					if k:IsA("DataModelMesh") or k:IsA("SurfaceAppearance") or k:IsA("Decal") or k:IsA("Texture") then
+						k:Clone().Parent = c
+					end
+				end
+				c.Transparency = (d:GetAttribute("OrigT") :: number?) or d.Transparency
+				c.Anchored = false
+				c.CanCollide = false
+				c.CanQuery = false
+				c.CanTouch = false
+				c.Massless = true
+				c.Parent = m
+				if d == handle then
+					m.PrimaryPart = c
+				end
+			end
+		end
+		if not m.PrimaryPart then
+			m:Destroy()
+			return
+		end
+		m:ScaleTo(scale)
+		local c1 = grip.C1
+		c1 = (c1 - c1.Position) + c1.Position * scale
+		local primary = m.PrimaryPart :: BasePart
+		m:PivotTo(hand.CFrame * grip.C0 * c1:Inverse() * primary.CFrame:ToObjectSpace(m:GetPivot()))
+		for _, d in m:GetDescendants() do
+			if d:IsA("BasePart") then
+				local w = Instance.new("WeldConstraint")
+				w.Part0 = hand
+				w.Part1 = d
+				w.Parent = d
+			end
+		end
+		m.Parent = char
+		setToolHidden(tool, true)
+		return
+	end
 	local arm, body = nil, nil
 	if morph then
 		for _, d in morph:GetChildren() do
@@ -374,7 +478,12 @@ end
 local function hookSword(char: Model)
 	char.ChildAdded:Connect(function(c)
 		if c:IsA("Tool") then
-			task.wait() -- laat RightGrip eerst ontstaan
+			-- laat RightGrip eerst ontstaan (bij een avatar-morph duurt dat soms een paar frames)
+			local hand = char:FindFirstChild("RightHand")
+			local t0 = os.clock()
+			repeat
+				task.wait()
+			until not hand or hand:FindFirstChild("RightGrip") or os.clock() - t0 > 1
 			pcall(MonsterService.refreshSword, char)
 		end
 	end)
@@ -382,7 +491,7 @@ local function hookSword(char: Model)
 		if c:IsA("Tool") then
 			setToolHidden(c, false)
 			local morph = char:FindFirstChild(MORPH)
-			local old = morph and morph:FindFirstChild("MorphSword")
+			local old = (morph or char):FindFirstChild("MorphSword")
 			if old then
 				old:Destroy()
 			end

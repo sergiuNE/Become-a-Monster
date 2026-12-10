@@ -15,6 +15,7 @@ for _, name in
 		"WeatherController",
 		"GoalController",
 		"ZoneGateController",
+		"SeaLifeController",
 	}
 do
 	task.spawn(function()
