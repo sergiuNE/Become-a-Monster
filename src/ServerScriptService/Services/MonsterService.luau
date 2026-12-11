@@ -7,6 +7,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 
+local Aura = require(ReplicatedStorage.Shared.Aura)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
 local LimbRig = require(ReplicatedStorage.Shared.LimbRig)
@@ -315,6 +316,12 @@ local function applyMorph(player: Player, char: Model, name: string)
 		end
 	end
 
+	-- zeldzame monsters: fonkels en gloed rond je personage (Epic, Legendary, Mythic)
+	if def.rarity == "Epic" or def.rarity == "Legendary" or def.rarity == "Mythic" then
+		Aura.apply(hrp, def.rarity, rarity.color, height)
+	else
+		Aura.clear(hrp)
+	end
 	player:SetAttribute("Monster", name)
 	player:SetAttribute("CandyBonus", rarity.bonus * zoneBonus(def.zone))
 	setPower(player, hum, def.power)

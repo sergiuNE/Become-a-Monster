@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
 
+local Aura = require(ReplicatedStorage.Shared.Aura)
 local Config = require(ReplicatedStorage.Shared.Config)
 local LimbRig = require(ReplicatedStorage.Shared.LimbRig)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -321,6 +322,13 @@ local function spawnOne(kind: string)
 	healthBar(model, def)
 	model:SetAttribute("Kind", kind)
 	model:SetAttribute("HpFraction", 1)
+	-- bazen: gouden fonkels en gloed (reel-look), zodat je ze van ver ziet
+	if def.boss then
+		local hb = model:FindFirstChild("Hitbox")
+		if hb and hb:IsA("BasePart") then
+			Aura.apply(hb, "boss", def.color, s)
+		end
+	end
 	CollectionService:AddTag(model, "Creature")
 	if
 		workspace:GetAttribute("Weather") == "Fog"
