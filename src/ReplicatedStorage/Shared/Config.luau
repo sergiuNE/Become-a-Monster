@@ -1256,7 +1256,8 @@ Config.Home = {
 	offlineMaxHours = 2, -- zo lang groeit snoep door als je weg bent
 	aquariumFish = { "ReefClownfish", "BlueTang", "Seahorse", "GoldenArowana", "EmberPuffer", "DragonKoi" },
 	fishSize = 3.5,
-	sharkSize = 7,
+	sharkSize = 9,
+	aquariumMax = 10, -- zoveel vissen en haaien passen in je aquarium
 	fallY = 150, -- lager dan dit bij je huis = terug naar het begin van je eiland
 }
 

@@ -146,77 +146,138 @@ local function refreshShop()
 	end
 end
 
--- ---------- My Animals: welke dieren lopen op je wei ----------
-local animalPanel: ScrollingFrame
-local animalTitle: TextLabel
-local farmInfo: any = { candidates = {}, animals = {}, max = 0 }
+-- ---------- My Animals (eigen hutje): wei links, aquarium rechts ----------
+local farmInfo: any = { candidates = {}, animals = {}, max = 0, fishCandidates = {}, fish = {}, fishMax = 0 }
+local panels: { [string]: { grid: ScrollingFrame, title: TextLabel } } = {}
 
 local function pretty(id: string): string
 	return (id:gsub("(%l)(%u)", "%1 %2"))
 end
 
-local function refreshAnimals()
-	if not animalPanel then
+-- 3D-voorbeeld van een vis (SeaLife staat in ReplicatedStorage); anders een icoon
+local function fishArt(card: Frame, name: string, cw: number)
+	local lib = ReplicatedStorage:FindFirstChild("SeaLife")
+	local src = lib and lib:FindFirstChild(name)
+	if src and src:IsA("Model") then
+		local vp = UiBits.new("ViewportFrame", {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromOffset(cw / 2, 56),
+			Size = UDim2.fromOffset(110, 90),
+			BackgroundTransparency = 1,
+			ZIndex = 6,
+		}, card)
+		local m = src:Clone()
+		m.Parent = vp
+		-- alleen zichtbare delen meten: de onzichtbare root kan ver van de vis staan
+		local lo, hi = Vector3.one * math.huge, -Vector3.one * math.huge
+		for _, part in m:GetDescendants() do
+			if part:IsA("BasePart") and part.Transparency < 1 then
+				lo = lo:Min(part.Position - part.Size / 2)
+				hi = hi:Max(part.Position + part.Size / 2)
+			end
+		end
+		if lo.X == math.huge then
+			return
+		end
+		local center, size = (lo + hi) / 2, hi - lo
+		local cam = Instance.new("Camera")
+		cam.FieldOfView = 40
+		local dist = math.max(size.X, size.Y, size.Z) * 1.6
+		cam.CFrame = CFrame.lookAt(center + Vector3.new(dist * 0.5, dist * 0.15, dist), center)
+		cam.Parent = vp
+		vp.CurrentCamera = cam
+	else
+		local icon = (Config.Icons.portraits and Config.Icons.portraits[name]) or Config.Icons.paw
+		UiBits.sticker(card, icon, 88, UDim2.fromOffset(cw / 2, 56), 6)
+	end
+end
+
+-- vult een raster met kaartjes: Add (groen) of Remove (rood)
+local function fillGrid(
+	key: string,
+	names: { string },
+	on: { [string]: boolean },
+	art: (Frame, string, number) -> (),
+	addAct: string,
+	removeAct: string,
+	empty: string
+)
+	local p = panels[key]
+	if not p then
 		return
 	end
-	for _, c in animalPanel:GetChildren() do
+	for _, c in p.grid:GetChildren() do
 		if c:IsA("Frame") then
 			c:Destroy()
 		end
 	end
-	local on = {}
-	for _, k in farmInfo.animals do
-		on[k] = true
-	end
-	animalTitle.Text = ("MY ANIMALS %d/%d"):format(#farmInfo.animals, farmInfo.max)
 	local cols, cw, ch = 3, 150, 176
-	for i, kind in farmInfo.candidates do
+	for i, name in names do
 		local col, row = (i - 1) % cols, (i - 1) // cols
 		local card = UiBits.card(
-			animalPanel,
-			"A" .. kind,
+			p.grid,
+			"A" .. name,
 			UDim2.fromOffset(8 + col * (cw + 12), 8 + row * (ch + 12)),
 			UDim2.fromOffset(cw, ch),
-			if on[kind] then PAL.lime else PAL.blue,
+			if on[name] then PAL.lime else PAL.blue,
 			4
 		)
-		local portrait = Config.Icons.portraits and Config.Icons.portraits[kind]
-		UiBits.sticker(card, portrait or Config.Icons.paw, 88, UDim2.fromOffset(cw / 2, 56), 6)
-		local name = UiBits.label(card, string.upper(pretty(kind)), 15, UDim2.fromOffset(cw / 2, 110), 7)
-		name.AnchorPoint = Vector2.new(0.5, 0.5)
+		art(card, name, cw)
+		local label = UiBits.label(card, string.upper(pretty(name)), 15, UDim2.fromOffset(cw / 2, 110), 7)
+		label.AnchorPoint = Vector2.new(0.5, 0.5)
 		local btn = UiBits.gloss(
 			card,
 			"Toggle",
 			UDim2.fromOffset(cw / 2, 146),
 			120,
 			40,
-			if on[kind] then PAL.red else PAL.lime,
+			if on[name] then PAL.red else PAL.lime,
 			12,
-			if on[kind] then "REMOVE" else "ADD",
+			if on[name] then "REMOVE" else "ADD",
 			20
 		)
 		btn.Activated:Connect(function()
-			Net.get("FarmAction"):FireServer(if on[kind] then "remove" else "add", kind)
+			Net.get("FarmAction"):FireServer(if on[name] then removeAct else addAct, name)
 		end)
 	end
-	local nRows = math.ceil(#farmInfo.candidates / cols)
-	animalPanel.CanvasSize = UDim2.fromOffset(0, 16 + nRows * (ch + 12))
-	if #farmInfo.candidates == 0 then
-		local hint =
-			UiBits.label(animalPanel, "BONK OR TAME ANIMALS\nTO ADD THEM HERE!", 22, UDim2.fromScale(0.5, 0.3), 7)
+	p.grid.CanvasSize = UDim2.fromOffset(0, 16 + math.ceil(#names / cols) * (ch + 12))
+	if #names == 0 then
+		local holder = UiBits.new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1) }, p.grid)
+		local hint = UiBits.label(holder, empty, 22, UDim2.fromScale(0.5, 0.3), 7)
 		hint.AnchorPoint = Vector2.new(0.5, 0.5)
-		local holder = Instance.new("Frame")
-		holder.BackgroundTransparency = 1
-		holder.Parent = animalPanel
-		hint.Parent = holder
-		holder.Size = UDim2.fromScale(1, 1)
 	end
+end
+
+local function refreshAnimals()
+	if not panels.farm then
+		return
+	end
+	local on = {}
+	for _, k in farmInfo.animals do
+		on[k] = true
+	end
+	panels.farm.title.Text = ("FARM  %d/%d"):format(#farmInfo.animals, farmInfo.max)
+	fillGrid("farm", farmInfo.candidates, on, function(card, name, cw)
+		local portrait = Config.Icons.portraits and Config.Icons.portraits[name]
+		UiBits.sticker(card, portrait or Config.Icons.paw, 88, UDim2.fromOffset(cw / 2, 56), 6)
+	end, "add", "remove", "BONK OR TAME ANIMALS\nTO ADD THEM HERE!")
+
+	local fishOn = {}
+	for _, k in farmInfo.fish do
+		fishOn[k] = true
+	end
+	local names = {}
+	for _, e in farmInfo.fishCandidates do
+		table.insert(names, e.name)
+	end
+	panels.fish.title.Text = ("AQUARIUM  %d/%d"):format(#farmInfo.fish, farmInfo.fishMax)
+	fillGrid("fish", names, fishOn, fishArt, "fishadd", "fishremove", "DEFEAT SHARKS IN THE SEA\nTO ADD THEM HERE!")
 end
 
 local function buildShop(pg: Instance): ScreenGui
 	local list = Config.Farm.shop
-	local h = math.max(90 + #list * 104, 560)
-	local gui, win, close = UiBits.window2(pg, "FolkFarmShop", 1160, h, "Farm Shop", Config.Icons.paw, true)
+	local h = 90 + #list * 104
+	local gui, win, close = UiBits.window2(pg, "FolkFarmShop", 640, h, "Farm Shop", Config.Icons.paw, true)
 	close.Activated:Connect(function()
 		M.show(gui, false)
 	end)
@@ -237,22 +298,35 @@ local function buildShop(pg: Instance): ScreenGui
 		end)
 		rows[item.id] = { lv = lv, btn = btn }
 	end
-	-- rechts: My Animals
-	animalTitle = UiBits.label(win, "MY ANIMALS", 30, UDim2.fromOffset(890, 70), 7, Color3.fromHex("241A3A"))
-	animalTitle.AnchorPoint = Vector2.new(0.5, 0.5)
-	animalPanel = UiBits.new("ScrollingFrame", {
-		Name = "Animals",
-		Position = UDim2.fromOffset(640, 96),
-		Size = UDim2.fromOffset(500, h - 120),
-		BackgroundColor3 = Color3.fromHex("241A3A"),
-		BackgroundTransparency = 0.85,
-		BorderSizePixel = 0,
-		ScrollBarThickness = 10,
-		CanvasSize = UDim2.fromOffset(0, 0),
-		ZIndex = 4,
-	}, win)
-	UiBits.corner(animalPanel, 16)
 	refreshShop()
+	return gui
+end
+
+local function buildAnimals(pg: Instance): ScreenGui
+	local W, H = 1100, 620
+	local gui, win, close = UiBits.window2(pg, "FolkAnimals", W, H, "My Animals", Config.Icons.paw, true)
+	close.Activated:Connect(function()
+		M.show(gui, false)
+	end)
+	for idx, key in { "farm", "fish" } do
+		local x = 24 + (idx - 1) * 536
+		-- witte titel met zwarte rand (leesbaar op het donkere venster)
+		local title = UiBits.label(win, "", 30, UDim2.fromOffset(x + 250, 74), 7)
+		title.AnchorPoint = Vector2.new(0.5, 0.5)
+		local grid = UiBits.new("ScrollingFrame", {
+			Name = "Grid_" .. key,
+			Position = UDim2.fromOffset(x, 100),
+			Size = UDim2.fromOffset(510, H - 124),
+			BackgroundColor3 = Color3.fromHex("FFFFFF"),
+			BackgroundTransparency = 0.9,
+			BorderSizePixel = 0,
+			ScrollBarThickness = 10,
+			CanvasSize = UDim2.fromOffset(0, 0),
+			ZIndex = 4,
+		}, win)
+		UiBits.corner(grid, 16)
+		panels[key] = { grid = grid, title = title }
+	end
 	refreshAnimals()
 	return gui
 end
@@ -260,12 +334,16 @@ end
 function FarmController.init()
 	local pg = player:WaitForChild("PlayerGui")
 	local shop = buildShop(pg)
+	local animals = buildAnimals(pg)
 	Net.get("FarmState").OnClientEvent:Connect(function(s: any)
 		if type(s) == "table" and type(s.levels) == "table" then
 			levels = s.levels
 			farmInfo.candidates = s.candidates or {}
 			farmInfo.animals = s.animals or {}
 			farmInfo.max = s.max or 0
+			farmInfo.fishCandidates = s.fishCandidates or {}
+			farmInfo.fish = s.fish or {}
+			farmInfo.fishMax = s.fishMax or 0
 			refreshShop()
 			refreshAnimals()
 		end
@@ -279,6 +357,7 @@ function FarmController.init()
 	end
 	if ui.register then
 		ui.register("FolkFarmShop", shop)
+		ui.register("FolkAnimals", animals)
 	end
 
 	-- streaming: dieren en het kraampje kunnen later laden, dus elke seconde kijken
@@ -295,6 +374,25 @@ function FarmController.init()
 		local homes = workspace:FindFirstChild("Homes")
 		local mine = homes and homes:FindFirstChild("Home_" .. player.UserId)
 		local stall = mine and mine:FindFirstChild("FarmShopStall", true)
+		-- tweede kraampje: My Animals (wei en aquarium kiezen)
+		local hut = mine and mine:FindFirstChild("AnimalsHut", true)
+		if hut and hut:IsA("BasePart") and not stallDone[hut] then
+			stallDone[hut] = true
+			local hp = Instance.new("ProximityPrompt")
+			hp.ActionText = "My Animals"
+			hp.KeyboardKeyCode = Enum.KeyCode.E
+			hp.GamepadKeyCode = Enum.KeyCode.ButtonX
+			hp.MaxActivationDistance = 22
+			hp.RequiresLineOfSight = false
+			hp.Parent = hut
+			-- lihfolk-ignore: connect-in-loop (eenmalig per hutje dankzij stallDone)
+			hp.Triggered:Connect(function()
+				Net.get("FarmAction"):FireServer("state", "")
+				if ui.toggle then
+					ui.toggle("FolkAnimals")
+				end
+			end)
+		end
 		if stall and stall:IsA("BasePart") and not stallDone[stall] then
 			stallDone[stall] = true
 			local p = Instance.new("ProximityPrompt")

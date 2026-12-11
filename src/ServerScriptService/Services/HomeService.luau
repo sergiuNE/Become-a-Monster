@@ -207,6 +207,52 @@ local function fillFarm(player: Player, h: Home)
 	end
 end
 
+-- ---------- aquarium: jij kiest welke vissen en haaien erin zwemmen ----------
+-- Kandidaten: alle vissen uit ReplicatedStorage.SeaLife (gratis) + haaien die je versloeg (skins).
+local function fishCandidates(d: any): { [string]: string }
+	local out: { [string]: string } = {}
+	local lib = ReplicatedStorage:FindFirstChild("SeaLife")
+	if lib then
+		for _, m in lib:GetChildren() do
+			if m:IsA("Model") then
+				out[m.Name] = "fish"
+			end
+		end
+	end
+	local sharks = ServerStorage:FindFirstChild("SeaMonsters")
+	if sharks then
+		for kind in d.skins or {} do
+			if sharks:FindFirstChild(kind) then
+				out[kind] = "shark"
+			end
+		end
+	end
+	return out
+end
+
+-- Wat er nu in je aquarium zwemt: je eigen keuze, of (nog niet gekozen) de startvissen + je haaien.
+local function fishList(d: any): { string }
+	local f = farm(d)
+	local list = {}
+	if f.fishCustom and type(f.fish) == "table" then
+		for name in f.fish do
+			table.insert(list, name)
+		end
+	else
+		for _, name in Config.Home.aquariumFish do
+			table.insert(list, name)
+		end
+		local can = fishCandidates(d)
+		for name, kind in can do
+			if kind == "shark" and #list < Config.Home.aquariumMax then
+				table.insert(list, name)
+			end
+		end
+	end
+	table.sort(list)
+	return list
+end
+
 local function fillAquarium(player: Player, h: Home)
 	local aq = h.model:FindFirstChild("Aquarium")
 	local water = aq and aq:FindFirstChild("TankWater") :: BasePart?
@@ -222,18 +268,15 @@ local function fillAquarium(player: Player, h: Home)
 	local d = DataService.get(player)
 	local list: { { any } } = {}
 	local lib = ReplicatedStorage:FindFirstChild("SeaLife")
-	for _, name in Config.Home.aquariumFish do
+	local sharks = ServerStorage:FindFirstChild("SeaMonsters")
+	for _, name in (if d then fishList(d) else {}) do
 		local src = lib and lib:FindFirstChild(name)
 		if src and src:IsA("Model") then
 			table.insert(list, { src, Config.Home.fishSize })
-		end
-	end
-	local sharks = ServerStorage:FindFirstChild("SeaMonsters")
-	if d and sharks then
-		for kind in d.skins do
-			local src = sharks:FindFirstChild(kind)
-			if src and src:IsA("Model") then
-				table.insert(list, { src, Config.Home.sharkSize })
+		else
+			local sh = sharks and sharks:FindFirstChild(name)
+			if sh and sh:IsA("Model") then
+				table.insert(list, { sh, Config.Home.sharkSize })
 			end
 		end
 	end
@@ -481,11 +524,24 @@ local function sendFarm(player: Player)
 			table.insert(can, kind)
 		end
 		table.sort(can)
+		local fishCan = {}
+		for name, kind in fishCandidates(d) do
+			table.insert(fishCan, { name = name, kind = kind })
+		end
+		table.sort(fishCan, function(a, b)
+			if a.kind ~= b.kind then
+				return a.kind == "shark" -- haaien eerst
+			end
+			return a.name < b.name
+		end)
 		Net.get("FarmState"):FireClient(player, {
 			levels = farm(d).levels,
 			candidates = can,
 			animals = farmKinds(d),
 			max = farmMax(d),
+			fishCandidates = fishCan,
+			fish = fishList(d),
+			fishMax = Config.Home.aquariumMax,
 		})
 	end
 end
@@ -601,6 +657,34 @@ function HomeService.farmAction(player: Player, action: unknown, arg: unknown): 
 		end
 		h.farmKey = ""
 		fillFarm(player, h)
+		sendFarm(player)
+		return action
+	elseif action == "fishadd" or action == "fishremove" then
+		local f = farm(d)
+		if not f.fishCustom then
+			f.fish = {}
+			for _, name in fishList(d) do
+				f.fish[name] = true
+			end
+			f.fishCustom = true
+		end
+		if action == "fishadd" then
+			if type(arg) ~= "string" or not fishCandidates(d)[arg] then
+				return "no"
+			end
+			local n = 0
+			for _ in f.fish do
+				n += 1
+			end
+			if n >= Config.Home.aquariumMax then
+				Net.get("Notify"):FireClient(player, "Your aquarium is full!", "info")
+				return "full"
+			end
+			f.fish[arg] = true
+		elseif type(arg) == "string" then
+			f.fish[arg] = nil
+		end
+		fillAquarium(player, h)
 		sendFarm(player)
 		return action
 	elseif action == "state" then
