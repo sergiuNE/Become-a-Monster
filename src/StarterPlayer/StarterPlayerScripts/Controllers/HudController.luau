@@ -564,6 +564,10 @@ function HudController.init()
 			local frac = math.clamp(target / nextZone.unlockPrice, 0, 1)
 			TweenService:Create(fill, TweenInfo.new(0.3), { Size = UDim2.new(math.max(frac, 0.06), -8 * frac, 1, -8) })
 				:Play()
+		else
+			-- alles vrij: volle balk
+			zoneText.Text = "ALL ISLANDS UNLOCKED!"
+			TweenService:Create(fill, TweenInfo.new(0.3), { Size = UDim2.new(1, -8, 1, -8) }):Play()
 		end
 	end
 	player:GetAttributeChangedSignal("Candy"):Connect(refreshCandy)

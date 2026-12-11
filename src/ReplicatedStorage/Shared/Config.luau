@@ -59,7 +59,7 @@ Config.Zones = {
 		potion = "RainbowPotion",
 		potionPrice = 4000000,
 		bonus = 7.5,
-		mapReady = false,
+		mapReady = true, -- eiland zuidoost van de hub (map/candy_castle_*.luau), schuine brug
 	},
 }
 
@@ -933,6 +933,74 @@ Config.Creatures = {
 		color = Color3.fromRGB(230, 220, 200),
 		boss = true,
 		area = { x = 610, z = -400, radius = 30, minY = 52 }, -- oostkust
+	}, -- Candy Castle (eiland zuidoost, map/candy_castle_*.luau): wilde wezens en twee bazen
+	CandySnail = {
+		hp = 1800,
+		candy = 3600,
+		power = "Magnet",
+		tameable = true,
+		count = 5,
+		size = 4,
+		speed = 6,
+		color = Color3.fromRGB(255, 150, 200),
+		area = { x = 530, z = 430, radius = 130, minY = 52 },
+	},
+	CupcakeOcto = {
+		hp = 2100,
+		candy = 4200,
+		power = "Swim",
+		tameable = true,
+		count = 4,
+		size = 4.5,
+		speed = 9,
+		color = Color3.fromRGB(255, 120, 190),
+		area = { x = 530, z = 430, radius = 130, minY = 52 },
+	},
+	CandyReindeer = {
+		hp = 2500,
+		candy = 5000,
+		power = "Sprint",
+		tameable = true,
+		count = 4,
+		size = 6.5,
+		speed = 13,
+		color = Color3.fromRGB(150, 90, 60),
+		area = { x = 530, z = 430, radius = 130, minY = 52 },
+	},
+	CandyUnicorn = {
+		hp = 3000,
+		candy = 6000,
+		power = "Sprint",
+		tameable = true,
+		count = 3,
+		size = 8,
+		speed = 12,
+		color = Color3.fromRGB(240, 230, 255),
+		area = { x = 530, z = 430, radius = 130, minY = 52 },
+	},
+	KingSlime = {
+		hp = 120000,
+		candy = 500000,
+		power = "Bounce",
+		tameable = false,
+		count = 1,
+		size = 30,
+		speed = 7,
+		color = Color3.fromRGB(120, 230, 120),
+		boss = true,
+		area = { x = 490, z = 370, radius = 30, minY = 52 }, -- bij het chocolademeer
+	},
+	ChocoGolem = {
+		hp = 100000,
+		candy = 420000,
+		power = "Smash",
+		tameable = false,
+		count = 1,
+		size = 24,
+		speed = 8,
+		color = Color3.fromRGB(120, 70, 40),
+		boss = true,
+		area = { x = 665, z = 450, radius = 25, minY = 52 }, -- achter de taartheuvel
 	},
 }
 
