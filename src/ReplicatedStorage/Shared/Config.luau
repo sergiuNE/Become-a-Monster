@@ -43,7 +43,7 @@ Config.Zones = {
 		potion = "BluePotion",
 		potionPrice = 60000,
 		bonus = 3.5,
-		mapReady = false,
+		mapReady = true, -- eiland zuid van de hub (map/frosty_peaks_*.luau), poort aan het zuidstrand
 	},
 	{
 		id = "LavaLand",
@@ -797,6 +797,74 @@ Config.Creatures = {
 		color = Color3.fromRGB(80, 170, 255),
 		boss = true,
 		area = { x = 500, z = -60, radius = 40, minY = 52 }, -- duin bij de piramide
+	}, -- Frosty Peaks (eiland zuid, map/frosty_peaks_*.luau): wilde wezens en twee bazen
+	PenguinKing = {
+		hp = 80,
+		candy = 160,
+		power = "IceSlide",
+		tameable = true,
+		count = 5,
+		size = 4,
+		speed = 9,
+		color = Color3.fromRGB(40, 80, 200),
+		area = { x = 60, z = 570, radius = 160, minY = 52 },
+	},
+	FrostWolf = {
+		hp = 95,
+		candy = 190,
+		power = "Sprint",
+		tameable = true,
+		count = 4,
+		size = 5,
+		speed = 14,
+		color = Color3.fromRGB(120, 190, 255),
+		area = { x = 60, z = 570, radius = 160, minY = 52 },
+	},
+	IceStag = {
+		hp = 105,
+		candy = 210,
+		power = "IceSlide",
+		tameable = true,
+		count = 4,
+		size = 6.5,
+		speed = 12,
+		color = Color3.fromRGB(200, 230, 255),
+		area = { x = 60, z = 570, radius = 160, minY = 52 },
+	},
+	PolarBear = {
+		hp = 130,
+		candy = 260,
+		power = "Smash",
+		tameable = true,
+		count = 3,
+		size = 8,
+		speed = 8,
+		color = Color3.fromRGB(240, 245, 255),
+		area = { x = 60, z = 570, radius = 160, minY = 52 },
+	},
+	FrostMammoth = {
+		hp = 6000,
+		candy = 25000,
+		power = "IceSlide",
+		tameable = false,
+		count = 1,
+		size = 30,
+		speed = 7,
+		color = Color3.fromRGB(150, 200, 255),
+		boss = true,
+		area = { x = -5, z = 630, radius = 35, minY = 52 }, -- dal tussen de twee pieken
+	},
+	CursedKitsune = {
+		hp = 5000,
+		candy = 21000,
+		power = "Sprint",
+		tameable = false,
+		count = 1,
+		size = 16,
+		speed = 12,
+		color = Color3.fromRGB(180, 120, 255),
+		boss = true,
+		area = { x = 175, z = 560, radius = 30, minY = 52 }, -- bij het iglodorp
 	},
 }
 
