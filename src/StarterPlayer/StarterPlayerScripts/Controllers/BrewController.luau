@@ -157,10 +157,16 @@ local function clear(dim: Frame)
 			c:Destroy()
 		end
 	end
-	tween(dim, 0.3, { BackgroundTransparency = 1 })
-	task.delay(0.35, function()
-		dim:Destroy()
-	end)
+	-- alle donkere lagen weg, niet alleen deze: twee schermen tegelijk (bv. zone vrij + drankje)
+	-- delen de stage, en hierboven zijn de knoppen van het andere scherm al opgeruimd
+	for _, d in dim.Parent and dim.Parent:GetChildren() or {} do
+		if d.Name == "Dim" and d:IsA("Frame") then
+			tween(d, 0.3, { BackgroundTransparency = 1 })
+			task.delay(0.35, function()
+				d:Destroy()
+			end)
+		end
+	end
 end
 
 -- ---------- drankje ----------
