@@ -117,7 +117,8 @@ function HudController.init()
 		DisplayOrder = 10,
 		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 	}, player:WaitForChild("PlayerGui"))
-	-- ontworpen op 1000 hoog; nooit kleiner dan 0.55 (tikbaar op telefoon)
+	-- ontworpen op 1000 hoog; nooit kleiner dan 0.45: een knop van 104 blijft dan 47 px (min. 44 om te tikken).
+	-- Lager dan 0.55 is nodig voor kleine telefoons (360 hoog), anders botsen BONK en de rechterkolom.
 	local root = new("Frame", { Name = "Root", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1) }, gui)
 	local relayout: ((number) -> ())? = nil
 	local fit = new("UIScale", { Name = "Fit" }, root)
@@ -126,11 +127,15 @@ function HudController.init()
 		if v.Y < 10 then
 			return
 		end
-		local s = math.clamp(v.Y / 1000, 0.55, 1)
+		-- console (tv): 5% marge rondom, want tv's snijden de rand van het beeld af (overscan)
+		local m = if game:GetService("GuiService"):IsTenFootInterface() then 0.05 else 0
+		local w, h = v.X * (1 - 2 * m), v.Y * (1 - 2 * m)
+		local s = math.clamp(h / 1000, 0.45, 1)
 		fit.Scale = s
-		root.Size = UDim2.fromOffset(v.X / s, v.Y / s)
+		root.Position = UDim2.fromOffset(v.X * m, v.Y * m)
+		root.Size = UDim2.fromOffset(w / s, h / s)
 		if relayout then
-			relayout(v.Y / s)
+			relayout(h / s)
 		end
 	end
 	refit()
@@ -350,6 +355,13 @@ function HudController.init()
 		false
 	)
 	bonkBtn.Activated:Connect(bonk)
+	-- console/controller: R2 = BONK (zwaard pakken + slaan), ook zonder eerst de werkbalk
+	game:GetService("ContextActionService"):BindAction("Bonk", function(_, state)
+		if state == Enum.UserInputState.Begin then
+			task.spawn(bonk)
+		end
+		return Enum.ContextActionResult.Sink
+	end, false, Enum.KeyCode.ButtonR2)
 	-- zwaard gecentreerd boven, BONK! onderaan
 	for _, c in bonkBtn:GetChildren() do
 		if c:IsA("Frame") and c.Name == "Icon" then
@@ -436,15 +448,21 @@ function HudController.init()
 		local compact = h < 760
 		-- compact: links Quests/Daily/Gifts op een rij, rechts Shop/Monsters/Spin onder elkaar,
 		-- zodat de hoek rechtsonder vrij is voor BONK en de springknop
+		-- links een blok van 2 breed, zodat niets in het midden (snoepteller, doel) komt
 		for i, b in leftBtns do
-			square(b, UDim2.fromOffset(70 + (i - 1) * 116, 126), compact)
+			local col, row = (i - 1) % 2, (i - 1) // 2
+			square(b, UDim2.fromOffset(70 + col * 116, 126 + row * 112), compact)
 		end
 		for i, b in mainBtns do
 			square(b, UDim2.new(1, -70, 0, 182 + (i - 1) * 112), compact)
 		end
-		-- Invite, Codes en Top staan altijd als vierkantjes naast het tandwiel
+		-- Invite, Codes en Top: groot scherm naast het tandwiel; telefoon als tweede kolom rechts
 		for i, b in rightBtns do
-			square(b, UDim2.new(1, -186 - (#right - i) * 116, 0, 66), true)
+			if compact then
+				square(b, UDim2.new(1, -186, 0, 182 + (i - 1) * 112), true)
+			else
+				square(b, UDim2.new(1, -186 - (#right - i) * 116, 0, 66), true)
+			end
 		end
 		-- op touch pakt BONK het zwaard; de Roblox-werkbalk is dan overbodig
 		pcall(function()
