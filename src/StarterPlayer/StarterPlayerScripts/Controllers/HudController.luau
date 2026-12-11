@@ -506,12 +506,14 @@ function HudController.init()
 		local jump = UIS.TouchEnabled and pg and pg:FindFirstChild("JumpButton", true) :: GuiObject?
 		if jump and jump.AbsoluteSize.X > 0 and fit.Scale > 0 then
 			local rightGap = (root.AbsolutePosition.X + root.AbsoluteSize.X - jump.AbsolutePosition.X) / fit.Scale
-			local bottomGap = (
+			-- midden van BONK op dezelfde hoogte als het midden van de springknop
+			local centerGap = (
 				root.AbsolutePosition.Y
 				+ root.AbsoluteSize.Y
-				- (jump.AbsolutePosition.Y + jump.AbsoluteSize.Y)
+				- (jump.AbsolutePosition.Y + jump.AbsoluteSize.Y / 2)
 			) / fit.Scale
-			bonkHolder.Position = UDim2.new(1, -(rightGap + 6), 1, -math.max(bottomGap - 10, 0))
+			local half = bonkHolder.Size.Y.Offset / 2 * bonkScale.Scale
+			bonkHolder.Position = UDim2.new(1, -(rightGap + 6), 1, -math.max(centerGap - half, 0))
 		else
 			bonkHolder.Position = bonkBase
 		end

@@ -40,6 +40,20 @@ end
 
 -- welk toestel: bepaalt welke knop we tekenen
 local function device(): string
+	-- PreferredInput (nieuw in Roblox) zegt welk toestel de speler echt gebruikt; oudere checks als reserve
+	local ok, pref = pcall(function()
+		return (UserInputService :: any).PreferredInput
+	end)
+	if ok and pref then
+		local n = tostring(pref)
+		if n:find("Gamepad") then
+			return "pad"
+		elseif n:find("Touch") then
+			return "touch"
+		elseif n:find("Keyboard") then
+			return "keys"
+		end
+	end
 	local last = UserInputService:GetLastInputType()
 	if last.Name:find("Gamepad") then
 		return "pad"
@@ -112,7 +126,7 @@ local function makeButton(parent: Instance, kind: string): GuiObject
 				AnchorPoint = Vector2.new(0.5, 0.5),
 				Position = UDim2.fromScale(0.5, 0.5),
 				Size = UDim2.fromOffset(54, 54),
-				Rotation = -90,
+				Rotation = -45, -- het pijl-icoon wijst van zichzelf rechtsboven
 				BackgroundTransparency = 1,
 				Image = Config.Icons.arrow,
 				ImageColor3 = hex("3A2A5A"),
@@ -164,8 +178,13 @@ local function showCard(power: string)
 	local W = if hasKey then 470 else 260
 	local card = UiBits.dark(gui, "Card", UDim2.new(0.5, -W / 2, 1, -215), UDim2.fromOffset(W, 190), 5, 0.08)
 	UiBits.corner(card, 24)
+	-- kleine schermen (gsm liggend): kaart kleiner, zodat de knoppen zichtbaar blijven
+	local cam = workspace.CurrentCamera
+	local fitScale = if cam and cam.ViewportSize.Y < 520 then 0.62 else 1
+	card.AnchorPoint = Vector2.new(0.5, 1)
+	card.Position = UDim2.new(0.5, 0, 1, -24)
 	local scale = UiBits.new("UIScale", { Scale = 0 }, card)
-	tween(scale, 0.35, { Scale = 1 }, Enum.EasingStyle.Back)
+	tween(scale, 0.35, { Scale = fitScale }, Enum.EasingStyle.Back)
 
 	-- het monster (of bij een krachtbol: het icoon van het wezen niet bekend, dan het boek)
 	local monster = player:GetAttribute("Monster") :: string?
