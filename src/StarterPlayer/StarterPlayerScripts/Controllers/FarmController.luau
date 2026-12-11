@@ -108,12 +108,90 @@ local function setup(m: Model)
 	end
 	prompt("feed", "Feed", Enum.KeyCode.E, Enum.KeyCode.ButtonX, 0)
 	prompt("pet", "Pet", Enum.KeyCode.F, Enum.KeyCode.ButtonY, 70)
+	-- name tag (Robux): eigen naam boven je dier
+	local np = Instance.new("ProximityPrompt")
+	np.Name = "name"
+	np.ActionText = "Name"
+	np.ObjectText = ("%d Robux"):format(Config.Farm.nameTag.robux)
+	np.KeyboardKeyCode = Enum.KeyCode.G
+	np.GamepadKeyCode = Enum.KeyCode.ButtonB
+	np.MaxActivationDistance = Config.Farm.reach - 2
+	np.RequiresLineOfSight = false
+	np.UIOffset = Vector2.new(0, 140)
+	np.Parent = root
+	np.Triggered:Connect(function()
+		FarmController.askName(kind)
+	end)
 
 	m.AncestryChanged:Connect(function()
 		if not m:IsDescendantOf(workspace) then
 			tracked[m] = nil
 		end
 	end)
+end
+
+-- ---------- name tag-venster: naam typen, dan betalen ----------
+local nameGui: ScreenGui? = nil
+local nameKind = ""
+local nameBox: TextBox? = nil
+
+function FarmController.askName(kind: string)
+	nameKind = kind
+	local pg = player:WaitForChild("PlayerGui")
+	if not nameGui then
+		local gui, win, close = UiBits.window2(pg, "FolkNameTag", 560, 300, "Name Tag", Config.Icons.heart, true)
+		close.Activated:Connect(function()
+			M.show(gui, false)
+		end)
+		local box = UiBits.new("TextBox", {
+			Name = "NameBox",
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromOffset(280, 120),
+			Size = UDim2.fromOffset(440, 64),
+			BackgroundColor3 = Color3.new(1, 1, 1),
+			Font = Enum.Font.FredokaOne,
+			TextSize = 34,
+			TextColor3 = Color3.fromHex("241A3A"),
+			PlaceholderText = "Type a name...",
+			Text = "",
+			ClearTextOnFocus = false,
+			ZIndex = 6,
+		}, win)
+		UiBits.corner(box, 14)
+		UiBits.outline(box, 4)
+		box:GetPropertyChangedSignal("Text"):Connect(function()
+			if #box.Text > Config.Farm.nameTag.maxLength then
+				box.Text = string.sub(box.Text, 1, Config.Farm.nameTag.maxLength)
+			end
+		end)
+		local ok = UiBits.gloss(
+			win,
+			"Buy",
+			UDim2.fromOffset(280, 220),
+			260,
+			66,
+			PAL.lime,
+			18,
+			("%d R$"):format(Config.Farm.nameTag.robux),
+			32
+		)
+		ok.Activated:Connect(function()
+			if #box.Text > 0 then
+				Net.get("FarmName"):FireServer(nameKind, box.Text)
+				M.show(gui, false)
+			end
+		end)
+		nameGui = gui
+		nameBox = box
+		local ui = require(script.Parent.UiController) :: any
+		if ui.register then
+			ui.register("FolkNameTag", gui)
+		end
+	end
+	if nameBox then
+		nameBox.Text = ""
+	end
+	M.show(nameGui, true)
 end
 
 -- ---------- Farm Shop ----------

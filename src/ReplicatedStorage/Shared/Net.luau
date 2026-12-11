@@ -38,6 +38,7 @@ local NAMES = {
 	"HomeRequest", -- C->S (action) "go" = naar mijn huis, "buy" = huis kopen, "back" = terug naar de stad
 	"HomeState", -- S->C (info) { unlocked, price, have, need } voor het koopscherm
 	"FarmAction", -- C->S (action, arg) "feed"/"pet" (kind) of "buy" (shopId); server checkt alles
+	"FarmName", -- C->S (kind, name) name tag voor een farmdier; server filtert en laat betalen
 	"FarmState", -- S->C ({ levels }) niveaus van de Farm Shop-upgrades
 	"Travel", -- C->S (zoneId) snel reizen naar een eiland dat je hebt (server checkt)
 }

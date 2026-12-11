@@ -1270,7 +1270,10 @@ Config.Farm = {
 	petCooldown = 15, -- seconden tussen twee aaien per dier
 	reach = 14, -- zo dichtbij moet je staan (studs)
 	sadIncome = 0.5, -- opbrengst van een verdrietig dier (blij = 1)
-	defeatsToAdd = 3, -- een dier dat je zo vaak versloeg (of temde) mag op je farm
+	defeatsToAdd = 3,
+	-- Name tag: geef een farmdier een eigen naam (Robux). productId = 0 tot het product op het Creator Hub bestaat;
+	-- in Studio is het dan gratis om te testen.
+	nameTag = { robux = 5, productId = 0, maxLength = 14 }, -- een dier dat je zo vaak versloeg (of temde) mag op je farm
 	-- Farm Shop; volgorde = volgorde in het venster
 	shop = {
 		{ id = "Pen", name = "Bigger Pen", prices = { 500, 1500, 4000 }, extra = 2, color = "lime" },

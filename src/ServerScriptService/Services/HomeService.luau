@@ -12,6 +12,9 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
+local MarketplaceService = game:GetService("MarketplaceService")
+local RunService = game:GetService("RunService")
+local TextService = game:GetService("TextService")
 local DataService = require(script.Parent.DataService)
 local CreatureService = require(script.Parent.CreatureService)
 
@@ -190,6 +193,29 @@ local function fillFarm(player: Player, h: Home)
 			return (area.CFrame * CFrame.new(rng:NextNumber(-0.5, 0.5) * s.X, 0, rng:NextNumber(-0.5, 0.5) * s.Z)).Position
 		end
 		model:PivotTo(CFrame.new(spot() + Vector3.new(0, 3, 0)))
+		-- eigen naam (name tag): groot boven het dier
+		local names = farm(d).names
+		local given = type(names) == "table" and names[kind]
+		local nroot = model.PrimaryPart
+		if type(given) == "string" and nroot then
+			local bb = Instance.new("BillboardGui")
+			bb.Name = "NameTag"
+			bb.Size = UDim2.fromScale(10, 2.2)
+			bb.StudsOffsetWorldSpace = Vector3.new(0, nroot.Size.Y / 2 + 5, 0)
+			bb.MaxDistance = 90
+			local t = Instance.new("TextLabel")
+			t.BackgroundTransparency = 1
+			t.Size = UDim2.fromScale(1, 1)
+			t.TextScaled = true
+			t.FontFace = Font.new("rbxasset://fonts/families/FredokaOne.json")
+			t.TextColor3 = Color3.fromRGB(255, 220, 70)
+			t.Text = given
+			local st = Instance.new("UIStroke")
+			st.Thickness = 3
+			st.Parent = t
+			t.Parent = bb
+			bb.Parent = nroot
+		end
 		model.Parent = pets
 		table.insert(h.farm, model)
 		local hum = model:FindFirstChildOfClass("Humanoid")
@@ -209,6 +235,36 @@ end
 
 -- ---------- aquarium: jij kiest welke vissen en haaien erin zwemmen ----------
 -- Kandidaten: alle vissen uit ReplicatedStorage.SeaLife (gratis) + haaien die je versloeg (skins).
+-- ---------- name tag: eigen naam voor een farmdier (Robux, tekst gefilterd door Roblox) ----------
+local pendingName: { [Player]: { kind: string, name: string } } = {}
+
+local function applyName(player: Player): boolean
+	local pend = pendingName[player]
+	local d = DataService.get(player)
+	local h = homes[player]
+	if not (pend and d) then
+		return false
+	end
+	local ok, filtered = pcall(function()
+		local res = TextService:FilterStringAsync(pend.name, player.UserId)
+		return res:GetNonChatStringForBroadcastAsync()
+	end)
+	if not ok or type(filtered) ~= "string" then
+		Net.get("Notify"):FireClient(player, "That name can't be used, try another!", "warn")
+		return false
+	end
+	local f = farm(d)
+	f.names = type(f.names) == "table" and f.names or {}
+	f.names[pend.kind] = filtered
+	pendingName[player] = nil
+	if h then
+		h.farmKey = ""
+		fillFarm(player, h)
+	end
+	Net.get("Notify"):FireClient(player, "Your " .. pend.kind .. " is now called " .. filtered .. "!", "info")
+	return true
+end
+
 local function fishCandidates(d: any): { [string]: string }
 	local out: { [string]: string } = {}
 	local lib = ReplicatedStorage:FindFirstChild("SeaLife")
@@ -700,6 +756,40 @@ function HomeService.init()
 	folder.Parent = workspace
 	Net.get("HomeRequest").OnServerEvent:Connect(function(player, action)
 		HomeService.request(player, action)
+	end)
+	-- name tag: eerst de naam doorgeven, dan betalen (of in Studio gratis testen)
+	local tagCfg = Config.Farm.nameTag
+	Net.get("FarmName").OnServerEvent:Connect(function(player, kind, name)
+		local d = DataService.get(player)
+		if not d or type(kind) ~= "string" or type(name) ~= "string" then
+			return
+		end
+		name = string.gsub(name, "^%s+", "")
+		name = string.gsub(name, "%s+$", "")
+		if #name < 1 or utf8.len(name) == nil or (utf8.len(name) :: number) > tagCfg.maxLength then
+			return
+		end
+		local onFarm = false
+		for _, k in farmKinds(d) do
+			if k == kind then
+				onFarm = true
+			end
+		end
+		if not onFarm then
+			return
+		end
+		pendingName[player] = { kind = kind, name = name }
+		if tagCfg.productId > 0 then
+			MarketplaceService:PromptProductPurchase(player, tagCfg.productId)
+		elseif RunService:IsStudio() then
+			applyName(player) -- Studio-test zonder product
+		else
+			Net.get("Notify"):FireClient(player, "Name tags are coming soon!", "info")
+		end
+	end)
+	local Monetization = require(script.Parent.MonetizationService)
+	Monetization.register(tagCfg.productId, function(player)
+		applyName(player)
 	end)
 	DataService.loaded.Event:Connect(onLoaded)
 	for _, p in Players:GetPlayers() do
