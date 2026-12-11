@@ -33,6 +33,7 @@ end
 if game:GetService("RunService"):IsStudio() then
 	local bf = Instance.new("BindableFunction")
 	bf.Name = "Debug"
+	local Config = require(game:GetService("ReplicatedStorage").Shared.Config)
 	bf.OnInvoke = function(cmd: string, ...)
 		local Players = game:GetService("Players")
 		local p = Players:GetPlayers()[1]
@@ -113,6 +114,36 @@ if game:GetService("RunService"):IsStudio() then
 			-- Studio-test: ("farm", action, arg) zoals de client het vraagt
 			local a, b = ...
 			return require(Services.HomeService).farmAction(p, a, b)
+		elseif cmd == "bosses" then
+			-- Studio-test: alle bazen op 1 leven, elk een keer bonken
+			local CS = require(Services.CreatureService)
+			local list = CS.debugBosses()
+			local hrp = p.Character and p.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+			local tool = p.Backpack:FindFirstChild("Sword")
+			if tool and p.Character then
+				(p.Character:FindFirstChildOfClass("Humanoid") :: Humanoid):EquipTool(tool)
+			end
+			local done = {}
+			for _, b in list do
+				local root = b.model.PrimaryPart
+				if hrp and root then
+					pcall(p.RequestStreamAroundAsync, p, root.Position, 3)
+					local size = (Config.Creatures[b.kind] and Config.Creatures[b.kind].size) or 10
+					local from = root.Position + Vector3.new(0, 2, size * 0.5 + 4)
+					hrp.CFrame = CFrame.lookAt(from, Vector3.new(root.Position.X, from.Y, root.Position.Z))
+					task.wait(0.7)
+					local hits = CS.swing(p)
+					task.wait(0.3)
+					table.insert(
+						done,
+						b.kind
+							.. (
+								if b.model.Parent and hits > 0 then "=raak" elseif hits > 0 then "=VERSLAGEN" else "=mis"
+							)
+					)
+				end
+			end
+			return table.concat(done, ", ")
 		elseif cmd == "resetfarm" then
 			-- Studio-test: Farm Shop-upgrades en dierkeuze terug naar nul
 			local d = DataService.get(p)

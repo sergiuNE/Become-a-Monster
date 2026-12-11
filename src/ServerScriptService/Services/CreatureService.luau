@@ -566,6 +566,19 @@ end
 CreatureService.extraTargets = {} :: { (Player, BasePart, Vector3, number) -> number }
 
 -- Dichtstbijzijnde levende wezen (voor de tutorialpijl en tests).
+-- Alleen voor Studio-tests (Main.server Debug): bazen op 1 leven, en een lijst met waar ze staan.
+function CreatureService.debugBosses(): { { kind: string, model: Model } }
+	local out = {}
+	for _, c in creatures do
+		local def = Config.Creatures[c.kind]
+		if def and def.boss and c.state == "alive" then
+			c.hp = 1
+			table.insert(out, { kind = c.kind, model = c.model })
+		end
+	end
+	return out
+end
+
 function CreatureService.nearest(pos: Vector3): Model?
 	local best, bestD = nil, math.huge
 	for m, c in creatures do

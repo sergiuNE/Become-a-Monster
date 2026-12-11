@@ -110,7 +110,37 @@ local function bonk()
 	end
 end
 
+-- Menu open = achtergrond wazig (BlurEffect op de camera, alleen lokaal). Alle vensters heten Folk*.
+local function watchBlur()
+	local blur = Instance.new("BlurEffect")
+	blur.Name = "MenuBlur"
+	blur.Size = 0
+	blur.Parent = workspace.CurrentCamera
+	local open = false
+	while true do
+		local any = false
+		local pg = player:FindFirstChild("PlayerGui")
+		if pg then
+			for _, g in pg:GetChildren() do
+				if g:IsA("ScreenGui") and g.Enabled and string.sub(g.Name, 1, 4) == "Folk" then
+					any = true
+					break
+				end
+			end
+		end
+		if any ~= open then
+			open = any
+			if blur.Parent ~= workspace.CurrentCamera then
+				blur.Parent = workspace.CurrentCamera
+			end
+			TweenService:Create(blur, TweenInfo.new(0.25), { Size = if any then 14 else 0 }):Play()
+		end
+		task.wait(0.15)
+	end
+end
+
 function HudController.init()
+	task.spawn(watchBlur)
 	local gui = new("ScreenGui", {
 		Name = "Hud",
 		ResetOnSpawn = false,
@@ -201,7 +231,7 @@ function HudController.init()
 	local gear = UiBits.gloss(
 		root,
 		"BtnSettings",
-		UDim2.new(1, -70, 0, 50),
+		UDim2.new(1, -70, 0, 34),
 		92,
 		92,
 		PAL.tangerine,
@@ -239,7 +269,7 @@ function HudController.init()
 		local b = UiBits.gloss(
 			root,
 			"Btn" .. m[1],
-			UDim2.new(1, -186 - (#right - i) * 116, 0, 50),
+			UDim2.new(1, -186 - (#right - i) * 116, 0, 34),
 			230,
 			70,
 			m[3],
@@ -463,7 +493,7 @@ function HudController.init()
 			if compact then
 				square(b, UDim2.new(1, -186, 0, 182 + (i - 1) * 112), true)
 			else
-				square(b, UDim2.new(1, -186 - (#right - i) * 116, 0, 50), true)
+				square(b, UDim2.new(1, -186 - (#right - i) * 116, 0, 34), true)
 			end
 		end
 		-- op touch pakt BONK het zwaard; de Roblox-werkbalk is dan overbodig
