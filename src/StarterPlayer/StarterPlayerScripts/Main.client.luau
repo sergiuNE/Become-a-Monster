@@ -19,6 +19,7 @@ for _, name in
 		"HomeController",
 		"FarmController",
 		"IslandsController",
+		"PowerHintController",
 	}
 do
 	task.spawn(function()
