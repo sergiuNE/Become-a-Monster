@@ -133,7 +133,7 @@ local function watchBlur()
 			if blur.Parent ~= workspace.CurrentCamera then
 				blur.Parent = workspace.CurrentCamera
 			end
-			TweenService:Create(blur, TweenInfo.new(0.25), { Size = if any then 14 else 0 }):Play()
+			TweenService:Create(blur, TweenInfo.new(0.25), { Size = if any then 10 else 0 }):Play()
 		end
 		task.wait(0.15)
 	end
