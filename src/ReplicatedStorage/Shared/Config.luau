@@ -51,7 +51,7 @@ Config.Zones = {
 		potion = "RedPotion",
 		potionPrice = 500000,
 		bonus = 5.0,
-		mapReady = false,
+		mapReady = true, -- eiland noordoost van de hub (map/lava_land_*.luau), schuine brug
 	},
 	{
 		id = "CandyCastle",
@@ -865,6 +865,74 @@ Config.Creatures = {
 		color = Color3.fromRGB(180, 120, 255),
 		boss = true,
 		area = { x = 175, z = 560, radius = 30, minY = 52 }, -- bij het iglodorp
+	}, -- Lava Land (eiland noordoost, map/lava_land_*.luau): wilde wezens en twee bazen
+	LavaJelly = {
+		hp = 300,
+		candy = 600,
+		power = "Float",
+		tameable = true,
+		count = 5,
+		size = 3.5,
+		speed = 8,
+		color = Color3.fromRGB(255, 110, 20),
+		area = { x = 480, z = -470, radius = 130, minY = 52 },
+	},
+	LavaTurtle = {
+		hp = 380,
+		candy = 760,
+		power = "Roll",
+		tameable = true,
+		count = 4,
+		size = 5,
+		speed = 7,
+		color = Color3.fromRGB(90, 70, 60),
+		area = { x = 480, z = -470, radius = 130, minY = 52 },
+	},
+	FlameStag = {
+		hp = 420,
+		candy = 840,
+		power = "Sprint",
+		tameable = true,
+		count = 4,
+		size = 6.5,
+		speed = 13,
+		color = Color3.fromRGB(200, 40, 30),
+		area = { x = 480, z = -470, radius = 130, minY = 52 },
+	},
+	LavaRhino = {
+		hp = 500,
+		candy = 1000,
+		power = "Smash",
+		tameable = true,
+		count = 3,
+		size = 8,
+		speed = 9,
+		color = Color3.fromRGB(80, 80, 90),
+		area = { x = 480, z = -470, radius = 130, minY = 52 },
+	},
+	EmberDragon = {
+		hp = 20000,
+		candy = 90000,
+		power = "Fly",
+		tameable = false,
+		count = 1,
+		size = 30,
+		speed = 8,
+		color = Color3.fromRGB(255, 90, 30),
+		boss = true,
+		area = { x = 420, z = -560, radius = 30, minY = 52 }, -- westflank van de vulkaan
+	},
+	BoneHydra = {
+		hp = 18000,
+		candy = 80000,
+		power = "Swim",
+		tameable = false,
+		count = 1,
+		size = 26,
+		speed = 7,
+		color = Color3.fromRGB(230, 220, 200),
+		boss = true,
+		area = { x = 610, z = -400, radius = 30, minY = 52 }, -- oostkust
 	},
 }
 

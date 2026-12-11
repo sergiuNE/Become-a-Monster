@@ -49,6 +49,7 @@ local entries: { [Model]: Entry } = {}
 type Gait = { rate: number, hop: number, waddle: number, pitch: number, jiggle: boolean? }
 local GAITS: { [string]: Gait } = {
 	Jelly = { rate = 2.3, hop = 0.34, waddle = 0, pitch = 0.16, jiggle = true }, -- springt, trilt na bij de landing
+	LavaJelly = { rate = 2.1, hop = 0.32, waddle = 0, pitch = 0.16, jiggle = true }, -- zelfde hupje als Jelly
 	PumpkinPup = { rate = 4.6, hop = 0.1, waddle = 0.07, pitch = 0.12 }, -- vlug draafje
 	CandyGolem = { rate = 1.7, hop = 0.035, waddle = 0.17, pitch = 0.05 }, -- zware stampers
 	default = { rate = 3, hop = 0.13, waddle = 0.14, pitch = 0.04 },
