@@ -4,6 +4,7 @@
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
+local ServerStorage = game:GetService("ServerStorage")
 local TweenService = game:GetService("TweenService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -52,22 +53,37 @@ local function findSpot(): Vector3?
 	return nil
 end
 
-local function spawnOne()
-	local pos = findSpot()
-	if not pos then
-		return
+-- Een snoepje: een van de snoepmodellen (ServerStorage.CandyMeshes: ingepakt snoepje, lolly, gumdrop).
+-- Geen modellen? Dan een gekleurde bal. Color blijft gezet: de client gebruikt die voor de +N-tekst.
+local function newCandy(): BasePart
+	local lib = ServerStorage:FindFirstChild("CandyMeshes")
+	local list = lib and lib:GetChildren() or {}
+	local p: BasePart
+	if #list > 0 then
+		p = (list[rng:NextInteger(1, #list)] :: BasePart):Clone()
+	else
+		local ball = Instance.new("Part")
+		ball.Shape = Enum.PartType.Ball
+		ball.Size = Vector3.new(1.6, 1.6, 1.6)
+		ball.Material = Enum.Material.SmoothPlastic
+		p = ball
 	end
-	local p = Instance.new("Part")
 	p.Name = "Candy"
-	p.Shape = Enum.PartType.Ball
-	p.Size = Vector3.new(1.6, 1.6, 1.6)
 	p.Color = C.colors[rng:NextInteger(1, #C.colors)]
-	p.Material = Enum.Material.SmoothPlastic
 	p.Anchored = true
 	p.CanCollide = false
 	p.CanQuery = false
 	p.CanTouch = false
 	p.CastShadow = false
+	return p
+end
+
+local function spawnOne()
+	local pos = findSpot()
+	if not pos then
+		return
+	end
+	local p = newCandy()
 	p.Position = pos
 	CollectionService:AddTag(p, "Candy")
 	p.Parent = folder
@@ -83,17 +99,7 @@ function CandyService.rainDrop()
 	if not pos then
 		return
 	end
-	local p = Instance.new("Part")
-	p.Name = "Candy"
-	p.Shape = Enum.PartType.Ball
-	p.Size = Vector3.new(1.6, 1.6, 1.6)
-	p.Color = C.colors[rng:NextInteger(1, #C.colors)]
-	p.Material = Enum.Material.SmoothPlastic
-	p.Anchored = true
-	p.CanCollide = false
-	p.CanQuery = false
-	p.CanTouch = false
-	p.CastShadow = false
+	local p = newCandy()
 	p.Position = pos + Vector3.new(0, Config.Weather.candyRain.fallHeight, 0)
 	p:SetAttribute("Rain", true)
 	p.Parent = folder
@@ -134,17 +140,7 @@ local function spawnPos(): Vector3?
 end
 
 local function dropAt(pos: Vector3)
-	local p = Instance.new("Part")
-	p.Name = "Candy"
-	p.Shape = Enum.PartType.Ball
-	p.Size = Vector3.new(1.6, 1.6, 1.6)
-	p.Color = C.colors[rng:NextInteger(1, #C.colors)]
-	p.Material = Enum.Material.SmoothPlastic
-	p.Anchored = true
-	p.CanCollide = false
-	p.CanQuery = false
-	p.CanTouch = false
-	p.CastShadow = false
+	local p = newCandy()
 	p.Position = pos + Vector3.new(0, 40, 0)
 	p:SetAttribute("Rain", true) -- telt niet mee voor de gewone respawn
 	p.Parent = folder

@@ -230,7 +230,8 @@ function CreatureAnimController.init()
 		local now = os.clock()
 		for m, e in entries do
 			local root = e.root
-			if (root.Position - cam).Magnitude > MAX_DIST then
+			-- grote wezens (bazen) zie je van ver: die blijven langer bewegen
+			if (root.Position - cam).Magnitude > MAX_DIST + e.scale * 5 then
 				continue
 			end
 			local s = e.scale
@@ -258,6 +259,17 @@ function CreatureAnimController.init()
 			if now - e.limbScan > (if e.limbs and #e.limbs > 0 then 2 else 0.5) then
 				e.limbScan = now
 				e.limbs = LimbRig.collect(m)
+				-- vleugels en geen poten = vliegen (uil, vleermuis, havik, feniks)
+				if not (e :: any).isPlayer and e.limbs then
+					local wings, legs = false, false
+					for _, l in e.limbs do
+						wings = wings or l.kind == "Wing"
+						legs = legs or l.kind == "Leg" or l.kind == "Legs"
+					end
+					if wings and not legs then
+						e.flyer = true
+					end
+				end
 			end
 
 			if m:GetAttribute("Dizzy") then

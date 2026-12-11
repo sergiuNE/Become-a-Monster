@@ -4,6 +4,7 @@
 -- en alleen als die map gebouwd is (mapReady). De poort blijft dicht voor anderen; de client maakt hem open
 -- voor wie het eiland heeft (attribuut Zone_<id> op de speler).
 -- Na het kopen: groot UNLOCKED-scherm + pijlen naar de ingang (ZoneUnlocked).
+-- Snel reizen (Islands-knop): naar elk eiland dat je hebt, naast de ketel van dat eiland (vlakke grond gezocht).
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -92,7 +93,70 @@ local function hookGate(gate: Instance)
 	end)
 end
 
+-- ---------- snel reizen ----------
+local lastTravel: { [Player]: number } = {}
+local rayParams = RaycastParams.new()
+rayParams.FilterType = Enum.RaycastFilterType.Include
+rayParams.FilterDescendantsInstances = { workspace.Terrain }
+
+-- plek om aan te komen: naast de ketel van het eiland, waar de grond het vlakst is
+local function arrival(zoneId: string): CFrame?
+	if zoneId == "PumpkinTown" then
+		local sp = workspace:FindFirstChildWhichIsA("SpawnLocation", true)
+		return if sp then sp.CFrame + Vector3.new(0, 4, 0) else nil
+	end
+	for _, c in CollectionService:GetTagged("ZoneCauldron") do
+		if c:GetAttribute("Zone") == zoneId and c:IsA("BasePart") then
+			local best, bestScore = nil, math.huge
+			for i = 0, 7 do
+				local a = i / 8 * math.pi * 2
+				local p = c.Position + Vector3.new(math.cos(a), 0, math.sin(a)) * 12
+				local hit = workspace:Raycast(p + Vector3.new(0, 40, 0), Vector3.new(0, -100, 0), rayParams)
+				if hit and hit.Material ~= Enum.Material.Water then
+					local score = math.abs(hit.Position.Y - (c.Position.Y - 4))
+					if score < bestScore then
+						best, bestScore = hit.Position, score
+					end
+				end
+			end
+			if best then
+				return CFrame.lookAt(best + Vector3.new(0, 4, 0), Vector3.new(c.Position.X, best.Y + 4, c.Position.Z))
+			end
+		end
+	end
+	return nil
+end
+
+function ZoneService.travel(player: Player, zoneId: unknown): boolean
+	local d = DataService.get(player)
+	if not d or typeof(zoneId) ~= "string" or not zoneIndex(zoneId) then
+		return false
+	end
+	if zoneId ~= "PumpkinTown" and not d.zones[zoneId] then
+		notify(player, "Unlock " .. pretty(zoneId) .. " first!", "warn")
+		return false
+	end
+	if os.clock() - (lastTravel[player] or 0) < Config.Travel.cooldown then
+		return false
+	end
+	local cf = arrival(zoneId)
+	local char = player.Character
+	if not cf or not (char and char.PrimaryPart) then
+		return false
+	end
+	lastTravel[player] = os.clock()
+	pcall(player.RequestStreamAroundAsync, player, cf.Position, 5)
+	char:PivotTo(cf)
+	return true
+end
+
 function ZoneService.init()
+	Net.get("Travel").OnServerEvent:Connect(function(player, zoneId)
+		ZoneService.travel(player, zoneId)
+	end)
+	Players.PlayerRemoving:Connect(function(p)
+		lastTravel[p] = nil
+	end)
 	for _, g in CollectionService:GetTagged("ZoneGate") do
 		hookGate(g)
 	end

@@ -127,18 +127,19 @@ local SoundBank: { [string]: Entry } = {
 	["music_boss"] = {
 		id = 98757689536447,
 		length = 198.832,
-		volume = 0.25,
+		volume = 0.18,
 		looped = true,
 		name = "BOSS BATTLE (OR MOVIE) CHASE SEQUENCE THEME MUSIC",
 		creator = "DistrokidOfficial",
 	},
 	["music_hub"] = {
-		id = 136141556207006,
-		length = 93.8,
-		volume = 0.22,
+		-- rustiger en zachter (feedback 11 dec): eerder Cute Cat Adventure V op 0.22
+		id = 9046598930,
+		length = 163,
+		volume = 0.14,
 		looped = true,
-		name = "Cute Cat Adventure V (gekozen door Sergiu)",
-		creator = "DistrokidOfficial",
+		name = "Watching the Garden Grow (a)",
+		creator = "APMOfficial",
 	},
 	["orb_pickup"] = {
 		id = 3406813517,

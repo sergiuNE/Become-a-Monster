@@ -1,5 +1,6 @@
 --!strict
--- Losse ledematen van een v3-monster (Body, ArmL, ArmR, LegL, LegR, LegFL/FR/BL/BR, Tail, WingL/R, Jaw).
+-- Losse ledematen van een v3-monster (Body, ArmL, ArmR, LegL, LegR, LegFL/FR/BL/BR, Tail, WingL/R, Jaw),
+-- plus Legs/Feet (alle poten in een stuk: schuifelen), Head (knikken en rondkijken) en genummerde poten (LegFR2).
 -- rig(): koppelt elk lid met een Motor6D "Limb" aan het lijf, met het scharnier op de juiste plek
 --        (benen en armen bovenaan, staart en vleugels aan de kant van het lijf).
 -- pose(): zet elke frame de Transform: benen en armen zwaaien tegengesteld, staart zwiept, vleugels slaan.
@@ -16,6 +17,12 @@ end
 
 function LimbRig.kindOf(n: string): (string?, number, boolean)
 	local p = partName(n)
+	if p == "Legs" or p == "Feet" then
+		return "Legs", 0, false
+	end
+	if p == "Head" then
+		return "Head", 0, false
+	end
 	local kind = string.match(p, "^(%a-)[FB]?[LR]%d*$") or string.match(p, "^(Tail)%d*$") or string.match(p, "^(Jaw)$")
 	if kind ~= "Arm" and kind ~= "Leg" and kind ~= "Wing" and kind ~= "Tail" and kind ~= "Jaw" then
 		return nil, 0, false
@@ -32,8 +39,12 @@ end
 -- Scharnierpunt in wereldruimte.
 local function jointOf(part: BasePart, kind: string, body: BasePart): Vector3
 	local cf, sz = part.CFrame, part.Size
-	if kind == "Leg" then
+	if kind == "Leg" or kind == "Legs" then
 		return (cf * CFrame.new(0, sz.Y * 0.42, 0)).Position
+	end
+	if kind == "Head" then
+		-- nek: onderkant van het hoofd, aan de kant van het lijf
+		return (cf * CFrame.new(0, -sz.Y * 0.4, 0)).Position
 	end
 	if kind == "Arm" then
 		-- schouder: het punt van de arm dat het dichtst bij het lijf ligt (armen staan vaak schuin of opzij),
@@ -77,6 +88,34 @@ function LimbRig.rig(container: Instance, body: BasePart): number
 			end
 		end
 	end
+	-- ogen horen bij het hoofd: als het hoofd knikt, gaan ze mee
+	local head: BasePart? = nil
+	for _, d in container:GetDescendants() do
+		if d:IsA("BasePart") and partName(d.Name) == "Head" then
+			head = d
+		end
+	end
+	if head then
+		for _, d in container:GetDescendants() do
+			if d:IsA("BasePart") and string.find(partName(d.Name), "^Eye") then
+				for _, w in d:GetChildren() do
+					if w:IsA("WeldConstraint") or w:IsA("Weld") then
+						w:Destroy()
+					end
+				end
+				-- ook lassen vanaf het lijf naar het oog weghalen
+				for _, w in body:GetChildren() do
+					if w:IsA("WeldConstraint") and (w.Part1 == d or w.Part0 == d) then
+						w:Destroy()
+					end
+				end
+				local wc = Instance.new("WeldConstraint")
+				wc.Part0 = head
+				wc.Part1 = d
+				wc.Parent = d
+			end
+		end
+	end
 	return n
 end
 
@@ -104,7 +143,7 @@ function LimbRig.pose(limbs: { Limb }, phase: number, w: number, now: number, at
 		if l.kind == "Leg" then
 			-- links en rechts tegengesteld; bij vier poten lopen de diagonalen samen
 			local s = l.side * (if l.back then -1 else 1)
-			local a = math.sin(phase) * 0.55 * w * s
+			local a = math.sin(phase) * 0.65 * w * s
 			local lift = math.max(0, math.sin(phase) * s) * 0.15 * w
 			t = CFrame.Angles(a - lift, 0, 0)
 		elseif l.kind == "Arm" then
@@ -118,6 +157,12 @@ function LimbRig.pose(limbs: { Limb }, phase: number, w: number, now: number, at
 		elseif l.kind == "Wing" then
 			local flap = math.sin(now * (6 + 4 * w)) * (0.25 + 0.3 * w)
 			t = CFrame.Angles(0, 0, flap * l.side)
+		elseif l.kind == "Legs" then
+			-- alle poten in een stuk: snel heen en weer schuifelen
+			t = CFrame.Angles(math.sin(phase * 2) * 0.3 * w, 0, 0)
+		elseif l.kind == "Head" then
+			-- knikken op het ritme, in rust rustig rondkijken
+			t = CFrame.Angles(math.sin(phase * 2) * 0.08 * w, math.sin(now * 0.7) * 0.25 * (1 - w), 0)
 		else -- Jaw
 			t = CFrame.Angles(-math.max(0, math.sin(now * 1.3)) * 0.12 - atk * 0.4, 0, 0)
 		end

@@ -1,6 +1,6 @@
 --!strict
 -- HUD volgens assets/ui/mockups/v2/hud.webp:
---   links : glanzende capsules met icoon dat uit de knop steekt (Quests, Daily, Gifts, Home)
+--   links : glanzende capsules met icoon dat uit de knop steekt (Quests, Daily, Gifts, Home, Islands)
 --   rechts: Shop, Monsters, Spin; rechtsboven Invite, Codes, Top naast het oranje tandwiel
 --   boven : roze "NEXT ZONE"-balk + donkere snoepteller met groot snoepje en groene +
 --   linksonder: monsterkaart (portret in rarity-kader, naam, rarity, kracht)
@@ -147,6 +147,7 @@ function HudController.init()
 		{ "Daily", Config.Icons.daily, PAL.sky, "FolkDaily", "DailyReady" },
 		{ "Gifts", Config.Icons.playtime, PAL.mint, "FolkGifts", "GiftReady" },
 		{ "Home", Config.Icons.home, PAL.lime, "Home", nil },
+		{ "Islands", Config.Icons.islands, PAL.sky, "FolkIslands", nil },
 	}
 	-- rechts in het midden: de drie belangrijkste schermen
 	local mainMenu = {
@@ -200,7 +201,7 @@ function HudController.init()
 	local gear = UiBits.gloss(
 		root,
 		"BtnSettings",
-		UDim2.new(1, -70, 0, 66),
+		UDim2.new(1, -70, 0, 50),
 		92,
 		92,
 		PAL.tangerine,
@@ -238,7 +239,7 @@ function HudController.init()
 		local b = UiBits.gloss(
 			root,
 			"Btn" .. m[1],
-			UDim2.new(1, -186 - (#right - i) * 116, 0, 66),
+			UDim2.new(1, -186 - (#right - i) * 116, 0, 50),
 			230,
 			70,
 			m[3],
@@ -286,8 +287,9 @@ function HudController.init()
 		openScreen("FolkShop")
 	end)
 
-	-- level-badge links van de snoeppil (XP van zeemonsters)
-	local lvBadge = UiBits.gloss(top, "LevelBadge", UDim2.fromOffset(62, 96), 92, 84, UiBits.PAL.purple, 24, "Lv 1", 38)
+	-- level-badge links naast het snoepje (eerder lag hij erover)
+	local lvBadge =
+		UiBits.gloss(top, "LevelBadge", UDim2.fromOffset(-20, 96), 92, 84, UiBits.PAL.purple, 24, "Lv 1", 38)
 	local lvText = lvBadge:FindFirstChildWhichIsA("TextLabel", true)
 	local function refreshLevel()
 		local lv = (player:GetAttribute("Level") :: number?) or 1
@@ -461,7 +463,7 @@ function HudController.init()
 			if compact then
 				square(b, UDim2.new(1, -186, 0, 182 + (i - 1) * 112), true)
 			else
-				square(b, UDim2.new(1, -186 - (#right - i) * 116, 0, 66), true)
+				square(b, UDim2.new(1, -186 - (#right - i) * 116, 0, 50), true)
 			end
 		end
 		-- op touch pakt BONK het zwaard; de Roblox-werkbalk is dan overbodig
