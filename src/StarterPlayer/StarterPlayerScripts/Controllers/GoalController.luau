@@ -114,7 +114,10 @@ function GoalController.init()
 			end
 			key = "g" .. tostring(i)
 			text = string.upper(goal.text)
-			img = HINT_ICON[goal.hint] or Config.Icons.trophy
+			img = if goal.kind == "boss"
+				then (Config.Icons.portraits[goal.id] or Config.Icons.trophy)
+				elseif goal.kind == "zone" then Config.Icons.islands
+				else HINT_ICON[goal.hint] or Config.Icons.trophy
 			have = (player:GetAttribute("GoalHave") :: number?) or 0
 			need = (player:GetAttribute("GoalNeed") :: number?) or goal.need
 			rw = "+" .. goal.candy
@@ -160,6 +163,7 @@ function GoalController.init()
 		local i = player:GetAttribute("GoalIndex") :: number?
 		local goal = i and Config.Goals[i]
 		if goal and not player:GetAttribute("TutorialText") then
+			player:SetAttribute("GoalHintId", goal.id)
 			player:SetAttribute("GoalHint", goal.hint)
 			player:SetAttribute("GoalHintUntil", os.clock() + 20)
 		end

@@ -73,6 +73,23 @@ if game:GetService("RunService"):IsStudio() then
 		elseif cmd == "lightning" then
 			workspace:SetAttribute("Lightning", ((workspace:GetAttribute("Lightning") :: number?) or 0) + 1)
 			return "flash"
+		elseif cmd == "goal" then
+			-- Studio-test: zet het volgende doel (index in Config.Goals); "lockzones" zet eilanden en bazen terug
+			local d = DataService.get(p)
+			local n, extra = ...
+			if d then
+				d.goal = tonumber(n) or d.goal
+				if extra == "lockzones" then
+					d.zones = { PumpkinTown = true }
+					d.bosses = {}
+				end
+			end
+			return "goal " .. tostring(d and d.goal)
+		elseif cmd == "buyzone" then
+			-- Studio-test: echte koopregels van een eiland (prijs, vorige zone, poortbaas)
+			require(Services.ZoneService).buy(p, (...) or "CrystalCaves")
+			local d = DataService.get(p)
+			return tostring(d and d.zones[(...) or "CrystalCaves"])
 		elseif cmd == "zone" then
 			-- Studio-test: toon het unlock-scherm van een zone (geeft de zone niet echt vrij)
 			require(game:GetService("ReplicatedStorage").Shared.Net)

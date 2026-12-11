@@ -60,6 +60,10 @@ function ZoneService.buy(player: Player, zoneId: string)
 	if prev and not d.zones[prev.id] then
 		return notify(player, "Unlock " .. pretty(prev.id) .. " first!", "warn")
 	end
+	-- baas als poort: eerst de baas van het vorige eiland verslaan
+	if prev and prev.boss and not (d.bosses and d.bosses[prev.boss]) then
+		return notify(player, "Defeat the " .. pretty(prev.boss) .. " first!", "warn")
+	end
 	if not DataService.spendCandy(player, z.unlockPrice) then
 		return notify(player, ("You need %d candy!"):format(z.unlockPrice), "warn")
 	end

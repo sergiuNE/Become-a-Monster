@@ -20,9 +20,18 @@ Config.Rarities = {
 -- Zones in volgorde. candyBonus van een monster = rarity.bonus * zone.bonus.
 -- Elke zone = 1 referentiesheet (vault/02 Monsters/references/extra/sheet-*.webp) + 2 bazen.
 Config.Zones = {
-	{ id = "PumpkinTown", unlockPrice = 0, potion = "OrangePotion", potionPrice = 50, bonus = 1.0, mapReady = true },
+	{
+		id = "PumpkinTown",
+		boss = "JungleKing",
+		unlockPrice = 0,
+		potion = "OrangePotion",
+		potionPrice = 50,
+		bonus = 1.0,
+		mapReady = true,
+	},
 	{
 		id = "CrystalCaves",
+		boss = "AncientGuardian", -- poortbaas: verslaan opent het volgende eiland
 		unlockPrice = 500,
 		potion = "PurplePotion",
 		potionPrice = 600,
@@ -31,6 +40,7 @@ Config.Zones = {
 	},
 	{
 		id = "SunnyDunes",
+		boss = "TyrantRex", -- poortbaas: verslaan opent het volgende eiland
 		unlockPrice = 5000,
 		potion = "GoldPotion",
 		potionPrice = 6000,
@@ -39,6 +49,7 @@ Config.Zones = {
 	},
 	{
 		id = "FrostyPeaks",
+		boss = "FrostMammoth", -- poortbaas: verslaan opent het volgende eiland
 		unlockPrice = 50000,
 		potion = "BluePotion",
 		potionPrice = 60000,
@@ -47,6 +58,7 @@ Config.Zones = {
 	},
 	{
 		id = "LavaLand",
+		boss = "BoneHydra", -- poortbaas: verslaan opent het volgende eiland
 		unlockPrice = 400000,
 		potion = "RedPotion",
 		potionPrice = 500000,
@@ -55,6 +67,7 @@ Config.Zones = {
 	},
 	{
 		id = "CandyCastle",
+		boss = "KingSlime", -- poortbaas: verslaan opent het volgende eiland
 		unlockPrice = 3000000,
 		potion = "RainbowPotion",
 		potionPrice = 4000000,
@@ -948,7 +961,7 @@ Config.Creatures = {
 		speed = 7,
 		color = Color3.fromRGB(230, 220, 200),
 		boss = true,
-		area = { x = 610, z = -400, radius = 30, minY = 52 }, -- oostkust
+		area = { x = 565, z = -405, radius = 22, minY = 52 }, -- oostkant, op vaste grond (niet meer half in zee)
 	}, -- Candy Castle (eiland zuidoost, map/candy_castle_*.luau): wilde wezens en twee bazen
 	CandySnail = {
 		hp = 1800,
@@ -1326,6 +1339,9 @@ Config.Weather = {
 -- ---------- volgend doel (altijd 1 doel in beeld, beloning in snoep) ----------
 -- Eerste doelen duren 1-2 minuten, later langer. hint = waar de grondpijlen heen wijzen als je op het doel tikt.
 -- kind: "stat" (levenslange teller), "found" (verschillende monsters), "sword" (zwaard in bezit).
+-- Doelen: de rode draad van de game. Elk eiland eindigt met zijn poortbaas (Config.Zones[i].boss);
+-- die verslaan opent het volgende eiland. Laatste doel: de King Slime = je hebt de game uitgespeeld.
+-- kind: stat | found | sword | boss (id = baas) | zone (id = eiland open). hint: waar de GO-pijlen heen wijzen.
 Config.Goals = {
 	{ text = "Grab 25 candy", kind = "stat", stat = "candy", need = 25, candy = 25, hint = "candy" },
 	{ text = "Bonk 3 creatures", kind = "stat", stat = "defeated", need = 3, candy = 40, hint = "creature" },
@@ -1334,15 +1350,24 @@ Config.Goals = {
 	{ text = "Bonk 10 creatures", kind = "stat", stat = "defeated", need = 10, candy = 150, hint = "creature" },
 	{ text = "Find 3 monsters", kind = "found", need = 3, candy = 200, hint = "cauldron" },
 	{ text = "Get the Candy Cane", kind = "sword", id = "CandyCane", need = 1, candy = 250, hint = "shop" },
-	{ text = "Tame a pet", kind = "stat", stat = "tamed", need = 1, candy = 300, hint = "creature" },
-	{ text = "Grab 1000 candy", kind = "stat", stat = "candy", need = 1000, candy = 400, hint = "candy" },
-	{ text = "Find 5 monsters", kind = "found", need = 5, candy = 600, hint = "cauldron" },
-	{ text = "Bonk 50 creatures", kind = "stat", stat = "defeated", need = 50, candy = 800, hint = "creature" },
-	{ text = "Get the Lollipop Blade", kind = "sword", id = "Lollipop", need = 1, candy = 1000, hint = "shop" },
-	{ text = "Brew 15 potions", kind = "stat", stat = "brewed", need = 15, candy = 1500, hint = "cauldron" },
-	{ text = "Find all 9 monsters", kind = "found", need = 9, candy = 3000, hint = "cauldron" },
-	{ text = "Bonk 300 creatures", kind = "stat", stat = "defeated", need = 300, candy = 5000, hint = "creature" },
-	{ text = "Get the Star Blade", kind = "sword", id = "StarBlade", need = 1, candy = 8000, hint = "shop" },
+	{ text = "Defeat the Jungle King", kind = "boss", id = "JungleKing", candy = 400, hint = "boss" },
+	{ text = "Open Crystal Caves", kind = "zone", id = "CrystalCaves", candy = 300, hint = "gate" },
+	{ text = "Tame a pet", kind = "stat", stat = "tamed", need = 1, candy = 400, hint = "creature" },
+	{ text = "Find 6 monsters", kind = "found", need = 6, candy = 600, hint = "cauldron" },
+	{ text = "Defeat the Ancient Guardian", kind = "boss", id = "AncientGuardian", candy = 1500, hint = "boss" },
+	{ text = "Open Sunny Dunes", kind = "zone", id = "SunnyDunes", candy = 1000, hint = "gate" },
+	{ text = "Get the Lollipop Blade", kind = "sword", id = "Lollipop", need = 1, candy = 1500, hint = "shop" },
+	{ text = "Bonk 75 creatures", kind = "stat", stat = "defeated", need = 75, candy = 2000, hint = "creature" },
+	{ text = "Defeat the Tyrant Rex", kind = "boss", id = "TyrantRex", candy = 5000, hint = "boss" },
+	{ text = "Open Frosty Peaks", kind = "zone", id = "FrostyPeaks", candy = 4000, hint = "gate" },
+	{ text = "Find 15 monsters", kind = "found", need = 15, candy = 8000, hint = "cauldron" },
+	{ text = "Defeat the Frost Mammoth", kind = "boss", id = "FrostMammoth", candy = 20000, hint = "boss" },
+	{ text = "Open Lava Land", kind = "zone", id = "LavaLand", candy = 15000, hint = "gate" },
+	{ text = "Get the Star Blade", kind = "sword", id = "StarBlade", need = 1, candy = 30000, hint = "shop" },
+	{ text = "Defeat the Bone Hydra", kind = "boss", id = "BoneHydra", candy = 80000, hint = "boss" },
+	{ text = "Open Candy Castle", kind = "zone", id = "CandyCastle", candy = 60000, hint = "gate" },
+	{ text = "Bonk 300 creatures", kind = "stat", stat = "defeated", need = 300, candy = 100000, hint = "creature" },
+	{ text = "Defeat the King Slime", kind = "boss", id = "KingSlime", candy = 500000, hint = "boss" },
 }
 
 -- ---------- Robux-extra's: gemak, nooit de sterkste monsters (zie vault/01 Design/Concurrentie-onderzoek.md) ----------

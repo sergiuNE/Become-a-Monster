@@ -119,6 +119,41 @@ local function layPath(from: Vector3, to: Vector3?)
 	end
 end
 
+-- Baas: het model als het geladen is, anders een vast punt in zijn gebied (Config.Creatures[..].area).
+local bossMarker: BasePart? = nil
+local function bossTarget(kind: string?): BasePart?
+	if not kind then
+		return nil
+	end
+	local folder = workspace:FindFirstChild("Creatures")
+	local m = folder and folder:FindFirstChild(kind)
+	if m and m:IsA("Model") and m.PrimaryPart then
+		return m.PrimaryPart
+	end
+	local def = Config.Creatures[kind]
+	local area = def and (def :: any).area
+	if not area then
+		return nil
+	end
+	if not bossMarker then
+		local p = Instance.new("Part")
+		p.Name = "BossMarker"
+		p.Anchored, p.CanCollide, p.CanQuery, p.Transparency = true, false, false, 1
+		p.Size = Vector3.one
+		p.Parent = workspace
+		bossMarker = p
+	end
+	local mk = bossMarker :: BasePart
+	mk.Position = Vector3.new(area.x, 60, area.z)
+	return mk
+end
+
+-- Nieuw eiland: de ingang (Entrance) van dat eiland, net als GuideZone.
+local function gateTarget(zoneId: string?): BasePart?
+	local zone = zoneId and workspace:FindFirstChild(zoneId)
+	return zone and zone:FindFirstChild("Entrance", true) :: BasePart?
+end
+
 local function pointAt(target: BasePart?)
 	local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if not target or not hrp then
@@ -317,6 +352,10 @@ function TutorialController.init()
 				elseif hint == "shop" then
 					pointAt(nil)
 					pointAtUi(shopTile())
+				elseif hint == "boss" then
+					pointAt(bossTarget(player:GetAttribute("GoalHintId") :: string?))
+				elseif hint == "gate" then
+					pointAt(gateTarget(player:GetAttribute("GoalHintId") :: string?))
 				end
 				return
 			elseif hint then

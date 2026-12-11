@@ -38,11 +38,13 @@ export type Data = {
 	skins: { [string]: boolean }, -- verdiende skins (bv. haaien)
 	home: boolean, -- eigen huis vrijgespeeld
 	homeLast: number, -- laatste farm-opbrengst (os.time), voor snoep terwijl je weg was
+	bosses: { [string]: boolean }, -- verslagen bazen (poortbazen openen het volgende eiland)
 	farm: { [string]: any }, -- happyUntil = { [kind] = os.time }, levels = { [shopId] = niveau }
 }
 
 -- velden die gewoon 1-op-1 bewaard worden (naast candy/owned/... hieronder)
 local EXTRA = {
+	bosses = {},
 	farm = {},
 	home = false,
 	homeLast = 0,
@@ -99,6 +101,7 @@ local function default(): Data
 		home = false,
 		homeLast = 0,
 		farm = {},
+		bosses = {},
 	}
 end
 
@@ -176,6 +179,7 @@ local function save(player: Player): boolean
 				home = d.home,
 				homeLast = d.homeLast,
 				farm = d.farm,
+				bosses = d.bosses,
 			}
 		end)
 	end)

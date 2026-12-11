@@ -426,6 +426,22 @@ local function defeat(c: Creature, attacker: Player)
 	DataService.bump(attacker, "defeated")
 	-- per soort tellen (Farm: na Config.Farm.defeatsToAdd keer mag dit dier op je farm). Bazen niet.
 	local ad = DataService.get(attacker)
+	if ad and def.boss then
+		ad.bosses = ad.bosses or {}
+		if not ad.bosses[c.kind] then
+			ad.bosses[c.kind] = true
+			-- poortbaas? dan meteen melden welk eiland nu open kan
+			for i, z in Config.Zones do
+				local nextZone = Config.Zones[i + 1]
+				if z.boss == c.kind and nextZone then
+					Net.get("RewardBurst"):FireClient(attacker, {
+						title = "BOSS DEFEATED!",
+						items = { "Bridge to " .. (nextZone.id:gsub("(%l)(%u)", "%1 %2")) .. " is open!" },
+					})
+				end
+			end
+		end
+	end
 	if ad and not def.boss then
 		ad.farm.defeated = ad.farm.defeated or {}
 		ad.farm.defeated[c.kind] = (ad.farm.defeated[c.kind] or 0) + 1

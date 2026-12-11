@@ -1,6 +1,6 @@
 --!strict
 -- Pure regels voor het "volgend doel" (Config.Goals). Geen Instances, zodat Lune het kan testen.
--- Een doel: { kind = "stat" | "found" | "sword", stat?, id?, need }.
+-- Een doel: { kind = "stat" | "found" | "sword" | "boss" | "zone", stat?, id?, need }.
 -- data: { stats = {..}, owned = {..}, swords = {..} } (zoals in DataService/StateSync).
 
 local Goals = {}
@@ -19,6 +19,12 @@ function Goals.progress(goal: any, data: any): (number, number)
 		end
 	elseif goal.kind == "sword" then
 		have = if data.swords and data.swords[goal.id] then 1 else 0
+		need = 1
+	elseif goal.kind == "boss" then
+		have = if data.bosses and data.bosses[goal.id] then 1 else 0
+		need = 1
+	elseif goal.kind == "zone" then
+		have = if data.zones and data.zones[goal.id] then 1 else 0
 		need = 1
 	end
 	return math.min(have, need), need
