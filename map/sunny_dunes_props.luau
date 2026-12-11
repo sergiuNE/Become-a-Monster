@@ -70,6 +70,9 @@ local function clear(x, z)
 	if math.sqrt((x - MESA.x) ^ 2 + (z - MESA.z) ^ 2) < MESA.r + 14 then
 		return false
 	end
+	if math.sqrt((x - 520) ^ 2 + (z + 150) ^ 2) < 45 then -- piramide
+		return false
+	end
 	return true
 end
 
