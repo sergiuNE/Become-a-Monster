@@ -3,7 +3,8 @@
 -- (een lichtgolf loopt erdoorheen), een springende pijl boven het doel, en voor UI-stappen een
 -- springende pijl naast de knop.
 --   1 snoep  ->  2 een wezen bonken  ->  3 krachtbol pakken (kracht stelen)  ->  4 brouwen (monster worden)
---   ->  5 temmen (huisdier)  ->  6 de Shop openen  ->  Starter Pack van de server
+--   ->  5 temmen (huisdier)  ->  6 de Shop openen  ->  Starter Pack van de server  ->  7 je huis (Home-knop)
+-- Ook de doelbalk toont tijdens de tutorial geen woorden, alleen een icoon en een teller.
 -- Start vanzelf als je nog geen monster hebt; opnieuw via Settings (attribuut TutorialStep).
 
 local CollectionService = game:GetService("CollectionService")
@@ -64,7 +65,7 @@ local function makePath()
 		p.CanQuery = false
 		p.CanTouch = false
 		p.Transparency = 1
-		p.Size = Vector3.new(4, 0.1, 4)
+		p.Size = Vector3.new(5, 0.1, 5)
 		local d = Instance.new("Decal")
 		d.Face = Enum.NormalId.Top
 		d.Texture = ARROW_IMG
@@ -99,13 +100,16 @@ local function layPath(from: Vector3, to: Vector3?)
 				break
 			end
 			local p = from + dir * along
-			local hit = workspace:Raycast(p + Vector3.new(0, 30, 0), Vector3.new(0, -80, 0), rayParams)
+			-- vanaf heuphoogte zoeken, anders landt de pijl bovenop pilaren en daken
+			local hit = workspace:Raycast(p + Vector3.new(0, 6, 0), Vector3.new(0, -40, 0), rayParams)
 			if hit then
 				used = i
 				-- Part -Z wijst vooruit; de afbeelding wijst naar rechts, dus 90 graden draaien
+				-- boven het gras uit (terreingras is ruim een stud hoog)
+				local lift = if hit.Material == Enum.Material.Grass then 1.6 else 0.2
 				path[i].CFrame = CFrame.lookAt(
-					hit.Position + Vector3.new(0, 0.2, 0),
-					hit.Position + Vector3.new(0, 0.2, 0) + dir
+					hit.Position + Vector3.new(0, lift, 0),
+					hit.Position + Vector3.new(0, lift, 0) + dir
 				) * CFrame.Angles(0, math.rad(-90), 0)
 			end
 		end
@@ -134,7 +138,11 @@ local function pointAtUi(guiObject: GuiObject?)
 		return
 	end
 	local p = guiObject.AbsolutePosition + guiObject.AbsoluteSize / 2
-	uiArrow.Position = UDim2.fromOffset(p.X + guiObject.AbsoluteSize.X / 2 + 50, p.Y)
+	local half = guiObject.AbsoluteSize.X / 2 + 50
+	-- knop rechts in beeld: pijl links ervan (wijst naar rechts); anders rechts ervan (wijst naar links)
+	local right = p.X > gui.AbsoluteSize.X / 2
+	uiArrow.Position = UDim2.fromOffset(if right then p.X - half else p.X + half, p.Y)
+	uiArrow.Rotation = if right then 0 else 180
 	uiArrow.Visible = true
 end
 
@@ -153,7 +161,8 @@ function TutorialController.init()
 	marker.StudsOffset = Vector3.new(0, 5, 0)
 	marker.AlwaysOnTop = true
 	marker.Enabled = false
-	marker.Parent = gui
+	marker.ResetOnSpawn = false
+	marker.Parent = gui.Parent -- een BillboardGui in een ScreenGui wordt niet getekend
 	local arrow = Instance.new("ImageLabel")
 	arrow.BackgroundTransparency = 1
 	arrow.Size = UDim2.fromScale(1, 1)
@@ -243,6 +252,10 @@ function TutorialController.init()
 		end
 	end)
 
+	local function homeTile(): GuiObject?
+		local hud = player.PlayerGui:FindFirstChild("Hud")
+		return hud and hud:FindFirstChild("BtnHome", true) :: GuiObject?
+	end
 	local function shopTile(): GuiObject?
 		local hud = player.PlayerGui:FindFirstChild("Hud")
 		return hud and hud:FindFirstChild("BtnShop", true) :: GuiObject?
@@ -375,10 +388,21 @@ function TutorialController.init()
 			pointAt(nil)
 			local shop = player.PlayerGui:FindFirstChild("FolkShop") :: ScreenGui?
 			if shop and shop.Enabled then
-				setStep(nil)
+				setStep(7)
 				Net.get("TutorialDone"):FireServer() -- de server geeft (één keer) het Starter Pack
 			else
 				pointAtUi(shopTile())
+			end
+		elseif step == 7 then
+			-- je huis: pijl naar de Home-knop; klaar als het huis-scherm open is of je er bent
+			say("HOME", Config.Icons.home)
+			pointAt(nil)
+			local shop = player.PlayerGui:FindFirstChild("FolkShop") :: ScreenGui?
+			local homeGui = player.PlayerGui:FindFirstChild("FolkHome") :: ScreenGui?
+			if (homeGui and homeGui.Enabled) or player:GetAttribute("AtHome") or os.clock() - stepStart > 60 then
+				setStep(nil)
+			elseif not (shop and shop.Enabled) then
+				pointAtUi(homeTile()) -- eerst de Shop dicht, dan wijzen
 			end
 		end
 	end)

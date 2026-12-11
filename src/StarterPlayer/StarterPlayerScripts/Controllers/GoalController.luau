@@ -70,7 +70,21 @@ function GoalController.init()
 	reward.AnchorPoint = Vector2.new(1, 0.5)
 	local rewardIcon = UiBits.sticker(holder, Config.Icons.candy, 40, UDim2.fromOffset(W - 30, H / 2), 6)
 	rewardIcon.Name = "RewardIcon"
-	local tap = UiBits.label(holder, "TAP FOR ARROWS", 13, UDim2.fromOffset(W / 2, H + 12), 6, hex("CFC6E8"))
+	-- "tik hier": een gele pijl die naar de tracker wijst (geen tekst, ook voor kinderen die nog niet lezen)
+	local tap = UiBits.new("ImageLabel", {
+		Name = "TapHint",
+		BackgroundTransparency = 1,
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.fromOffset(W / 2, H + 2),
+		Size = UDim2.fromOffset(44, 44),
+		Image = "rbxassetid://133041450497410",
+		ImageColor3 = hex("FFE600"),
+		Rotation = -90,
+		ZIndex = 6,
+	}, holder)
+	TweenService:Create(tap, TweenInfo.new(0.45, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), {
+		Position = UDim2.fromOffset(W / 2, H + 12),
+	}):Play()
 
 	local function setIcon(img: string)
 		for _, c in icon:GetChildren() do
@@ -108,6 +122,15 @@ function GoalController.init()
 		end
 		holder.Visible = true
 		tap.Visible = tapWindow and not tText
+		-- tutorial: geen woorden, alleen icoon (+ teller als er iets te tellen is)
+		local tut = tText ~= nil
+		local counted = need > 1
+		title.Visible = not tut
+		track.Visible = not tut or counted
+		holder.Size = UDim2.fromOffset(if tut then (if counted then 300 else 96) else W, H)
+		icon.Position = UDim2.fromOffset(if tut and not counted then 48 else 34, H / 2)
+		track.Position = UDim2.fromOffset(72, if tut then H / 2 - 12 else 38)
+		track.Size = UDim2.fromOffset(if tut then 210 else 270, if tut then 24 else 20)
 		title.Text = text
 		count.Text = if need > 1 then (have .. "/" .. need) else ""
 		reward.Text = rw
