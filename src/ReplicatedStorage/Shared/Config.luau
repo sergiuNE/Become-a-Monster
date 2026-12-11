@@ -1181,6 +1181,7 @@ Config.CreatureWorld = {
 	respawnSeconds = 8,
 	wanderEvery = { 2, 5 }, -- seconden tussen nieuwe looprichtingen
 	wanderDistance = 22,
+	sleepDistance = 320, -- verder van alle spelers: wezen slaapt (verankerd, loopt niet)
 }
 
 Config.PowerOrb = {

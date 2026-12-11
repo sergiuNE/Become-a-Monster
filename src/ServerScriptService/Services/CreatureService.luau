@@ -27,6 +27,7 @@ type Creature = {
 	state: string, -- "alive" | "dizzy" | "gone"
 	home: Vector3,
 	nextWander: number,
+	asleep: boolean?, -- geen speler in de buurt: verankerd, loopt niet (performance)
 }
 
 local creatures: { [Model]: Creature } = {}
@@ -602,6 +603,43 @@ function CreatureService.init()
 		end
 	end)
 
+	-- Slapen: wezens ver van alle spelers worden verankerd (geen physics, geen rondlopen).
+	-- 147 wezens op 6 eilanden kostten anders ~15 server-fps; je ziet ze van ver toch niet bewegen.
+	local sleepAcc = 0
+	RunService.Heartbeat:Connect(function(dt)
+		sleepAcc += dt
+		if sleepAcc < 1 then
+			return
+		end
+		sleepAcc = 0
+		local spots = {}
+		for _, p in Players:GetPlayers() do
+			local hrp = p.Character and p.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+			if hrp then
+				table.insert(spots, hrp.Position)
+			end
+		end
+		for _, c in creatures do
+			if c.state ~= "alive" then
+				continue
+			end
+			local near = false
+			for _, pos in spots do
+				if (pos - c.root.Position).Magnitude < W.sleepDistance then
+					near = true
+					break
+				end
+			end
+			if near and c.asleep then
+				c.asleep = false
+				c.root.Anchored = false
+			elseif not near and not c.asleep then
+				c.asleep = true
+				c.root.Anchored = true
+			end
+		end
+	end)
+
 	-- Rondlopen en krachtbollen oppakken, 10 keer per seconde.
 	local acc = 0
 	RunService.Heartbeat:Connect(function(dt)
@@ -612,7 +650,7 @@ function CreatureService.init()
 		acc = 0
 		local now = os.clock()
 		for _, c in creatures do
-			if c.state ~= "alive" or not c.hum or now < c.nextWander then
+			if c.state ~= "alive" or not c.hum or now < c.nextWander or c.asleep then
 				continue
 			end
 			local a = rng:NextNumber(0, math.pi * 2)
