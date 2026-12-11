@@ -55,6 +55,21 @@ function PotionService.brew(player: Player, zoneId: string): (boolean, string)
 		name = Roll.bestOf(Config.Rarities, Config.Monsters, names)
 		player:SetAttribute("LuckyBrews", d.luckyBrews)
 	end
+	-- eerst nieuwe monsters: heb je deze al, dan een ander monster van dezelfde rarity en zone dat je nog
+	-- niet hebt (kansen per rarity blijven gelijk). Dubbels pas als die rarity in deze zone compleet is.
+	if (d.owned[name] or 0) > 0 then
+		local rarity = Config.Monsters[name].rarity
+		local fresh = {}
+		for other, def in Config.Monsters do
+			if def.zone == zoneId and def.rarity == rarity and (d.owned[other] or 0) == 0 then
+				table.insert(fresh, other)
+			end
+		end
+		if #fresh > 0 then
+			table.sort(fresh)
+			name = fresh[rng:NextInteger(1, #fresh)]
+		end
+	end
 	local isNew = (d.owned[name] or 0) == 0
 	d.owned[name] = (d.owned[name] or 0) + 1
 	DataService.bump(player, "brewed")

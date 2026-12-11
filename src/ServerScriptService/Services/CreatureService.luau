@@ -14,6 +14,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local LimbRig = require(ReplicatedStorage.Shared.LimbRig)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Combat = require(ReplicatedStorage.Shared.Core.Combat)
+local Funnels = require(script.Parent.Funnels)
 local DataService = require(script.Parent.DataService)
 local MonsterService = require(script.Parent.MonsterService)
 
@@ -439,6 +440,7 @@ local function defeat(c: Creature, attacker: Player)
 		if not ad.bosses[c.kind] then
 			ad.bosses[c.kind] = true
 			attacker:SetAttribute("Boss_" .. c.kind, true)
+			Funnels.onboarding(attacker, "FirstBoss")
 			-- poortbaas? dan meteen melden welk eiland nu open kan
 			for i, z in Config.Zones do
 				local nextZone = Config.Zones[i + 1]

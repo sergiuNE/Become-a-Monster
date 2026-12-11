@@ -8,6 +8,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Combat = require(ReplicatedStorage.Shared.Core.Combat)
+local Funnels = require(script.Parent.Funnels)
 local DataService = require(script.Parent.DataService)
 
 local SwordService = {}
@@ -238,6 +239,7 @@ function SwordService.buy(player: Player, id: string): (boolean, string?, number
 			return false, def.name, def.price
 		end
 		d.swords[id] = true
+		Funnels.onboarding(player, "FirstSword")
 	end
 	d.sword = id
 	DataService.sync(player)

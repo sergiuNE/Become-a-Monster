@@ -1370,7 +1370,7 @@ Config.Goals = {
 	{ text = "Get the Star Blade", kind = "sword", id = "StarBlade", need = 1, candy = 30000, hint = "shop" },
 	{ text = "Defeat the Bone Hydra", kind = "boss", id = "BoneHydra", candy = 80000, hint = "boss" },
 	{ text = "Open Candy Castle", kind = "zone", id = "CandyCastle", candy = 60000, hint = "gate" },
-	{ text = "Bonk 300 creatures", kind = "stat", stat = "defeated", need = 300, candy = 100000, hint = "creature" },
+	{ text = "Bonk 150 creatures", kind = "stat", stat = "defeated", need = 150, candy = 100000, hint = "creature" },
 	{ text = "Defeat the King Slime", kind = "boss", id = "KingSlime", candy = 500000, hint = "boss" },
 }
 

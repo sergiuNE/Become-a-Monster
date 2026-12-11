@@ -6,6 +6,7 @@ local DataStoreService = game:GetService("DataStoreService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Funnels = require(script.Parent.Funnels)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Levels = require(ReplicatedStorage.Shared.Levels)
@@ -233,6 +234,7 @@ function DataService.bump(player: Player, stat: string, n: number?)
 		d.claimedQuests = {}
 	end
 	d.stats[stat] = (d.stats[stat] or 0) + (n or 1)
+	Funnels.stat(player, stat, d.stats[stat], n or 1)
 	d.today[stat] = (d.today[stat] or 0) + (n or 1)
 end
 
@@ -301,6 +303,7 @@ function DataService.init()
 		local d = load(player)
 		if player.Parent then
 			profiles[player] = d
+			Funnels.onboarding(player, "Joined")
 			DataService.sync(player)
 			DataService.loaded:Fire(player)
 		end
@@ -312,6 +315,7 @@ function DataService.init()
 	Players.PlayerRemoving:Connect(function(player)
 		save(player)
 		profiles[player] = nil
+		Funnels.forget(player)
 	end)
 	game:BindToClose(function()
 		for _, p in Players:GetPlayers() do

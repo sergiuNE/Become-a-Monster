@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Goals = require(ReplicatedStorage.Shared.Core.Goals)
+local Funnels = require(script.Parent.Funnels)
 local DataService = require(script.Parent.DataService)
 
 local GoalService = {}
@@ -32,6 +33,7 @@ function GoalService.check(player: Player)
 	end
 	-- eerst doorschuiven, dan belonen: zo kan een doel nooit twee keer betalen
 	d.goal += 1
+	Funnels.goal(player, d.goal - 1, goal.text)
 	DataService.addCandy(player, goal.candy)
 	DataService.sync(player)
 	DataService.save(player)

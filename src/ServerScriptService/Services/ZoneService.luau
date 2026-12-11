@@ -12,6 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
+local Funnels = require(script.Parent.Funnels)
 local DataService = require(script.Parent.DataService)
 
 local ZoneService = {}
@@ -72,6 +73,7 @@ function ZoneService.buy(player: Player, zoneId: string)
 		return notify(player, ("You need %d candy!"):format(z.unlockPrice), "warn")
 	end
 	d.zones[zoneId] = true
+	Funnels.onboarding(player, "SecondIsland")
 	setAttrs(player)
 	DataService.sync(player)
 	DataService.save(player)

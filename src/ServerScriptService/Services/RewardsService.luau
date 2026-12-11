@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Rewards = require(ReplicatedStorage.Shared.Core.Rewards)
+local Funnels = require(script.Parent.Funnels)
 local DataService = require(script.Parent.DataService)
 
 local RewardsService = {}
@@ -349,6 +350,7 @@ local function starterPack(player: Player)
 		return
 	end
 	d.starter = true
+	Funnels.onboarding(player, "TutorialDone")
 	local S = Config.Starter
 	DataService.addCandy(player, S.candy)
 	d.extraSpins += S.spins
