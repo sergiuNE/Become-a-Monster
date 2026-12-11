@@ -325,13 +325,31 @@ local function buildSpin(pg: Instance)
 		}, wheel)
 		wheelIcons[i] = icon
 		local l = UiBits.label(wheel, "", 22, UDim2.new(0.5, math.sin(a) * R * 0.44, 0.5, -math.cos(a) * R * 0.44), 7)
-		l.Rotation = (i - 1) * 360 / n
+		-- onderste helft omdraaien, anders staat de tekst ondersteboven ("009" i.p.v. "600")
+		local deg = (i - 1) * 360 / n
+		l.Rotation = if deg > 90 and deg < 270 then deg + 180 else deg
 		wheelLabels[i] = l
 	end
-	-- rode naaf en pijl
-	local hub = UiBits.gloss(win, "Hub", UDim2.fromOffset(cx, cy), 78, 78, PAL.red2, 39)
+	-- gouden naaf met een snoepje, en pijl
+	local hub =
+		UiBits.gloss(win, "Hub", UDim2.fromOffset(cx, cy), 84, 84, PAL.sun, 42, nil, nil, Config.Icons.candy, 62, false)
 	hub.Active = false
 	hub.AutoButtonColor = false
+	-- stralenkrans achter het wiel, draait langzaam
+	local glow = UiBits.new("ImageLabel", {
+		Name = "Glow",
+		BackgroundTransparency = 1,
+		Image = Config.Icons.burst,
+		ImageColor3 = hex("FFE14A"),
+		ImageTransparency = 0.6,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromOffset(cx, cy),
+		Size = UDim2.fromOffset(R * 2 + 170, R * 2 + 170),
+		ZIndex = 2,
+	}, win)
+	TweenService
+		:Create(glow, TweenInfo.new(24, Enum.EasingStyle.Linear, Enum.EasingDirection.In, -1), { Rotation = 360 })
+		:Play()
 	UiBits.new("ImageLabel", {
 		Name = "Pointer",
 		BackgroundTransparency = 1,
@@ -533,7 +551,7 @@ local function buildQuests(pg: Instance)
 		local icon = if q.stat == "defeated"
 			then Config.SwordModels.icon.CandyCane
 			elseif q.stat == "brewed" then Config.Icons.potion
-			elseif q.stat == "tamed" then Config.Icons.gift
+			elseif q.stat == "tamed" then Config.Icons.paw
 			elseif q.stat == "spins" then Config.Icons.spin
 			else Config.Icons.candy
 		UiBits.sticker(row, icon, 82, UDim2.fromOffset(56, 50), 6)
@@ -550,10 +568,15 @@ local function buildQuests(pg: Instance)
 		local fill = UiBits.new("Frame", {
 			Size = UDim2.fromScale(0.05, 1),
 			BackgroundColor3 = Color3.new(1, 1, 1),
-			BackgroundTransparency = 0.15,
 			ZIndex = 6,
 		}, track)
 		UiBits.corner(fill, 15)
+		-- groen terwijl je bezig bent, goud als je kunt claimen (zie refreshQuests)
+		UiBits.new(
+			"UIGradient",
+			{ Name = "Grad", Rotation = 90, Color = ColorSequence.new(hex("7DFF6A"), hex("19C93A")) },
+			fill
+		)
 		local count = UiBits.label(track, "0/" .. q.need, 20, UDim2.fromScale(0.5, 0.5), 8)
 		UiBits.label(row, "+" .. q.candy, 28, UDim2.fromOffset(600, 26), 7, hex("FFE14A"))
 		UiBits.sticker(row, Config.Icons.candy, 40, UDim2.fromOffset(668, 26), 7)
@@ -564,6 +587,14 @@ local function buildQuests(pg: Instance)
 				Net.get("ClaimQuest"):FireServer(q.id)
 			elseif st == "go" then
 				M.show(gui, false)
+				-- GO: pijlen naar waar je de quest doet (TutorialController leest GoalHint), of het wiel open
+				local hint = ({ candy = "candy", defeated = "creature", tamed = "creature", brewed = "cauldron" })[q.stat]
+				if q.stat == "spins" and spinGui then
+					M.show(spinGui, true)
+				elseif hint then
+					player:SetAttribute("GoalHint", hint)
+					player:SetAttribute("GoalHintUntil", os.clock() + 20)
+				end
 			end
 		end)
 		questRows[q.id] = { fill = fill, count = count, btn = btn, need = q.need }
@@ -586,6 +617,12 @@ local function refreshQuests()
 		r.count.Text = have .. "/" .. q.need
 		TweenService:Create(r.fill, TweenInfo.new(0.3), { Size = UDim2.fromScale(math.max(have / q.need, 0.05), 1) })
 			:Play()
+		local grad = r.fill:FindFirstChild("Grad") :: UIGradient?
+		if grad then
+			grad.Color = if have >= q.need
+				then ColorSequence.new(hex("FFE14A"), hex("FFB000"))
+				else ColorSequence.new(hex("7DFF6A"), hex("19C93A"))
+		end
 		r.btn:SetAttribute("State", st)
 		local lbl = r.btn:FindFirstChild("Label") :: TextLabel
 		if st == "done" then
