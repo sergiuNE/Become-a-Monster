@@ -73,6 +73,27 @@ if game:GetService("RunService"):IsStudio() then
 		elseif cmd == "lightning" then
 			workspace:SetAttribute("Lightning", ((workspace:GetAttribute("Lightning") :: number?) or 0) + 1)
 			return "flash"
+		elseif cmd == "newplayer" then
+			-- Studio-test: data terug naar een nieuwe speler (houdt het huis), om de hele game uit te spelen
+			local d = DataService.get(p)
+			if d then
+				d.candy, d.owned, d.stats, d.goal = 0, {}, {}, 1
+				d.zones, d.bosses = { PumpkinTown = true }, {}
+				d.swords, d.sword = { WoodenSword = true }, "WoodenSword"
+				p:SetAttribute("Candy", 0)
+				for k in p:GetAttributes() do
+					if
+						(string.sub(k, 1, 5) == "Zone_" and k ~= "Zone_PumpkinTown")
+						or string.sub(k, 1, 5) == "Boss_"
+					then
+						p:SetAttribute(k, nil)
+					end
+				end
+				DataService.sync(p)
+			end
+			return "new"
+		elseif cmd == "buysword" then
+			return tostring((require(Services.SwordService).buy(p, (...) or "CandyCane")))
 		elseif cmd == "goal" then
 			-- Studio-test: zet het volgende doel (index in Config.Goals); "lockzones" zet eilanden en bazen terug
 			local d = DataService.get(p)

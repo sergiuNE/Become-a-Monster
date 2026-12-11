@@ -666,7 +666,7 @@ Config.Creatures = {
 	},
 	-- Wereldbazen van deze zone (model in ServerStorage.Creatures; size = hoogte in studs).
 	JungleKing = {
-		hp = 400,
+		hp = 150,
 		candy = 1500,
 		power = "Smash",
 		tameable = false,
@@ -735,7 +735,7 @@ Config.Creatures = {
 		area = { x = 0, z = -540, radius = 160, minY = 52 },
 	},
 	AncientGuardian = {
-		hp = 900,
+		hp = 450,
 		candy = 4000,
 		power = "Smash",
 		tameable = false,
@@ -804,7 +804,7 @@ Config.Creatures = {
 		area = { x = 580, z = 0, radius = 170, minY = 52 },
 	},
 	TyrantRex = {
-		hp = 2400,
+		hp = 1500,
 		candy = 10000,
 		power = "Sprint",
 		tameable = false,
@@ -872,7 +872,7 @@ Config.Creatures = {
 		area = { x = 60, z = 570, radius = 160, minY = 52 },
 	},
 	FrostMammoth = {
-		hp = 6000,
+		hp = 3000,
 		candy = 25000,
 		power = "IceSlide",
 		tameable = false,
@@ -952,7 +952,7 @@ Config.Creatures = {
 		area = { x = 420, z = -560, radius = 30, minY = 52 }, -- westflank van de vulkaan
 	},
 	BoneHydra = {
-		hp = 18000,
+		hp = 6000,
 		candy = 80000,
 		power = "Swim",
 		tameable = false,
@@ -1008,7 +1008,7 @@ Config.Creatures = {
 		area = { x = 530, z = 430, radius = 130, minY = 52 },
 	},
 	KingSlime = {
-		hp = 120000,
+		hp = 20000,
 		candy = 500000,
 		power = "Bounce",
 		tameable = false,

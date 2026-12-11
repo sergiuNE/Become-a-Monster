@@ -693,6 +693,19 @@ function CreatureService.init()
 		end
 		acc = 0
 		local now = os.clock()
+		-- kapot wezen (romp weggeslingerd of in de leegte gevallen): opruimen en opnieuw laten spawnen,
+		-- anders blijft er een baas achter die je nooit meer kunt verslaan
+		local broken = {}
+		for _, c in creatures do
+			if
+				c.state == "alive" and (not c.root or not c.root:IsDescendantOf(workspace) or c.root.Position.Y < -50)
+			then
+				table.insert(broken, c)
+			end
+		end
+		for _, c in broken do
+			despawn(c)
+		end
 		for _, c in creatures do
 			if c.state ~= "alive" or not c.hum or now < c.nextWander or c.asleep then
 				continue
