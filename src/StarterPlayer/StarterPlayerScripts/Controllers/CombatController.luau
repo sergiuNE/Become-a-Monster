@@ -410,6 +410,15 @@ local function hookTool(tool: Instance)
 		last = now
 		Net.get("SwingRequest"):FireServer()
 		task.spawn(slash, tool)
+		-- de arm slaat mee: het Animate-script van Roblox speelt de slaanimatie bij een "toolanim" Slash
+		-- (zonder dit bewoog bij avatar-monsters zoals de Pumpkin King alleen het zwaard, niet de arm)
+		local cue = Instance.new("StringValue")
+		cue.Name = "toolanim"
+		cue.Value = "Slash"
+		cue.Parent = tool
+		task.delay(0.3, function()
+			cue:Destroy()
+		end)
 	end)
 end
 

@@ -1210,10 +1210,17 @@ Config.Tame = {
 Config.Home = {
 	price = 5000, -- snoep om het huis te kopen
 	freeAtMonsters = 10, -- of gratis zodra je zoveel verschillende monsters hebt
-	origin = Vector3.new(0, 300, 850), -- midden van de eerste rij (zee loopt tot 1400)
-	spacing = 250,
-	columns = 6, -- 2 rijen van 6, allemaal boven de zee
-	slots = 12,
+	-- 7 plots (max 7 spelers per server), in een boog boven de zee in het zuiden, ver uit elkaar.
+	-- Moet gelijk zijn aan POSITIONS in map/home_islands_terrain.luau (daar staat het terrein).
+	positions = {
+		Vector3.new(-900, 300, 1000),
+		Vector3.new(-600, 300, 1180),
+		Vector3.new(-300, 300, 1000),
+		Vector3.new(0, 300, 1180),
+		Vector3.new(300, 300, 1000),
+		Vector3.new(600, 300, 1180),
+		Vector3.new(900, 300, 1000),
+	},
 	farmMax = 6, -- zoveel getemde dieren lopen op je wei
 	petScale = 0.8,
 	candyRate = 0.5, -- per minuut: som van de snoep-waarde van je farmdieren x dit
@@ -1234,6 +1241,7 @@ Config.Farm = {
 	petCooldown = 15, -- seconden tussen twee aaien per dier
 	reach = 14, -- zo dichtbij moet je staan (studs)
 	sadIncome = 0.5, -- opbrengst van een verdrietig dier (blij = 1)
+	defeatsToAdd = 3, -- een dier dat je zo vaak versloeg (of temde) mag op je farm
 	-- Farm Shop; volgorde = volgorde in het venster
 	shop = {
 		{ id = "Pen", name = "Bigger Pen", prices = { 500, 1500, 4000 }, extra = 2, color = "lime" },

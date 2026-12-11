@@ -113,6 +113,15 @@ if game:GetService("RunService"):IsStudio() then
 			-- Studio-test: ("farm", action, arg) zoals de client het vraagt
 			local a, b = ...
 			return require(Services.HomeService).farmAction(p, a, b)
+		elseif cmd == "resetfarm" then
+			-- Studio-test: Farm Shop-upgrades en dierkeuze terug naar nul
+			local d = DataService.get(p)
+			if d then
+				d.farm.levels = {}
+				d.farm.animals = nil
+				d.farm.custom = nil
+			end
+			return "reset"
 		elseif cmd == "sad" then
 			-- Studio-test: alle farmdieren meteen verdrietig
 			local d = DataService.get(p)

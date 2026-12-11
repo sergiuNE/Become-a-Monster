@@ -14,10 +14,14 @@ local PowerController = {}
 function PowerController.init()
 	local jumpsLeft = 0
 	local holding = false
+	-- Roblox stuurt JumpRequest steeds opnieuw zolang je springen ingedrukt houdt. Een extra sprong in de
+	-- lucht mag alleen bij een NIEUWE druk, anders springt ingedrukt houden vanzelf twee keer (bug 11 dec).
+	local freshPress = false
 
 	UserInputService.InputBegan:Connect(function(input, processed)
 		if not processed and (input.KeyCode == Enum.KeyCode.Space or input.KeyCode == Enum.KeyCode.ButtonA) then
 			holding = true
+			freshPress = true
 		end
 	end)
 	UserInputService.InputEnded:Connect(function(input)
@@ -27,6 +31,7 @@ function PowerController.init()
 	end)
 	UserInputService.TouchStarted:Connect(function()
 		holding = true
+		freshPress = true
 	end)
 	UserInputService.TouchEnded:Connect(function()
 		holding = false
@@ -42,7 +47,9 @@ function PowerController.init()
 		local state = hum:GetState()
 		if state == Enum.HumanoidStateType.Running or state == Enum.HumanoidStateType.Landed then
 			jumpsLeft = (player:GetAttribute("ExtraJumps") :: number?) or 0
-		elseif state == Enum.HumanoidStateType.Freefall and jumpsLeft > 0 then
+			freshPress = false -- deze druk is de gewone sprong
+		elseif state == Enum.HumanoidStateType.Freefall and jumpsLeft > 0 and freshPress then
+			freshPress = false
 			jumpsLeft -= 1
 			local v = math.sqrt(2 * workspace.Gravity * math.max(hum.JumpHeight, 7.2))
 			hrp.AssemblyLinearVelocity = Vector3.new(hrp.AssemblyLinearVelocity.X, v, hrp.AssemblyLinearVelocity.Z)

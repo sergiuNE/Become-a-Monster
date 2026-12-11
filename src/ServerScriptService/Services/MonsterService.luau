@@ -179,6 +179,14 @@ local function swapToAvatar(player: Player, char: Model, av: Model, name: string
 	if animate and not new:FindFirstChild("Animate") then
 		animate:Clone().Parent = new
 	end
+	-- grote avatars: de pas moet volledig meeschalen met de grootte. Standaard dempt Animate dat
+	-- (ScaleDampeningPercent 0.4), dan trappelen de benen van een Pumpkin King 2x te snel ("raar lopen").
+	hum.AutomaticScalingEnabled = true
+	local anim = new:FindFirstChild("Animate")
+	local damp = anim and anim:FindFirstChild("ScaleDampeningPercent")
+	if damp and damp:IsA("NumberValue") then
+		damp.Value = 1
+	end
 	for _, d in new:GetDescendants() do
 		if d:IsA("BasePart") then
 			d.Anchored = false

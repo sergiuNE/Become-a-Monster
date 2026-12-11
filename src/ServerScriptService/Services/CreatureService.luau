@@ -424,6 +424,12 @@ local function defeat(c: Creature, attacker: Player)
 	local amount = math.max(1, math.floor(def.candy * bonus + 0.5))
 	DataService.addCandy(attacker, amount)
 	DataService.bump(attacker, "defeated")
+	-- per soort tellen (Farm: na Config.Farm.defeatsToAdd keer mag dit dier op je farm). Bazen niet.
+	local ad = DataService.get(attacker)
+	if ad and not def.boss then
+		ad.farm.defeated = ad.farm.defeated or {}
+		ad.farm.defeated[c.kind] = (ad.farm.defeated[c.kind] or 0) + 1
+	end
 	Net.get("CandyPop"):FireClient(attacker, pos + Vector3.new(0, def.size * 0.6, 0), amount, def.color)
 
 	if not def.tameable then

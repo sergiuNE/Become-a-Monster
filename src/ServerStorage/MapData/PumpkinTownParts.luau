@@ -141,10 +141,10 @@ part("Part", "Lantern21", 2, 10, 2, 78.4, 75.7, 109.5, 216, 255, 220, 120, "Smoo
 part("Part", "Lantern22", 2, 10, 2, 120.6, 95.5, 71.5, 239, 255, 220, 120, "SmoothPlastic", true, true)  -- prop
 part("Part", "Lantern23", 2, 10, 2, 49.3, 83.9, 31.8, 237, 255, 220, 120, "SmoothPlastic", true, true)  -- prop
 part("Part", "Lantern24", 2, 10, 2, 80.2, 81.5, -78.3, 314, 255, 220, 120, "SmoothPlastic", true, true)  -- prop
-part("Part", "BarrierN", 604, 120, 4, 0, 68, -300, 0, 163, 162, 165, "SmoothPlastic", true, false)  -- boundary
-part("Part", "BarrierS", 604, 120, 4, 0, 68, 300, 0, 163, 162, 165, "SmoothPlastic", true, false)  -- boundary
-part("Part", "BarrierW", 4, 120, 596, -300, 68, 0, 0, 163, 162, 165, "SmoothPlastic", true, false)  -- boundary
-part("Part", "BarrierE", 4, 120, 596, 300, 68, 0, 0, 163, 162, 165, "SmoothPlastic", true, false)  -- boundary
+part("Part", "BarrierN", 2700, 1000, 4, 0, 508, -1320, 0, 163, 162, 165, "SmoothPlastic", true, false)  -- boundary (rand van de zee, 11 dec: oude grens blokkeerde de nieuwe eilanden)
+part("Part", "BarrierS", 2700, 1000, 4, 0, 508, 1320, 0, 163, 162, 165, "SmoothPlastic", true, false)  -- boundary (rand van de zee, 11 dec: oude grens blokkeerde de nieuwe eilanden)
+part("Part", "BarrierW", 4, 1000, 2700, -1320, 508, 0, 0, 163, 162, 165, "SmoothPlastic", true, false)  -- boundary (rand van de zee, 11 dec: oude grens blokkeerde de nieuwe eilanden)
+part("Part", "BarrierE", 4, 1000, 2700, 1320, 508, 0, 0, 163, 162, 165, "SmoothPlastic", true, false)  -- boundary (rand van de zee, 11 dec: oude grens blokkeerde de nieuwe eilanden)
 
 local spawns = Instance.new("Folder")
 spawns.Name = "Spawns"

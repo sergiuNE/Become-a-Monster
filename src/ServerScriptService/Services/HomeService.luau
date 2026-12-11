@@ -24,11 +24,7 @@ local folder: Folder
 local rng = Random.new()
 
 local function slotCenter(i: number): CFrame
-	local C = Config.Home
-	local col = (i - 1) % C.columns
-	local row = (i - 1) // C.columns
-	local x = (col - (C.columns - 1) / 2) * C.spacing
-	return CFrame.new(C.origin + Vector3.new(x, 0, row * C.spacing))
+	return CFrame.new(Config.Home.positions[i])
 end
 
 local function distinctMonsters(d: any): number
@@ -76,12 +72,39 @@ local function happiness(d: any, kind: string): number
 	return math.clamp((untilT - os.time()) / decaySeconds(d), 0, 1)
 end
 
--- farmdieren: getemde soorten, de beste eerst (meeste snoep)
+-- welke dieren MAG je op je farm zetten: getemd, of vaak genoeg verslagen (geen bazen)
+local function candidates(d: any): { [string]: boolean }
+	local out = {}
+	for kind, n in d.pets do
+		if n > 0 and Config.Creatures[kind] and not Config.Creatures[kind].boss then
+			out[kind] = true
+		end
+	end
+	for kind, n in farm(d).defeated or {} do
+		local def = Config.Creatures[kind]
+		if def and not def.boss and n >= Config.Farm.defeatsToAdd then
+			out[kind] = true
+		end
+	end
+	return out
+end
+
+-- farmdieren: wat je zelf koos (Farm Shop > My Animals); nog niets gekozen = je getemde dieren, de beste eerst
 local function farmKinds(d: any): { string }
 	local kinds = {}
-	for kind, n in d.pets do
-		if n > 0 and Config.Creatures[kind] then
-			table.insert(kinds, kind)
+	local chosen = farm(d).animals
+	local can = candidates(d)
+	if farm(d).custom and chosen then
+		for kind in chosen do
+			if can[kind] then
+				table.insert(kinds, kind)
+			end
+		end
+	else
+		for kind, n in d.pets do
+			if n > 0 and Config.Creatures[kind] then
+				table.insert(kinds, kind)
+			end
 		end
 	end
 	table.sort(kinds, function(a, b)
@@ -281,7 +304,7 @@ local function build(player: Player): Home?
 		return nil
 	end
 	local slot = 0
-	for i = 1, Config.Home.slots do
+	for i = 1, #Config.Home.positions do
 		if not taken[i] then
 			slot = i
 			break
@@ -453,7 +476,17 @@ end
 local function sendFarm(player: Player)
 	local d = DataService.get(player)
 	if d then
-		Net.get("FarmState"):FireClient(player, { levels = farm(d).levels })
+		local can = {}
+		for kind in candidates(d) do
+			table.insert(can, kind)
+		end
+		table.sort(can)
+		Net.get("FarmState"):FireClient(player, {
+			levels = farm(d).levels,
+			candidates = can,
+			animals = farmKinds(d),
+			max = farmMax(d),
+		})
 	end
 end
 
@@ -539,6 +572,37 @@ function HomeService.farmAction(player: Player, action: unknown, arg: unknown): 
 			Net.get("Notify"):FireClient(player, item.name .. "!", "good")
 			return "bought"
 		end
+	elseif action == "add" or action == "remove" then
+		-- dier op de farm zetten of eraf halen (alleen dieren die je mag: getemd of vaak verslagen)
+		local f = farm(d)
+		if not f.custom then
+			-- eerste keuze: begin bij wat er nu loopt, daarna beslis jij (ook een lege wei blijft leeg)
+			f.animals = {}
+			for _, kind in farmKinds(d) do
+				f.animals[kind] = true
+			end
+			f.custom = true
+		end
+		if action == "add" then
+			if not candidates(d)[arg] then
+				return "no"
+			end
+			local n = 0
+			for _ in f.animals do
+				n += 1
+			end
+			if n >= farmMax(d) then
+				Net.get("Notify"):FireClient(player, "Your pen is full! Buy a Bigger Pen.", "info")
+				return "full"
+			end
+			f.animals[arg] = true
+		else
+			f.animals[arg] = nil
+		end
+		h.farmKey = ""
+		fillFarm(player, h)
+		sendFarm(player)
+		return action
 	elseif action == "state" then
 		sendFarm(player)
 		return "state"
@@ -592,7 +656,7 @@ function HomeService.init()
 				local at = false
 				if hrp and h then
 					local flat = Vector3.new(hrp.Position.X - h.center.X, 0, hrp.Position.Z - h.center.Z)
-					at = flat.Magnitude < 160 and hrp.Position.Y > h.center.Y - 260
+					at = flat.Magnitude < 185 and hrp.Position.Y > h.center.Y - 260
 					if at and hrp.Position.Y < Config.Home.fallY then
 						teleport(player, arriveCFrame(h))
 					end

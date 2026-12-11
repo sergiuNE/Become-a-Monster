@@ -146,10 +146,77 @@ local function refreshShop()
 	end
 end
 
+-- ---------- My Animals: welke dieren lopen op je wei ----------
+local animalPanel: ScrollingFrame
+local animalTitle: TextLabel
+local farmInfo: any = { candidates = {}, animals = {}, max = 0 }
+
+local function pretty(id: string): string
+	return (id:gsub("(%l)(%u)", "%1 %2"))
+end
+
+local function refreshAnimals()
+	if not animalPanel then
+		return
+	end
+	for _, c in animalPanel:GetChildren() do
+		if c:IsA("Frame") then
+			c:Destroy()
+		end
+	end
+	local on = {}
+	for _, k in farmInfo.animals do
+		on[k] = true
+	end
+	animalTitle.Text = ("MY ANIMALS %d/%d"):format(#farmInfo.animals, farmInfo.max)
+	local cols, cw, ch = 3, 150, 176
+	for i, kind in farmInfo.candidates do
+		local col, row = (i - 1) % cols, (i - 1) // cols
+		local card = UiBits.card(
+			animalPanel,
+			"A" .. kind,
+			UDim2.fromOffset(8 + col * (cw + 12), 8 + row * (ch + 12)),
+			UDim2.fromOffset(cw, ch),
+			if on[kind] then PAL.lime else PAL.blue,
+			4
+		)
+		local portrait = Config.Icons.portraits and Config.Icons.portraits[kind]
+		UiBits.sticker(card, portrait or Config.Icons.paw, 88, UDim2.fromOffset(cw / 2, 56), 6)
+		local name = UiBits.label(card, string.upper(pretty(kind)), 15, UDim2.fromOffset(cw / 2, 110), 7)
+		name.AnchorPoint = Vector2.new(0.5, 0.5)
+		local btn = UiBits.gloss(
+			card,
+			"Toggle",
+			UDim2.fromOffset(cw / 2, 146),
+			120,
+			40,
+			if on[kind] then PAL.red else PAL.lime,
+			12,
+			if on[kind] then "REMOVE" else "ADD",
+			20
+		)
+		btn.Activated:Connect(function()
+			Net.get("FarmAction"):FireServer(if on[kind] then "remove" else "add", kind)
+		end)
+	end
+	local nRows = math.ceil(#farmInfo.candidates / cols)
+	animalPanel.CanvasSize = UDim2.fromOffset(0, 16 + nRows * (ch + 12))
+	if #farmInfo.candidates == 0 then
+		local hint =
+			UiBits.label(animalPanel, "BONK OR TAME ANIMALS\nTO ADD THEM HERE!", 22, UDim2.fromScale(0.5, 0.3), 7)
+		hint.AnchorPoint = Vector2.new(0.5, 0.5)
+		local holder = Instance.new("Frame")
+		holder.BackgroundTransparency = 1
+		holder.Parent = animalPanel
+		hint.Parent = holder
+		holder.Size = UDim2.fromScale(1, 1)
+	end
+end
+
 local function buildShop(pg: Instance): ScreenGui
 	local list = Config.Farm.shop
-	local h = 90 + #list * 104
-	local gui, win, close = UiBits.window2(pg, "FolkFarmShop", 640, h, "Farm Shop", Config.Icons.paw, true)
+	local h = math.max(90 + #list * 104, 560)
+	local gui, win, close = UiBits.window2(pg, "FolkFarmShop", 1160, h, "Farm Shop", Config.Icons.paw, true)
 	close.Activated:Connect(function()
 		M.show(gui, false)
 	end)
@@ -170,7 +237,23 @@ local function buildShop(pg: Instance): ScreenGui
 		end)
 		rows[item.id] = { lv = lv, btn = btn }
 	end
+	-- rechts: My Animals
+	animalTitle = UiBits.label(win, "MY ANIMALS", 30, UDim2.fromOffset(890, 70), 7, Color3.fromHex("241A3A"))
+	animalTitle.AnchorPoint = Vector2.new(0.5, 0.5)
+	animalPanel = UiBits.new("ScrollingFrame", {
+		Name = "Animals",
+		Position = UDim2.fromOffset(640, 96),
+		Size = UDim2.fromOffset(500, h - 120),
+		BackgroundColor3 = Color3.fromHex("241A3A"),
+		BackgroundTransparency = 0.85,
+		BorderSizePixel = 0,
+		ScrollBarThickness = 10,
+		CanvasSize = UDim2.fromOffset(0, 0),
+		ZIndex = 4,
+	}, win)
+	UiBits.corner(animalPanel, 16)
 	refreshShop()
+	refreshAnimals()
 	return gui
 end
 
@@ -180,7 +263,11 @@ function FarmController.init()
 	Net.get("FarmState").OnClientEvent:Connect(function(s: any)
 		if type(s) == "table" and type(s.levels) == "table" then
 			levels = s.levels
+			farmInfo.candidates = s.candidates or {}
+			farmInfo.animals = s.animals or {}
+			farmInfo.max = s.max or 0
 			refreshShop()
+			refreshAnimals()
 		end
 	end)
 	Net.get("FarmAction"):FireServer("state", "")
@@ -219,6 +306,7 @@ function FarmController.init()
 			p.Parent = stall
 			-- lihfolk-ignore: connect-in-loop (eenmalig per kraampje dankzij stallDone)
 			p.Triggered:Connect(function()
+				Net.get("FarmAction"):FireServer("state", "") -- nieuwste dierenlijst
 				if ui.toggle then
 					ui.toggle("FolkFarmShop")
 				end
