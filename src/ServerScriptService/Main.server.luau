@@ -109,6 +109,19 @@ if game:GetService("RunService"):IsStudio() then
 				d.home = false
 			end
 			return "locked"
+		elseif cmd == "farm" then
+			-- Studio-test: ("farm", action, arg) zoals de client het vraagt
+			local a, b = ...
+			return require(Services.HomeService).farmAction(p, a, b)
+		elseif cmd == "sad" then
+			-- Studio-test: alle farmdieren meteen verdrietig
+			local d = DataService.get(p)
+			if d and d.farm.happy then
+				for k in d.farm.happy do
+					d.farm.happy[k] = os.time()
+				end
+			end
+			return "sad"
 		elseif cmd == "home" then
 			return require(Services.HomeService).request(p, (...) or "go")
 		elseif cmd == "state" then

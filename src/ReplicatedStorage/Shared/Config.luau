@@ -370,6 +370,8 @@ Config.Icons = {
 	daily = "rbxassetid://86292762346711", -- FOLK kalender
 	playtime = "rbxassetid://140241324807492", -- FOLK gouden klok
 	home = "rbxassetid://85679553007773", -- FOLK blauw huis
+	heart = "rbxassetid://136429439951982", -- FOLK hart (blijheid farmdieren)
+	paw = "rbxassetid://124439471316645", -- FOLK poot (Farm Shop)
 	quests = "rbxassetid://117883081335015",
 	spin = "rbxassetid://97139939010122",
 	codes = "rbxassetid://117606880269339",
@@ -766,9 +768,9 @@ Config.Tame = {
 Config.Home = {
 	price = 5000, -- snoep om het huis te kopen
 	freeAtMonsters = 10, -- of gratis zodra je zoveel verschillende monsters hebt
-	origin = Vector3.new(0, 300, 1500), -- midden van het eerste plot
-	spacing = 260,
-	columns = 4,
+	origin = Vector3.new(0, 300, 850), -- midden van de eerste rij (zee loopt tot 1400)
+	spacing = 250,
+	columns = 6, -- 2 rijen van 6, allemaal boven de zee
 	slots = 12,
 	farmMax = 6, -- zoveel getemde dieren lopen op je wei
 	petScale = 0.8,
@@ -779,6 +781,25 @@ Config.Home = {
 	fishSize = 3.5,
 	sharkSize = 7,
 	fallY = 150, -- lager dan dit bij je huis = terug naar het begin van je eiland
+}
+
+-- Farm verzorgen (deel 2): blijheid per dier, voeren en aaien, Farm Shop. Server beslist.
+Config.Farm = {
+	decayHours = 4, -- zo lang tot een gevoerd dier weer verdrietig is
+	troughDecay = 1.5, -- Golden Trough: blijheid zakt zoveel keer trager
+	feedCost = 10, -- snoep per keer voeren
+	petAmount = 0.2, -- aaien vult dit deel van de balk
+	petCooldown = 15, -- seconden tussen twee aaien per dier
+	reach = 14, -- zo dichtbij moet je staan (studs)
+	sadIncome = 0.5, -- opbrengst van een verdrietig dier (blij = 1)
+	-- Farm Shop; volgorde = volgorde in het venster
+	shop = {
+		{ id = "Pen", name = "Bigger Pen", prices = { 500, 1500, 4000 }, extra = 2, color = "lime" },
+		{ id = "Trough", name = "Golden Trough", prices = { 2000 }, color = "gold" },
+		{ id = "Flowers", name = "Flower Beds", prices = { 300 }, color = "pink" },
+		{ id = "Swing", name = "Swing", prices = { 800 }, color = "blue" },
+		{ id = "Fountain", name = "Fountain", prices = { 1500 }, color = "purple" },
+	},
 }
 
 Config.Save = {

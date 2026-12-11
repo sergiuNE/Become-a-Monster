@@ -2,7 +2,9 @@
 -- Eigen huis: elke speler met een vrijgespeeld huis krijgt een zwevend eiland (kloon van
 -- ServerStorage.HomeTemplate) op een vrij plot. Op de wei lopen je getemde dieren, in het aquarium
 -- zwemmen vissen en je verdiende haaien-skins. Farmdieren maken snoep, ook als je weg bent (met een plafond).
--- Server beslist alles: kopen, teleporteren, snoep. Getallen in Config.Home.
+-- Deel 2: elk farmdier heeft blijheid (voeren kost snoep, aaien is gratis), blij = meer snoep,
+-- en een Farm Shop met upgrades (grotere wei, gouden trog, versiering).
+-- Server beslist alles: kopen, teleporteren, snoep. Getallen in Config.Home en Config.Farm.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -39,6 +41,41 @@ local function distinctMonsters(d: any): number
 	return n
 end
 
+-- ---------- farmdata ----------
+local function farm(d: any): any
+	d.farm.happy = d.farm.happy or {} -- [kind] = os.time waarop de balk leeg is
+	d.farm.levels = d.farm.levels or {} -- [shopId] = niveau
+	return d.farm
+end
+
+local function level(d: any, id: string): number
+	return farm(d).levels[id] or 0
+end
+
+local function decaySeconds(d: any): number
+	local s = Config.Farm.decayHours * 3600
+	return if level(d, "Trough") > 0 then s * Config.Farm.troughDecay else s
+end
+
+local function farmMax(d: any): number
+	local extra = 0
+	for _, item in Config.Farm.shop do
+		if item.id == "Pen" then
+			extra = level(d, "Pen") * (item.extra or 0)
+		end
+	end
+	return Config.Home.farmMax + extra
+end
+
+-- 0 = verdrietig, 1 = helemaal blij
+local function happiness(d: any, kind: string): number
+	local untilT = farm(d).happy[kind]
+	if not untilT then
+		return 1
+	end
+	return math.clamp((untilT - os.time()) / decaySeconds(d), 0, 1)
+end
+
 -- farmdieren: getemde soorten, de beste eerst (meeste snoep)
 local function farmKinds(d: any): { string }
 	local kinds = {}
@@ -50,7 +87,7 @@ local function farmKinds(d: any): { string }
 	table.sort(kinds, function(a, b)
 		return Config.Creatures[a].candy > Config.Creatures[b].candy
 	end)
-	while #kinds > Config.Home.farmMax do
+	while #kinds > farmMax(d) do
 		table.remove(kinds)
 	end
 	return kinds
@@ -59,7 +96,8 @@ end
 local function ratePerMinute(d: any): number
 	local sum = 0
 	for _, kind in farmKinds(d) do
-		sum += Config.Creatures[kind].candy
+		local sad = Config.Farm.sadIncome
+		sum += Config.Creatures[kind].candy * (sad + (1 - sad) * happiness(d, kind))
 	end
 	return sum * Config.Home.candyRate
 end
@@ -117,6 +155,13 @@ local function fillFarm(player: Player, h: Home)
 		end
 		local model = m :: Model
 		model.Name = player.Name .. "_Farm_" .. kind
+		local happy = farm(d).happy
+		if not happy[kind] then
+			happy[kind] = os.time() + decaySeconds(d) -- nieuw dier begint blij
+		end
+		model:SetAttribute("Owner", player.UserId)
+		model:SetAttribute("Kind", kind)
+		model:SetAttribute("Happy", happiness(d, kind))
 		local function spot(): Vector3
 			local s = area.Size
 			return (area.CFrame * CFrame.new(rng:NextNumber(-0.5, 0.5) * s.X, 0, rng:NextNumber(-0.5, 0.5) * s.Z)).Position
@@ -270,6 +315,7 @@ local function build(player: Player): Home?
 	end
 	fillFarm(player, h)
 	fillAquarium(player, h)
+	HomeService.decorate(player)
 	return h
 end
 
@@ -371,6 +417,135 @@ local function onLoaded(player: Player)
 	build(player)
 end
 
+-- ---------- Farm Shop en verzorgen ----------
+local GOLD = Color3.fromRGB(255, 200, 40)
+
+-- versiering en gouden trog tonen volgens je upgrades
+function HomeService.decorate(player: Player)
+	local h, d = homes[player], DataService.get(player)
+	if not (h and d) then
+		return
+	end
+	local lib = ServerStorage:FindFirstChild("HomeDecor")
+	for _, item in Config.Farm.shop do
+		if level(d, item.id) <= 0 then
+			continue
+		end
+		if item.id == "Trough" then
+			local trough = h.model:FindFirstChild("Trough", true) :: BasePart?
+			if trough then
+				trough.Color = GOLD
+				trough.Material = Enum.Material.Foil
+			end
+		elseif lib and not h.model:FindFirstChild("Decor_" .. item.id) then
+			local src = lib:FindFirstChild(item.id) :: Model?
+			local spot = h.model:FindFirstChild("Spot_" .. item.id, true) :: BasePart?
+			if src and spot then
+				local m = src:Clone()
+				m.Name = "Decor_" .. item.id
+				m:PivotTo(spot.CFrame)
+				m.Parent = h.model
+			end
+		end
+	end
+end
+
+local function sendFarm(player: Player)
+	local d = DataService.get(player)
+	if d then
+		Net.get("FarmState"):FireClient(player, { levels = farm(d).levels })
+	end
+end
+
+local function setHappy(player: Player, kind: string)
+	local h, d = homes[player], DataService.get(player)
+	if not (h and d) then
+		return
+	end
+	for _, m in h.farm do
+		if m:GetAttribute("Kind") == kind then
+			m:SetAttribute("Happy", happiness(d, kind))
+		end
+	end
+end
+
+local petAt: { [Player]: { [string]: number } } = {}
+
+function HomeService.farmAction(player: Player, action: unknown, arg: unknown): string
+	local d, h = DataService.get(player), homes[player]
+	if not (d and h) or typeof(action) ~= "string" or typeof(arg) ~= "string" then
+		return "no"
+	end
+	local F = Config.Farm
+	if action == "feed" or action == "pet" then
+		-- je eigen dier, en je staat ernaast
+		local model: Model? = nil
+		for _, m in h.farm do
+			if m:GetAttribute("Kind") == arg then
+				model = m
+			end
+		end
+		local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if not (model and model.PrimaryPart and hrp) then
+			return "no"
+		end
+		if (model.PrimaryPart.Position - hrp.Position).Magnitude > F.reach then
+			return "far"
+		end
+		local happy = farm(d).happy
+		local full = os.time() + decaySeconds(d)
+		if action == "feed" then
+			if happiness(d, arg) >= 0.98 then
+				return "full"
+			end
+			if not DataService.spendCandy(player, F.feedCost) then
+				Net.get("Notify"):FireClient(player, "Not enough candy to feed!", "info")
+				return "poor"
+			end
+			happy[arg] = full
+		else
+			petAt[player] = petAt[player] or {}
+			local last = petAt[player][arg] or 0
+			if os.clock() - last < F.petCooldown then
+				return "wait"
+			end
+			petAt[player][arg] = os.clock()
+			happy[arg] = math.min(math.max(happy[arg] or os.time(), os.time()) + decaySeconds(d) * F.petAmount, full)
+		end
+		setHappy(player, arg)
+		return action
+	elseif action == "buy" then
+		for _, item in F.shop do
+			if item.id ~= arg then
+				continue
+			end
+			local lv = level(d, item.id)
+			local price = item.prices[lv + 1]
+			if not price then
+				return "max"
+			end
+			if not DataService.spendCandy(player, price) then
+				Net.get("Notify"):FireClient(player, "Not enough candy yet!", "info")
+				return "poor"
+			end
+			farm(d).levels[item.id] = lv + 1
+			DataService.save(player)
+			if item.id == "Pen" then
+				h.farmKey = "" -- opnieuw vullen met meer dieren
+				fillFarm(player, h)
+			end
+			HomeService.decorate(player)
+			sendFarm(player)
+			Net.get("Notify"):FireClient(player, item.name .. "!", "good")
+			return "bought"
+		end
+	elseif action == "state" then
+		sendFarm(player)
+		return "state"
+	end
+	return "no"
+end
+
 function HomeService.init()
 	folder = Instance.new("Folder")
 	folder.Name = "Homes"
@@ -382,7 +557,13 @@ function HomeService.init()
 	for _, p in Players:GetPlayers() do
 		task.spawn(onLoaded, p)
 	end
-	Players.PlayerRemoving:Connect(remove)
+	Players.PlayerRemoving:Connect(function(p)
+		remove(p)
+		petAt[p] = nil
+	end)
+	Net.get("FarmAction").OnServerEvent:Connect(function(player, action, arg)
+		HomeService.farmAction(player, action, arg)
+	end)
 
 	-- elke tick: snoep uitbetalen en nieuwe getemde dieren op de wei zetten
 	task.spawn(function()
@@ -391,6 +572,13 @@ function HomeService.init()
 			for player, h in homes do
 				payFarm(player, Config.Home.tickSeconds)
 				fillFarm(player, h)
+				local d = DataService.get(player)
+				for _, m in h.farm do
+					local kind = m:GetAttribute("Kind")
+					if d and typeof(kind) == "string" then
+						m:SetAttribute("Happy", happiness(d, kind))
+					end
+				end
 			end
 		end
 	end)
