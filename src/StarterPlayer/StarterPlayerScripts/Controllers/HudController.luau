@@ -572,9 +572,14 @@ function HudController.init()
 		count.Text = fmt(target)
 		-- volgende eiland dat je nog niet hebt
 		local nextZone = nil
-		for _, z in Config.Zones do
+		local gateBoss: string? = nil -- baas van het vorige eiland, als die nog niet verslagen is
+		for i, z in Config.Zones do
 			if not player:GetAttribute("Zone_" .. z.id) and z.id ~= "PumpkinTown" then
 				nextZone = z
+				local prev = Config.Zones[i - 1]
+				if prev and prev.boss and not player:GetAttribute("Boss_" .. prev.boss) then
+					gateBoss = prev.boss
+				end
 				break
 			end
 		end
@@ -583,6 +588,8 @@ function HudController.init()
 			local name = string.upper(pretty(nextZone.id))
 			if not nextZone.mapReady then
 				zoneText.Text = "MORE ISLANDS COMING SOON!"
+			elseif gateBoss then
+				zoneText.Text = ("DEFEAT THE %s TO OPEN %s!"):format(string.upper(pretty(gateBoss)), name)
 			elseif target >= nextZone.unlockPrice then
 				zoneText.Text = ("UNLOCK %s AT THE GATE!"):format(name)
 				-- eerste keer genoeg snoep: pijlen naar de poort
@@ -604,7 +611,7 @@ function HudController.init()
 	end
 	player:GetAttributeChangedSignal("Candy"):Connect(refreshCandy)
 	player.AttributeChanged:Connect(function(a)
-		if string.sub(a, 1, 5) == "Zone_" then
+		if string.sub(a, 1, 5) == "Zone_" or string.sub(a, 1, 5) == "Boss_" then
 			refreshCandy()
 		end
 	end)

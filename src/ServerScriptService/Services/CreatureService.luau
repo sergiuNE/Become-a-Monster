@@ -438,6 +438,7 @@ local function defeat(c: Creature, attacker: Player)
 		ad.bosses = ad.bosses or {}
 		if not ad.bosses[c.kind] then
 			ad.bosses[c.kind] = true
+			attacker:SetAttribute("Boss_" .. c.kind, true)
 			-- poortbaas? dan meteen melden welk eiland nu open kan
 			for i, z in Config.Zones do
 				local nextZone = Config.Zones[i + 1]

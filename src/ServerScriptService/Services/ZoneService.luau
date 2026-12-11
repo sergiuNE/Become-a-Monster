@@ -41,6 +41,10 @@ local function setAttrs(player: Player)
 	for id in d.zones do
 		player:SetAttribute("Zone_" .. id, true)
 	end
+	-- verslagen bazen: de HUD toont dan "versla de baas" of "open het eiland"
+	for kind in d.bosses or {} do
+		player:SetAttribute("Boss_" .. kind, true)
+	end
 end
 
 function ZoneService.buy(player: Player, zoneId: string)
