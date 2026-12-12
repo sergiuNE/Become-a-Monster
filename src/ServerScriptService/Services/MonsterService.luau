@@ -131,7 +131,7 @@ local function monsterPower(player: Player): string?
 end
 
 -- Krachtbol: geef even de kracht van een verslagen wezen, daarna terug naar je monster.
-function MonsterService.boost(player: Player, power: string, seconds: number)
+function MonsterService.boost(player: Player, power: string, seconds: number, from: string?)
 	local char = player.Character
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
 	if not hum or not Config.PowerStats[power] then
@@ -140,6 +140,7 @@ function MonsterService.boost(player: Player, power: string, seconds: number)
 	local ends = os.clock() + seconds
 	boostEnds[player] = ends
 	player:SetAttribute("BoostPower", power)
+	player:SetAttribute("BoostFrom", from) -- welk wezen: de HUD toont zijn plaatje
 	player:SetAttribute("BoostEnds", workspace:GetServerTimeNow() + seconds)
 	setPower(player, hum, monsterPower(player))
 	task.delay(seconds, function()
@@ -148,6 +149,7 @@ function MonsterService.boost(player: Player, power: string, seconds: number)
 		end
 		boostEnds[player] = nil
 		player:SetAttribute("BoostPower", nil)
+		player:SetAttribute("BoostFrom", nil)
 		player:SetAttribute("BoostEnds", nil)
 		local c = player.Character
 		local h = c and c:FindFirstChildOfClass("Humanoid")
@@ -531,6 +533,33 @@ function MonsterService.equip(player: Player, name: string): boolean
 	return true
 end
 
+-- Geen monster meer: je eigen avatar terug, op dezelfde plek. Je monsters blijven van jou.
+local lastBack: { [Player]: number } = {}
+function MonsterService.backToMe(player: Player)
+	local d = DataService.get(player)
+	if not d or not d.equipped or os.clock() - (lastBack[player] or 0) < 2 then
+		return
+	end
+	lastBack[player] = os.clock()
+	-- lihfolk-ignore: findfirstchild-chain (Character gecontroleerd met and)
+	local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local cf = hrp and hrp.CFrame
+	d.equipped = nil
+	player:SetAttribute("Monster", nil)
+	player:SetAttribute("MonsterHeight", nil)
+	player:SetAttribute("CandyBonus", 1)
+	player:LoadCharacter()
+	local char = player.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	if char and cf then
+		char:PivotTo(cf + Vector3.new(0, 2, 0))
+	end
+	if hum then
+		setPower(player, hum, nil)
+	end
+	DataService.sync(player)
+end
+
 -- Opnieuw snelheid/bereik zetten (bv. na een Robux-pass), met de kracht van je huidige monster.
 function MonsterService.refreshPower(player: Player)
 	local char = player.Character
@@ -550,6 +579,7 @@ function MonsterService.init()
 		end
 		MonsterService.equip(player, name)
 	end)
+	Net.get("BackToMe").OnServerEvent:Connect(MonsterService.backToMe)
 	local function hook(player: Player)
 		player.CharacterAdded:Connect(function(char)
 			hookSword(char)
@@ -564,6 +594,7 @@ function MonsterService.init()
 	Players.PlayerAdded:Connect(hook)
 	Players.PlayerRemoving:Connect(function(p)
 		boostEnds[p] = nil
+		lastBack[p] = nil
 	end)
 	for _, p in Players:GetPlayers() do
 		hook(p)

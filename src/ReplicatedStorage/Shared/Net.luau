@@ -13,6 +13,8 @@ local NAMES = {
 	"TutorialDone", -- C->S () tutorial klaar: eenmalig Starter Pack (server checkt)
 	"ZoneUnlocked", -- S->C (zoneId) nieuwe zone vrij: groot scherm + pijlen
 	"EquipRequest", -- C->S (monsterName) wissel naar een monster dat je hebt
+	"BackToMe", -- C->S () geen monster meer: terug naar je eigen avatar
+	"AfkPaid", -- S->C (amount) snoep van de AFK-zone
 	"SwingRequest", -- C->S () ik zwaai mijn zwaard; de server zoekt zelf wat raak is
 	"Swing", -- S->C (player) iemand zwaaide, voor de animatie bij anderen
 	"CreatureHit", -- S->C (model, damage, hpFraction, attacker) voor flits, cijfer en schok

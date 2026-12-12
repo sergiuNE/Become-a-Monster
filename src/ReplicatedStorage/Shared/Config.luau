@@ -1218,6 +1218,18 @@ Config.PowerOrb = {
 	pickupRadius = 5,
 }
 
+-- Hints na de tutorial: pijlen pas als het zin heeft (niet meteen alles tegelijk).
+Config.Hints = {
+	swordCandy = 2000, -- pas vanaf zoveel snoep wijzen naar de zwaardwinkel (en alleen als je het volgende zwaard kunt kopen)
+	seconds = 40, -- zo lang blijven de pijlen staan
+}
+
+-- AFK-zone: wie stilstaat in de cirkel krijgt snoep per minuut. Vast bedrag, dus later in de game klein.
+Config.Afk = {
+	candyPerMinute = 25,
+	radius = 24, -- studs rond het midden (Workspace.AfkZone)
+}
+
 -- Starter Pack na de tutorial (TikTok-tip: een flinke beloning in de eerste 5 minuten). Eenmalig.
 Config.Starter = { candy = 300, spins = 2, boostSeconds = 10 * 60 }
 

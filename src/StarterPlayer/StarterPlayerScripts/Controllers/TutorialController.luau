@@ -3,7 +3,9 @@
 -- (een lichtgolf loopt erdoorheen), een springende pijl boven het doel, en voor UI-stappen een
 -- springende pijl naast de knop.
 --   1 snoep  ->  2 een wezen bonken  ->  3 krachtbol pakken (kracht stelen)  ->  4 brouwen (monster worden)
---   ->  5 temmen (huisdier)  ->  6 de Shop openen  ->  Starter Pack van de server  ->  7 je huis (Home-knop)
+--   ->  5 temmen (huisdier)  ->  6 de Shop openen  ->  Starter Pack van de server  ->  7 Monsters-boek  ->  8 Spin
+-- Na de tutorial, pas als het kan: zwaardwinkel (vanaf Config.Hints.swordCandy en het volgende zwaard betaalbaar),
+-- Home (genoeg snoep voor een huis) en een nieuw eiland (GuideZone, gezet door de HUD).
 -- Ook de doelbalk toont tijdens de tutorial geen woorden, alleen een icoon en een teller.
 -- Start vanzelf als je nog geen monster hebt; opnieuw via Settings (attribuut TutorialStep).
 
@@ -226,6 +228,28 @@ function TutorialController.init()
 	}):Play()
 
 	local candyStart = 0
+	local tip: string? = nil -- "sword" of "home" na de tutorial
+	local tipUntil = 0
+	local tipSword: any = nil
+	local shown: { [string]: boolean } = {}
+	local function nextCandySword(): any
+		local cur = (player:GetAttribute("SwordId") :: string?) or Config.Swords[1].id
+		local found = false
+		for _, sw in Config.Swords do
+			if found and sw.price then
+				return sw
+			end
+			if sw.id == cur then
+				found = true
+			end
+		end
+		return nil
+	end
+	local function shopStall(): BasePart?
+		local map = workspace:FindFirstChild("PumpkinTown")
+		local props = map and map:FindFirstChild("Props")
+		return props and props:FindFirstChild("ShopStall") :: BasePart?
+	end
 	local function setStep(n: number?)
 		player:SetAttribute("TutorialStep", n)
 		if not n then
@@ -287,6 +311,10 @@ function TutorialController.init()
 		end
 	end)
 
+	local function tile(name: string): GuiObject?
+		local hud = player.PlayerGui:FindFirstChild("Hud")
+		return hud and hud:FindFirstChild(name, true) :: GuiObject?
+	end
 	local function homeTile(): GuiObject?
 		local hud = player.PlayerGui:FindFirstChild("Hud")
 		return hud and hud:FindFirstChild("BtnHome", true) :: GuiObject?
@@ -362,6 +390,49 @@ function TutorialController.init()
 				player:SetAttribute("GoalHint", nil)
 			end
 		end
+		if not step and hrp then
+			-- hints na de tutorial: één tegelijk, één keer per sessie, nooit langer dan Config.Hints.seconds
+			local candy = (player:GetAttribute("Candy") :: number?) or 0
+			if not tip then
+				local nextSword = nextCandySword()
+				if
+					nextSword
+					and candy >= Config.Hints.swordCandy
+					and candy >= (nextSword.price :: number)
+					and not shown["sword_" .. nextSword.id]
+				then
+					shown["sword_" .. nextSword.id] = true
+					tip, tipUntil, tipSword = "sword", os.clock() + Config.Hints.seconds, player:GetAttribute("SwordId")
+				elseif candy >= Config.Home.price and player:GetAttribute("HasHome") == false and not shown.home then
+					shown.home = true
+					tip, tipUntil = "home", os.clock() + Config.Hints.seconds
+				end
+			end
+			if tip == "sword" then
+				local stall = shopStall()
+				local done = player:GetAttribute("SwordId") ~= tipSword
+				if done or not stall or os.clock() > tipUntil or (stall.Position - hrp.Position).Magnitude < 14 then
+					tip = nil
+				else
+					say("UPGRADE SWORD!", Config.SwordModels.icon.WoodenSword)
+					pointAtUi(nil)
+					pointAt(stall)
+					return
+				end
+			elseif tip == "home" then
+				if player:GetAttribute("AtHome") or player:GetAttribute("HasHome") or os.clock() > tipUntil then
+					tip = nil
+				else
+					say("HOME", Config.Icons.home)
+					pointAt(nil)
+					pointAtUi(homeTile())
+					return
+				end
+			end
+			if player:GetAttribute("TutorialText") then
+				player:SetAttribute("TutorialText", nil)
+			end
+		end
 		if not step or not hrp then
 			pointAt(nil)
 			pointAtUi(nil)
@@ -433,15 +504,26 @@ function TutorialController.init()
 				pointAtUi(shopTile())
 			end
 		elseif step == 7 then
-			-- je huis: pijl naar de Home-knop; klaar als het huis-scherm open is of je er bent
-			say("HOME", Config.Icons.home)
+			-- het monsterboek: hier zie je al je monsters (en kies je er een)
+			say("MONSTERS", Config.Icons.book)
 			pointAt(nil)
 			local shop = player.PlayerGui:FindFirstChild("FolkShop") :: ScreenGui?
-			local homeGui = player.PlayerGui:FindFirstChild("FolkHome") :: ScreenGui?
-			if (homeGui and homeGui.Enabled) or player:GetAttribute("AtHome") or os.clock() - stepStart > 60 then
-				setStep(nil)
+			local book = player.PlayerGui:FindFirstChild("FolkIndex") :: ScreenGui?
+			if (book and book.Enabled) or os.clock() - stepStart > 45 then
+				setStep(8)
 			elseif not (shop and shop.Enabled) then
-				pointAtUi(homeTile()) -- eerst de Shop dicht, dan wijzen
+				pointAtUi(tile("BtnMonsters")) -- eerst de Shop dicht, dan wijzen
+			end
+		elseif step == 8 then
+			-- gratis draaien aan het rad
+			say("SPIN!", Config.Icons.spin)
+			pointAt(nil)
+			local book = player.PlayerGui:FindFirstChild("FolkIndex") :: ScreenGui?
+			local spin = player.PlayerGui:FindFirstChild("FolkSpin") :: ScreenGui?
+			if (spin and spin.Enabled) or os.clock() - stepStart > 45 then
+				setStep(nil)
+			elseif not (book and book.Enabled) then
+				pointAtUi(tile("BtnSpin"))
 			end
 		end
 	end)

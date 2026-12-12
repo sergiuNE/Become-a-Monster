@@ -220,6 +220,10 @@ local function showCard(power: string)
 		local f = finger(card, 72)
 		f.Position = UDim2.fromOffset(352, keyTop - 14)
 		hand = f
+		-- één woord onder de knop: één keer drukken, twee keer, of ingedrukt houden
+		local word = if kind == "glide" then "HOLD" elseif kind == "hop" then "TAP TAP" else "TAP"
+		local w = UiBits.label(card, word, 30, UDim2.fromOffset(350, 172), 8, hex("FFE14A"))
+		w.Name = "HowLabel"
 	end
 
 	local function at(y: number): UDim2

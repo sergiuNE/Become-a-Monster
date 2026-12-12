@@ -405,6 +405,7 @@ local function dropOrb(pos: Vector3, kind: string)
 	orb.CastShadow = false
 	orb.Position = pos + Vector3.new(0, 1.5, 0)
 	orb:SetAttribute("Power", def.power)
+	orb:SetAttribute("From", kind)
 	local light = Instance.new("PointLight")
 	light.Color = def.color
 	light.Range = 10
@@ -726,8 +727,9 @@ function CreatureService.init()
 				local hrp = p.Character and p.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 				if hrp and (hrp.Position - orb.Position).Magnitude <= Config.PowerOrb.pickupRadius then
 					local power = orb:GetAttribute("Power") :: string
+					local from = orb:GetAttribute("From") :: string?
 					orb:Destroy()
-					MonsterService.boost(p, power, Config.PowerOrb.seconds)
+					MonsterService.boost(p, power, Config.PowerOrb.seconds, from)
 					Net.get("PowerBoost"):FireClient(p, power, Config.PowerOrb.seconds)
 					break
 				end

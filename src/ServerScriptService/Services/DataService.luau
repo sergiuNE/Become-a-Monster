@@ -217,6 +217,8 @@ function DataService.sync(player: Player)
 			serverTime = os.time(),
 		})
 		player:SetAttribute("Candy", d.candy)
+		player:SetAttribute("HasHome", d.home == true) -- tutorial-hint naar Home pas als je er nog geen hebt
+		player:SetAttribute("SwordId", d.sword)
 		player:SetAttribute("XP", d.xp)
 		player:SetAttribute("Level", Levels.levelFor(d.xp))
 	end
