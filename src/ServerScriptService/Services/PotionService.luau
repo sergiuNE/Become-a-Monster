@@ -9,6 +9,8 @@ local Net = require(ReplicatedStorage.Shared.Net)
 local Roll = require(ReplicatedStorage.Shared.Core.Roll)
 local DataService = require(script.Parent.DataService)
 local MonsterService = require(script.Parent.MonsterService)
+local Funnels = require(script.Parent.Funnels)
+local Badges = require(script.Parent.Badges)
 
 local PotionService = {}
 local rng = Random.new()
@@ -73,6 +75,19 @@ function PotionService.brew(player: Player, zoneId: string): (boolean, string)
 	local isNew = (d.owned[name] or 0) == 0
 	d.owned[name] = (d.owned[name] or 0) + 1
 	DataService.bump(player, "brewed")
+	Badges.award(player, "FirstMonster")
+	if isNew then
+		local n = 0
+		for _, c in d.owned do
+			if c > 0 then
+				n += 1
+			end
+		end
+		Funnels.collection(player, n)
+		if n >= 10 then
+			Badges.award(player, "Collector")
+		end
+	end
 	Net.get("BrewResult"):FireClient(player, name, Config.Monsters[name].rarity, isNew)
 	DataService.sync(player)
 	-- de reveal op de client duurt even; daarna transformeren

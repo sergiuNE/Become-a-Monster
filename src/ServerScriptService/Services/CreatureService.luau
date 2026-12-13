@@ -15,6 +15,7 @@ local LimbRig = require(ReplicatedStorage.Shared.LimbRig)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Combat = require(ReplicatedStorage.Shared.Core.Combat)
 local Funnels = require(script.Parent.Funnels)
+local Badges = require(script.Parent.Badges)
 local DataService = require(script.Parent.DataService)
 local MonsterService = require(script.Parent.MonsterService)
 
@@ -442,6 +443,15 @@ local function defeat(c: Creature, attacker: Player)
 			ad.bosses[c.kind] = true
 			attacker:SetAttribute("Boss_" .. c.kind, true)
 			Funnels.onboarding(attacker, "FirstBoss")
+			for bi, bz in Config.Zones do
+				if bz.boss == c.kind then
+					Funnels.boss(attacker, bi, c.kind)
+					Badges.award(attacker, "BossBonker")
+					if c.kind == "KingSlime" then
+						Badges.award(attacker, "SlimeKing")
+					end
+				end
+			end
 			-- poortbaas? dan meteen melden welk eiland nu open kan
 			for i, z in Config.Zones do
 				local nextZone = Config.Zones[i + 1]

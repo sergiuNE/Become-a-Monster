@@ -88,12 +88,31 @@ function StatusController.init()
 		Position = UDim2.fromOffset(330, 140),
 		Size = UDim2.fromOffset(700, 84),
 	}, root)
-	new("UIListLayout", {
+	local list = new("UIListLayout", {
 		FillDirection = Enum.FillDirection.Horizontal,
 		Padding = UDim.new(0, 56),
 		SortOrder = Enum.SortOrder.LayoutOrder,
 		VerticalAlignment = Enum.VerticalAlignment.Center,
 	}, strip)
+	local stripScale = new("UIScale", {}, strip)
+	-- gsm (HUD compact, zelfde grens als HudController): onder de knoppen links, onder elkaar en kleiner,
+	-- want naast de knoppen botst het met "Lv" en de snoepteller
+	local function place()
+		local compact = root.Size.Y.Offset < 760
+		if compact then
+			strip.Position = UDim2.fromOffset(70, 420)
+			list.FillDirection = Enum.FillDirection.Vertical
+			list.Padding = UDim.new(0, 12)
+			stripScale.Scale = 0.8
+		else
+			strip.Position = UDim2.fromOffset(330, 140)
+			list.FillDirection = Enum.FillDirection.Horizontal
+			list.Padding = UDim.new(0, 56)
+			stripScale.Scale = 1
+		end
+	end
+	root:GetPropertyChangedSignal("Size"):Connect(place)
+	place()
 	local mine, mineArt, mineWord, mineSub = chip(strip, "MonsterPower", 1, UiBits.PAL.violet)
 	local boost, boostArt, boostWord, boostSub = chip(strip, "BoostPower", 2, UiBits.PAL.sun)
 

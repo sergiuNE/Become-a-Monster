@@ -1,5 +1,5 @@
 --!strict
--- AFK-zone: een cirkel in de swamp (Workspace.AfkZone, het midden). Sta je erin, dan krijg je elke
+-- AFK-zone: de grote groene pot in de stad (Workspace.AfkZone = midden, op de drab). Sta je in de pot, dan krijg je elke
 -- minuut Config.Afk.candyPerMinute snoep. De server meet zelf wie erin staat; de client toont alleen
 -- de teller (attribuut AfkNext = servertijd van de volgende uitbetaling).
 
@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
 local DataService = require(script.Parent.DataService)
+local Funnels = require(script.Parent.Funnels)
 
 local AfkService = {}
 
@@ -27,7 +28,8 @@ local function isIn(player: Player, c: BasePart): boolean
 		return false
 	end
 	local d = hrp.Position - c.Position
-	return Vector2.new(d.X, d.Z).Magnitude <= Config.Afk.radius and math.abs(d.Y) < 40
+	-- in de pot: binnen de straal en op de drab (niet ernaast op de grond, daar ben je veel lager)
+	return Vector2.new(d.X, d.Z).Magnitude <= Config.Afk.radius and d.Y > -5 and d.Y < 15
 end
 
 function AfkService.init()
@@ -51,6 +53,7 @@ function AfkService.init()
 						p:SetAttribute("AfkNext", workspace:GetServerTimeNow() + 60)
 						DataService.addCandy(p, Config.Afk.candyPerMinute)
 						Net.get("AfkPaid"):FireClient(p, Config.Afk.candyPerMinute)
+						Funnels.event(p, "AfkPayout", Config.Afk.candyPerMinute)
 					end
 				elseif inside[p] then
 					inside[p] = nil

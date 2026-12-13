@@ -4,6 +4,13 @@
 --     1 Joined  2 FirstCandy  3 FirstBonk  4 FirstPotion  5 TutorialDone
 --     6 FirstSword  7 FirstBoss  8 SecondIsland
 --   "Goals": elk doel uit Config.Goals als stap (waar haken spelers af?).
+--   "Islands": welk eiland je opent (stap = volgorde in Config.Zones).
+--   "Bosses": welke poortbaas je verslaat (stap = eiland van die baas).
+--   "Collection": hoeveel verschillende monsters je hebt (1, 3, 5, 10, 20, 30, 40, 54).
+--   "Session": hoe lang een sessie duurt (1, 3, 5, 10, 15, 20, 30, 45, 60 minuten).
+--   "Home": huis gekocht, eerste keer voeren, name tag.
+--   "Purchase_<product>": koopvenster gezien -> echt gekocht (per developer product en pass).
+--   Losse events: AfkPayout, BackToMe (Custom Events in Analytics).
 -- Geen requires van andere services, zodat iedereen dit mag requiren zonder kringverwijzing.
 
 local AnalyticsService = game:GetService("AnalyticsService")
@@ -20,6 +27,10 @@ local ONBOARDING = {
 	FirstBoss = 7,
 	SecondIsland = 8,
 }
+
+local COLLECTION = { 1, 3, 5, 10, 20, 30, 40, 54 }
+local SESSION_MINUTES = { 1, 3, 5, 10, 15, 20, 30, 45, 60 }
+local HOME = { HomeBought = 1, FirstFeed = 2, NameTag = 3 }
 
 local sent: { [Player]: { [string]: boolean } } = {}
 
@@ -65,6 +76,76 @@ function Funnels.stat(player: Player, stat: string, value: number, added: number
 	elseif stat == "brewed" then
 		Funnels.onboarding(player, "FirstPotion")
 	end
+end
+
+-- Een stap van een gewone funnel, één keer per sessie.
+local function once(player: Player, funnel: string, step: number, name: string)
+	sent[player] = sent[player] or {}
+	local key = funnel .. "#" .. step
+	if sent[player][key] then
+		return
+	end
+	sent[player][key] = true
+	safe(function()
+		AnalyticsService:LogFunnelStepEvent(player, funnel, nil, step, name)
+	end)
+end
+
+function Funnels.island(player: Player, index: number, zoneId: string)
+	once(player, "Islands", index, zoneId)
+end
+
+function Funnels.boss(player: Player, index: number, boss: string)
+	once(player, "Bosses", index, boss)
+end
+
+-- aantal verschillende monsters: alle drempels tot en met dit aantal
+function Funnels.collection(player: Player, count: number)
+	for i, need in COLLECTION do
+		if count >= need then
+			once(player, "Collection", i, need .. " monsters")
+		end
+	end
+end
+
+function Funnels.home(player: Player, stepName: string)
+	local step = HOME[stepName]
+	if step then
+		once(player, "Home", step, stepName)
+	end
+end
+
+-- Koopvenster: stap 1 gezien, stap 2 gekocht, met een eigen sessie-id per venster.
+function Funnels.purchase(player: Player, product: string, bought: boolean)
+	local id = player.UserId .. "-" .. product .. "-" .. os.time()
+	safe(function()
+		AnalyticsService:LogFunnelStepEvent(player, "Purchase_" .. product, id, 1, "Prompted")
+		if bought then
+			AnalyticsService:LogFunnelStepEvent(player, "Purchase_" .. product, id, 2, "Bought")
+		end
+	end)
+end
+
+function Funnels.event(player: Player, name: string, value: number?)
+	safe(function()
+		AnalyticsService:LogCustomEvent(player, name, value or 1)
+	end)
+end
+
+-- Speeltijd: stappen op vaste minuten zolang de speler blijft.
+function Funnels.session(player: Player)
+	task.spawn(function()
+		local start = os.clock()
+		for i, m in SESSION_MINUTES do
+			while player.Parent and os.clock() - start < m * 60 do
+				task.wait(5)
+			end
+			if not player.Parent then
+				return
+			end
+			once(player, "Session", i, m .. " min")
+		end
+	end)
 end
 
 function Funnels.forget(player: Player)

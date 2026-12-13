@@ -7,6 +7,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Funnels = require(script.Parent.Funnels)
+local Badges = require(script.Parent.Badges)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Levels = require(ReplicatedStorage.Shared.Levels)
@@ -306,6 +307,8 @@ function DataService.init()
 		if player.Parent then
 			profiles[player] = d
 			Funnels.onboarding(player, "Joined")
+			Funnels.session(player)
+			Badges.award(player, "Welcome")
 			DataService.sync(player)
 			DataService.loaded:Fire(player)
 		end
@@ -318,6 +321,7 @@ function DataService.init()
 		save(player)
 		profiles[player] = nil
 		Funnels.forget(player)
+		Badges.forget(player)
 	end)
 	game:BindToClose(function()
 		for _, p in Players:GetPlayers() do

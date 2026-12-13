@@ -74,6 +74,7 @@ function ZoneService.buy(player: Player, zoneId: string)
 	end
 	d.zones[zoneId] = true
 	Funnels.onboarding(player, "SecondIsland")
+	Funnels.island(player, i, zoneId)
 	setAttrs(player)
 	DataService.sync(player)
 	DataService.save(player)

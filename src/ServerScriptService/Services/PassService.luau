@@ -56,13 +56,13 @@ function PassService.init()
 		if d then
 			d.luckyBrews += 1
 			player:SetAttribute("LuckyBrews", d.luckyBrews)
-			Net.get("Notify"):FireClient(player, "Lucky Potion ready! Your next brew rolls 3 times.", "good")
+			Net.get("Notify"):FireClient(player, "Lucky Boost ready! Your next brew rolls 3 times.", "good")
 		end
 	end)
 	Net.get("BuyLuckyPotion").OnServerEvent:Connect(function(player)
 		local id = Config.LuckyPotion.productId
 		if id <= 0 then
-			Net.get("Notify"):FireClient(player, "Lucky Potion is coming soon!", "warn")
+			Net.get("Notify"):FireClient(player, "Lucky Boost is coming soon!", "warn")
 			return
 		end
 		MarketplaceService:PromptProductPurchase(player, id)

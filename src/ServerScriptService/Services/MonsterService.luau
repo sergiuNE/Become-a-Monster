@@ -12,6 +12,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
 local LimbRig = require(ReplicatedStorage.Shared.LimbRig)
 local DataService = require(script.Parent.DataService)
+local Funnels = require(script.Parent.Funnels)
 
 local MonsterService = {}
 local MORPH = "MonsterMorph"
@@ -541,6 +542,7 @@ function MonsterService.backToMe(player: Player)
 		return
 	end
 	lastBack[player] = os.clock()
+	Funnels.event(player, "BackToMe")
 	-- lihfolk-ignore: findfirstchild-chain (Character gecontroleerd met and)
 	local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local cf = hrp and hrp.CFrame

@@ -17,6 +17,8 @@ local RunService = game:GetService("RunService")
 local TextService = game:GetService("TextService")
 local DataService = require(script.Parent.DataService)
 local CreatureService = require(script.Parent.CreatureService)
+local Funnels = require(script.Parent.Funnels)
+local Badges = require(script.Parent.Badges)
 
 local HomeService = {}
 
@@ -499,6 +501,8 @@ function HomeService.request(player: Player, action: unknown): string
 		end
 		d.home = true
 		d.homeLast = os.time()
+		Funnels.home(player, "HomeBought")
+		Badges.award(player, "HomeSweetHome")
 		DataService.save(player)
 		sendState(player)
 		Net.get("Notify"):FireClient(player, "Your own Home is ready!", "good")
@@ -648,6 +652,7 @@ function HomeService.farmAction(player: Player, action: unknown, arg: unknown): 
 				return "poor"
 			end
 			happy[arg] = full
+			Funnels.home(player, "FirstFeed")
 		else
 			petAt[player] = petAt[player] or {}
 			local last = petAt[player][arg] or 0
@@ -790,6 +795,7 @@ function HomeService.init()
 	local Monetization = require(script.Parent.MonetizationService)
 	Monetization.register(tagCfg.productId, function(player)
 		applyName(player)
+		Funnels.home(player, "NameTag")
 	end)
 	DataService.loaded.Event:Connect(onLoaded)
 	for _, p in Players:GetPlayers() do

@@ -139,7 +139,7 @@ function FarmController.askName(kind: string)
 	nameKind = kind
 	local pg = player:WaitForChild("PlayerGui")
 	if not nameGui then
-		local gui, win, close = UiBits.window2(pg, "FolkNameTag", 560, 300, "Name Tag", Config.Icons.heart, true)
+		local gui, win, close = UiBits.window2(pg, "FolkNameTag", 560, 300, "Custom Name Tag", Config.Icons.heart, true)
 		close.Activated:Connect(function()
 			M.show(gui, false)
 		end)

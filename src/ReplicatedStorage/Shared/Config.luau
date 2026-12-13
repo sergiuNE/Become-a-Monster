@@ -307,38 +307,38 @@ Config.Swords = {
 	-- Robux-zwaarden (shop deel D; Super Spin kan ze ook geven). price = nil: niet te koop met snoep.
 	{
 		id = "FrostFang",
-		name = "Frost Fang",
+		name = "Frostbite",
 		damage = 12,
 		price = nil,
 		robux = 99,
-		productId = 0, -- developer product (Creator Hub); 0 = nog niet te koop
+		productId = 3744946783, -- developer product (Creator Hub); 0 = nog niet te koop
 		color = Color3.fromRGB(110, 210, 255),
 	},
 	{
 		id = "LavaEdge",
-		name = "Lava Edge",
+		name = "Inferno Blade",
 		damage = 16,
 		price = nil,
 		robux = 199,
-		productId = 0, -- developer product (Creator Hub); 0 = nog niet te koop
+		productId = 3744947618, -- developer product (Creator Hub); 0 = nog niet te koop
 		color = Color3.fromRGB(255, 110, 20),
 	},
 	{
 		id = "GalaxyBlade",
-		name = "Galaxy Blade",
+		name = "Cosmic Blade",
 		damage = 22,
 		price = nil,
 		robux = 399,
-		productId = 0, -- developer product (Creator Hub); 0 = nog niet te koop
+		productId = 3744948410, -- developer product (Creator Hub); 0 = nog niet te koop
 		color = Color3.fromRGB(150, 70, 255),
 	},
 	{
 		id = "RainbowDragon",
-		name = "Rainbow Dragon",
+		name = "Dragon's Glory",
 		damage = 30,
 		price = nil,
 		robux = 799,
-		productId = 0, -- developer product (Creator Hub); 0 = nog niet te koop
+		productId = 3744949054, -- developer product (Creator Hub); 0 = nog niet te koop
 		color = Color3.fromRGB(255, 90, 200),
 	},
 }
@@ -550,7 +550,7 @@ Config.Spin = {
 -- Super Spin: 9 Robux (developer product). Betere prijzen: veel snoep, lange boosts, Robux-zwaarden, zeldzame monsters.
 -- productId = 0 tot het product bestaat (dan toont de knop "SOON"). Kansen staan op het scherm (verplicht bij betaald geluk).
 Config.SuperSpin = {
-	productId = 0,
+	productId = 3744944677, -- "Lucky Spin" op het Creator Hub
 	robux = 9,
 	segments = {
 		{ kind = "candy", amount = 10000, weight = 28, label = "10K", color = Color3.fromHex("FF2BD6") },
@@ -1224,10 +1224,20 @@ Config.Hints = {
 	seconds = 40, -- zo lang blijven de pijlen staan
 }
 
+-- Badges: id van het Creator Hub (Badges). 0 = nog niet aangemaakt.
+Config.Badges = {
+	Welcome = 0, -- eerste keer in de game
+	FirstMonster = 0, -- eerste drankje gebrouwen
+	BossBonker = 0, -- eerste poortbaas verslagen
+	Collector = 0, -- 10 verschillende monsters
+	HomeSweetHome = 0, -- eigen huis gekocht
+	SlimeKing = 0, -- de laatste baas (King Slime) verslagen
+}
+
 -- AFK-zone: wie stilstaat in de cirkel krijgt snoep per minuut. Vast bedrag, dus later in de game klein.
 Config.Afk = {
 	candyPerMinute = 25,
-	radius = 24, -- studs rond het midden (Workspace.AfkZone)
+	radius = 11, -- studs rond het midden (Workspace.AfkZone, de grote groene pot)
 }
 
 -- Starter Pack na de tutorial (TikTok-tip: een flinke beloning in de eerste 5 minuten). Eenmalig.
@@ -1285,7 +1295,7 @@ Config.Farm = {
 	defeatsToAdd = 3,
 	-- Name tag: geef een farmdier een eigen naam (Robux). productId = 0 tot het product op het Creator Hub bestaat;
 	-- in Studio is het dan gratis om te testen.
-	nameTag = { robux = 5, productId = 0, maxLength = 14 }, -- een dier dat je zo vaak versloeg (of temde) mag op je farm
+	nameTag = { robux = 5, productId = 3744945969, maxLength = 14 }, -- een dier dat je zo vaak versloeg (of temde) mag op je farm
 	-- Farm Shop; volgorde = volgorde in het venster
 	shop = {
 		{ id = "Pen", name = "Bigger Pen", prices = { 500, 1500, 4000 }, extra = 2, color = "lime" },
@@ -1391,28 +1401,28 @@ Config.Goals = {
 Config.Passes = {
 	{
 		id = "DoubleCandy",
-		name = "2x Candy",
+		name = "Double Candy",
 		desc = "All candy counts double",
 		robux = 149,
-		gamePassId = 0,
+		gamePassId = 2121323632,
 		attr = "PassCandyMult",
 		mult = 2,
 	},
 	{
 		id = "DoubleSpeed",
-		name = "2x Speed",
+		name = "Super Speed",
 		desc = "Run twice as fast",
 		robux = 79,
-		gamePassId = 0,
+		gamePassId = 2121347664,
 		attr = "SpeedMult",
 		mult = 2,
 	},
 	{
 		id = "DoublePower",
-		name = "2x Power",
+		name = "Double Power",
 		desc = "Your sword bonks twice as hard",
 		robux = 149,
-		gamePassId = 0,
+		gamePassId = 2120357682,
 		attr = "DamageMult",
 		mult = 2,
 	},
@@ -1421,12 +1431,12 @@ Config.Passes = {
 		name = "Candy Magnet",
 		desc = "Grab candy from 3x further",
 		robux = 199,
-		gamePassId = 0,
+		gamePassId = 2122241631,
 		attr = "MagnetMult",
 		mult = 3,
 	},
 }
-Config.LuckyPotion = { robux = 25, productId = 0, rolls = 3 } -- volgende drankje: 3 keer rollen, de zeldzaamste telt
+Config.LuckyPotion = { robux = 25, productId = 3744945188, rolls = 3 } -- volgende drankje: 3 keer rollen, de zeldzaamste telt
 
 -- Zeeleven (alleen client, cosmetisch). Vissen zwemmen rondjes in diep water rond de eilanden.
 Config.SeaLife = {

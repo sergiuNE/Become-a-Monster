@@ -15,6 +15,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
 local DataService = require(script.Parent.DataService)
 local RewardsService = require(script.Parent.RewardsService)
+local Funnels = require(script.Parent.Funnels)
 
 local MonetizationService = {}
 local handlers: { [number]: (Player) -> () } = {}
@@ -66,6 +67,32 @@ end
 
 function MonetizationService.init()
 	MarketplaceService.ProcessReceipt = processReceipt
+	-- funnels: koopvenster gezien -> gekocht, per product en per pass (namen uit Config)
+	local names: { [number]: string } = {
+		[Config.SuperSpin.productId] = "LuckySpin",
+		[Config.LuckyPotion.productId] = "LuckyBoost",
+		[Config.Farm.nameTag.productId] = "NameTag",
+	}
+	for _, sw in Config.Swords do
+		if sw.productId and sw.productId > 0 then
+			names[sw.productId] = sw.id
+		end
+	end
+	local passNames: { [number]: string } = {}
+	for _, ps in Config.Passes do
+		passNames[ps.gamePassId] = ps.id
+	end
+	MarketplaceService.PromptProductPurchaseFinished:Connect(function(userId, productId, bought)
+		local p = Players:GetPlayerByUserId(userId)
+		if p and names[productId] then
+			Funnels.purchase(p, names[productId], bought)
+		end
+	end)
+	MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(p, passId, bought)
+		if passNames[passId] then
+			Funnels.purchase(p, passNames[passId], bought)
+		end
+	end)
 	-- Super Spin: draai het superwiel en toon het resultaat op de client
 	MonetizationService.register(Config.SuperSpin.productId, function(player)
 		local index, text = RewardsService.superSpin(player)
@@ -79,12 +106,12 @@ function MonetizationService.init()
 		end
 		lastPrompt[player] = os.clock()
 		if player:GetAttribute("PaidSpinsBlocked") ~= false then
-			Net.get("Notify"):FireClient(player, "Super Spin is not available for your account.", "warn")
+			Net.get("Notify"):FireClient(player, "Lucky Spin is not available for your account.", "warn")
 			return
 		end
 		local id = Config.SuperSpin.productId
 		if not id or id <= 0 then
-			Net.get("Notify"):FireClient(player, "Super Spin is coming soon!", "warn")
+			Net.get("Notify"):FireClient(player, "Lucky Spin is coming soon!", "warn")
 			return
 		end
 		MarketplaceService:PromptProductPurchase(player, id)

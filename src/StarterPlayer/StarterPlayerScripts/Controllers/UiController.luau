@@ -297,7 +297,7 @@ local function buildShop(pg: Instance)
 	local passCards = {
 		{
 			key = "SuperSpin",
-			name = "SUPER SPIN",
+			name = "LUCKY SPIN",
 			desc = "Epic swords and monsters!",
 			icon = Config.Icons.superWheel,
 			pal = PAL.violet,
@@ -322,7 +322,7 @@ local function buildShop(pg: Instance)
 	end
 	table.insert(passCards, {
 		key = "LuckyPotion",
-		name = "LUCKY POTION",
+		name = "LUCKY BOOST",
 		desc = "Next brew rolls 3 times!",
 		icon = Config.Icons.boosts.LuckyPotion,
 		pal = PAL.lime,
