@@ -1226,12 +1226,12 @@ Config.Hints = {
 
 -- Badges: id van het Creator Hub (Badges). 0 = nog niet aangemaakt.
 Config.Badges = {
-	Welcome = 0, -- eerste keer in de game
-	FirstMonster = 0, -- eerste drankje gebrouwen
-	BossBonker = 0, -- eerste poortbaas verslagen
-	Collector = 0, -- 10 verschillende monsters
-	HomeSweetHome = 0, -- eigen huis gekocht
-	SlimeKing = 0, -- de laatste baas (King Slime) verslagen
+	Welcome = 151349972621757, -- eerste keer in de game
+	FirstMonster = 3817320094150331, -- eerste drankje gebrouwen
+	BossBonker = 224978910577115, -- eerste poortbaas verslagen
+	Collector = 504530306997571, -- 10 verschillende monsters
+	HomeSweetHome = 1400780427741580, -- eigen huis gekocht
+	SlimeKing = 611687548755052, -- de laatste baas (King Slime) verslagen
 }
 
 -- AFK-zone: wie stilstaat in de cirkel krijgt snoep per minuut. Vast bedrag, dus later in de game klein.
