@@ -34,7 +34,7 @@ function GoalService.check(player: Player)
 	-- eerst doorschuiven, dan belonen: zo kan een doel nooit twee keer betalen
 	d.goal += 1
 	Funnels.goal(player, d.goal - 1, goal.text)
-	DataService.addCandy(player, goal.candy)
+	DataService.addCandy(player, goal.candy, "Gameplay", "Goal")
 	DataService.sync(player)
 	DataService.save(player)
 	Net.get("RewardBurst")

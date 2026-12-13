@@ -495,7 +495,7 @@ function HomeService.request(player: Player, action: unknown): string
 			return "home"
 		end
 		local free = distinctMonsters(d) >= Config.Home.freeAtMonsters
-		if not free and not DataService.spendCandy(player, Config.Home.price) then
+		if not free and not DataService.spendCandy(player, Config.Home.price, "Home") then
 			Net.get("Notify"):FireClient(player, "Not enough candy yet!", "info")
 			return "poor"
 		end
@@ -521,7 +521,7 @@ local function payFarm(player: Player, seconds: number): number
 	local amount = math.floor(ratePerMinute(d) * seconds / 60)
 	d.homeLast = os.time()
 	if amount > 0 then
-		DataService.addCandy(player, amount)
+		DataService.addCandy(player, amount, "Gameplay", "Farm")
 	end
 	return amount
 end
@@ -647,7 +647,7 @@ function HomeService.farmAction(player: Player, action: unknown, arg: unknown): 
 			if happiness(d, arg) >= 0.98 then
 				return "full"
 			end
-			if not DataService.spendCandy(player, F.feedCost) then
+			if not DataService.spendCandy(player, F.feedCost, "FarmFeed", "Gameplay") then
 				Net.get("Notify"):FireClient(player, "Not enough candy to feed!", "info")
 				return "poor"
 			end
@@ -674,7 +674,7 @@ function HomeService.farmAction(player: Player, action: unknown, arg: unknown): 
 			if not price then
 				return "max"
 			end
-			if not DataService.spendCandy(player, price) then
+			if not DataService.spendCandy(player, price, "FarmShop_" .. item.id) then
 				Net.get("Notify"):FireClient(player, "Not enough candy yet!", "info")
 				return "poor"
 			end

@@ -51,7 +51,7 @@ function AfkService.init()
 					elseif os.clock() >= inside[p] then
 						inside[p] = os.clock() + 60
 						p:SetAttribute("AfkNext", workspace:GetServerTimeNow() + 60)
-						DataService.addCandy(p, Config.Afk.candyPerMinute)
+						DataService.addCandy(p, Config.Afk.candyPerMinute, "Gameplay", "AfkZone")
 						Net.get("AfkPaid"):FireClient(p, Config.Afk.candyPerMinute)
 						Funnels.event(p, "AfkPayout", Config.Afk.candyPerMinute)
 					end

@@ -196,7 +196,7 @@ function SwordService.upgrade(player: Player): (boolean, string?, number?)
 	if not def.price then
 		return false, nil, nil -- volgende is een Robux-zwaard: met snoep ben je klaar
 	end
-	if not DataService.spendCandy(player, def.price) then
+	if not DataService.spendCandy(player, def.price, def.id) then
 		return false, def.name, def.price
 	end
 	d.swords[def.id] = true
@@ -235,7 +235,7 @@ function SwordService.buy(player: Player, id: string): (boolean, string?, number
 		if not def.price then
 			return false, def.name, nil -- Robux-zwaard: alleen via de Robux-shop of Super Spin
 		end
-		if not DataService.spendCandy(player, def.price) then
+		if not DataService.spendCandy(player, def.price, def.id) then
 			return false, def.name, def.price
 		end
 		d.swords[id] = true

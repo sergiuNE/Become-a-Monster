@@ -255,7 +255,8 @@ function DataService.addXp(player: Player, amount: number): boolean
 	return after > before
 end
 
-function DataService.addCandy(player: Player, amount: number)
+-- txType/sku voor Analytics (Economy): waar het snoep vandaan komt. Standaard "Gameplay".
+function DataService.addCandy(player: Player, amount: number, txType: string?, sku: string?)
 	local d = profiles[player]
 	if not d then
 		return
@@ -265,16 +266,19 @@ function DataService.addCandy(player: Player, amount: number)
 	end
 	d.candy += amount
 	player:SetAttribute("Candy", d.candy)
+	Funnels.candySource(player, amount, d.candy, txType or "Gameplay", sku)
 end
 
 -- Betaal snoep; false als je te weinig hebt (er verandert dan niets).
-function DataService.spendCandy(player: Player, amount: number): boolean
+-- sku = waar het snoep aan opging (Analytics Economy); txType standaard "Shop".
+function DataService.spendCandy(player: Player, amount: number, sku: string?, txType: string?): boolean
 	local d = profiles[player]
 	if not d or d.candy < amount then
 		return false
 	end
 	d.candy -= amount
 	player:SetAttribute("Candy", d.candy)
+	Funnels.candySink(player, amount, d.candy, txType or "Shop", sku)
 	return true
 end
 
@@ -307,7 +311,6 @@ function DataService.init()
 		if player.Parent then
 			profiles[player] = d
 			Funnels.onboarding(player, "Joined")
-			Funnels.session(player)
 			Badges.award(player, "Welcome")
 			DataService.sync(player)
 			DataService.loaded:Fire(player)

@@ -433,7 +433,7 @@ local function defeat(c: Creature, attacker: Player)
 	end
 	bonus *= (attacker:GetAttribute("PassCandyMult") :: number?) or 1 -- Robux-pass 2x Candy
 	local amount = math.max(1, math.floor(def.candy * bonus + 0.5))
-	DataService.addCandy(attacker, amount)
+	DataService.addCandy(attacker, amount, "Gameplay", "Defeat")
 	DataService.bump(attacker, "defeated")
 	-- per soort tellen (Farm: na Config.Farm.defeatsToAdd keer mag dit dier op je farm). Bazen niet.
 	local ad = DataService.get(attacker)

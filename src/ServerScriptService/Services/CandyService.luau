@@ -120,7 +120,7 @@ local function collect(player: Player, candy: BasePart, index: number)
 		* ((player:GetAttribute("PetBonus") :: number?) or 1)
 		* ((player:GetAttribute("PassCandyMult") :: number?) or 1) -- Robux-pass 2x Candy
 	local amount = math.max(1, math.floor(C.value * bonus + 0.5))
-	DataService.addCandy(player, amount)
+	DataService.addCandy(player, amount, "Gameplay", "Pickup")
 	Net.get("CandyPop"):FireClient(player, candy.Position, amount, candy.Color)
 	local rain = candy:GetAttribute("Rain")
 	candy:Destroy()

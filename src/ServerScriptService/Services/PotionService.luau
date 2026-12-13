@@ -43,6 +43,7 @@ function PotionService.brew(player: Player, zoneId: string): (boolean, string)
 	busy[player] = true
 	d.candy -= z.potionPrice
 	player:SetAttribute("Candy", d.candy)
+	Funnels.candySink(player, z.potionPrice, d.candy, "Shop", z.potion)
 	local name = Roll.potion(Config.Rarities, Config.Monsters, zoneId, rng:NextNumber(), rng:NextNumber())
 	if (d.luckyBrews or 0) > 0 then
 		-- Lucky Potion: een paar keer rollen, de zeldzaamste telt

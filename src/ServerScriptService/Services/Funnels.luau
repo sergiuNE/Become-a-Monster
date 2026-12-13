@@ -7,9 +7,12 @@
 --   "Islands": welk eiland je opent (stap = volgorde in Config.Zones).
 --   "Bosses": welke poortbaas je verslaat (stap = eiland van die baas).
 --   "Collection": hoeveel verschillende monsters je hebt (1, 3, 5, 10, 20, 30, 40, 54).
---   "Session": hoe lang een sessie duurt (1, 3, 5, 10, 15, 20, 30, 45, 60 minuten).
 --   "Home": huis gekocht, eerste keer voeren, name tag.
---   "Purchase_<product>": koopvenster gezien -> echt gekocht (per developer product en pass).
+--   "Purchase": koopvenster gezien -> echt gekocht; welk product staat in CustomField01.
+--   Economy: snoep als currency "Candy". Uitgaven meteen (sku = wat je kocht), inkomsten per soort
+--   gebundeld en elke minuut verstuurd (snoep oprapen gebeurt te vaak voor de limiet van Roblox).
+--   Max 10 funnels per game: Onboarding + Goals, Islands, Bosses, Collection, Home, Purchase = 7.
+--   Sessieduur en joins meet Roblox zelf (Engagement), daar loggen we niets voor.
 --   Losse events: AfkPayout, BackToMe (Custom Events in Analytics).
 -- Geen requires van andere services, zodat iedereen dit mag requiren zonder kringverwijzing.
 
@@ -29,7 +32,6 @@ local ONBOARDING = {
 }
 
 local COLLECTION = { 1, 3, 5, 10, 20, 30, 40, 54 }
-local SESSION_MINUTES = { 1, 3, 5, 10, 15, 20, 30, 45, 60 }
 local HOME = { HomeBought = 1, FirstFeed = 2, NameTag = 3 }
 
 local sent: { [Player]: { [string]: boolean } } = {}
@@ -87,7 +89,8 @@ local function once(player: Player, funnel: string, step: number, name: string)
 	end
 	sent[player][key] = true
 	safe(function()
-		AnalyticsService:LogFunnelStepEvent(player, funnel, nil, step, name)
+		-- deze funnels gebeuren één keer per speler: de speler is de sessie
+		AnalyticsService:LogFunnelStepEvent(player, funnel, tostring(player.UserId), step, name)
 	end)
 end
 
@@ -115,16 +118,87 @@ function Funnels.home(player: Player, stepName: string)
 	end
 end
 
--- Koopvenster: stap 1 gezien, stap 2 gekocht, met een eigen sessie-id per venster.
+-- Koopvenster: stap 1 gezien, stap 2 gekocht. Eén funnel, het product als custom field.
+local purchaseCount = 0
 function Funnels.purchase(player: Player, product: string, bought: boolean)
-	local id = player.UserId .. "-" .. product .. "-" .. os.time()
+	purchaseCount += 1
+	local id = player.UserId .. "-" .. os.time() .. "-" .. purchaseCount
+	local fields = { [Enum.AnalyticsCustomFieldKeys.CustomField01.Name] = "Product - " .. product }
 	safe(function()
-		AnalyticsService:LogFunnelStepEvent(player, "Purchase_" .. product, id, 1, "Prompted")
+		AnalyticsService:LogFunnelStepEvent(player, "Purchase", id, 1, "Prompted", fields)
 		if bought then
-			AnalyticsService:LogFunnelStepEvent(player, "Purchase_" .. product, id, 2, "Bought")
+			AnalyticsService:LogFunnelStepEvent(player, "Purchase", id, 2, "Bought", fields)
 		end
 	end)
 end
+
+-- ---------- economy: snoep ----------
+local CURRENCY = "Candy"
+-- gebundelde inkomsten: player -> "type|sku" -> { amount, balance }
+local pending: { [Player]: { [string]: { amount: number, balance: number } } } = {}
+
+function Funnels.candySource(player: Player, amount: number, balance: number, txType: string, sku: string?)
+	if amount <= 0 then
+		return
+	end
+	pending[player] = pending[player] or {}
+	local key = txType .. "|" .. (sku or "")
+	local e = pending[player][key]
+	if e then
+		e.amount += amount
+		e.balance = balance
+	else
+		pending[player][key] = { amount = amount, balance = balance }
+	end
+end
+
+function Funnels.candySink(player: Player, amount: number, balance: number, txType: string, sku: string?)
+	if amount <= 0 then
+		return
+	end
+	safe(function()
+		AnalyticsService:LogEconomyEvent(
+			player,
+			Enum.AnalyticsEconomyFlowType.Sink,
+			CURRENCY,
+			amount,
+			balance,
+			txType,
+			sku
+		)
+	end)
+end
+
+local function flush(player: Player)
+	local list = pending[player]
+	pending[player] = nil
+	if not list then
+		return
+	end
+	for key, e in list do
+		local txType, sku = string.match(key, "^(.-)|(.*)$")
+		safe(function()
+			AnalyticsService:LogEconomyEvent(
+				player,
+				Enum.AnalyticsEconomyFlowType.Source,
+				CURRENCY,
+				e.amount,
+				e.balance,
+				txType or "Gameplay",
+				if sku and sku ~= "" then sku else nil
+			)
+		end)
+	end
+end
+
+task.spawn(function()
+	while true do
+		task.wait(60)
+		for player in pending do
+			flush(player)
+		end
+	end
+end)
 
 function Funnels.event(player: Player, name: string, value: number?)
 	safe(function()
@@ -132,23 +206,8 @@ function Funnels.event(player: Player, name: string, value: number?)
 	end)
 end
 
--- Speeltijd: stappen op vaste minuten zolang de speler blijft.
-function Funnels.session(player: Player)
-	task.spawn(function()
-		local start = os.clock()
-		for i, m in SESSION_MINUTES do
-			while player.Parent and os.clock() - start < m * 60 do
-				task.wait(5)
-			end
-			if not player.Parent then
-				return
-			end
-			once(player, "Session", i, m .. " min")
-		end
-	end)
-end
-
 function Funnels.forget(player: Player)
+	flush(player)
 	sent[player] = nil
 end
 
