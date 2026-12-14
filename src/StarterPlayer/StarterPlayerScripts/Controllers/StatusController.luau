@@ -4,8 +4,10 @@
 --                een teller die afloopt (plaatje van het wezen dat je versloeg, bv. een spin of vleermuis).
 --   linksonder : naast je monsterkaart een rond knopje met je eigen gezicht: terug naar jezelf.
 --   midden     : in de AFK-zone een teller tot je volgende snoep.
+--   wereld     : alles met de tag "Glowing" (de kisten) gloeit: gouden rand, pulserend licht, sparkles.
 -- Alles komt van attributen die de server zet (Power, Monster, BoostPower, BoostFrom, BoostEnds, AfkNext).
 
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -76,7 +78,48 @@ local function setArt(holder: Frame, image: string)
 	UiBits.sticker(holder, image, 78, UDim2.fromOffset(0, 0), 6)
 end
 
+-- Gloeiende kist (tag "Glowing"): alleen op de client, puur voor de sier.
+local function glow(part: Instance)
+	if not part:IsA("BasePart") or part:FindFirstChild("GlowFx") then
+		return
+	end
+	local folder = new("Folder", { Name = "GlowFx" }, part)
+	new("Highlight", {
+		FillColor = hex("FFD23A"),
+		FillTransparency = 0.85,
+		OutlineColor = hex("FFE14A"),
+		OutlineTransparency = 0.2,
+		DepthMode = Enum.HighlightDepthMode.Occluded,
+		Adornee = part,
+	}, folder)
+	local light = new("PointLight", { Color = hex("FFC83A"), Range = 14, Brightness = 1.5 }, part)
+	light.Name = "GlowLight"
+	local att = new("Attachment", { Name = "GlowAtt", Position = Vector3.new(0, part.Size.Y / 2, 0) }, part)
+	new("ParticleEmitter", {
+		Texture = "rbxasset://textures/particles/sparkles_main.dds",
+		Color = ColorSequence.new(hex("FFE14A")),
+		LightEmission = 1,
+		Rate = 6,
+		Lifetime = NumberRange.new(1, 1.8),
+		Speed = NumberRange.new(1.5, 3),
+		SpreadAngle = Vector2.new(40, 40),
+		Size = NumberSequence.new(0.6, 0),
+	}, att)
+	TweenService
+		:Create(
+			light,
+			TweenInfo.new(1.1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+			{ Brightness = 4 }
+		)
+		:Play()
+end
+
 function StatusController.init()
+	for _, p in CollectionService:GetTagged("Glowing") do
+		glow(p)
+	end
+	CollectionService:GetInstanceAddedSignal("Glowing"):Connect(glow)
+
 	local pg = player:WaitForChild("PlayerGui")
 	local hud = pg:WaitForChild("Hud")
 	local root = hud:WaitForChild("Root") :: Frame

@@ -31,6 +31,11 @@ return {
 		local kind, left = Rewards.spinSource(1000, 2, 1000 + H, 4 * H)
 		assert(kind == "extra" and left == 3 * H)
 	end,
+	["second free spin in the same period"] = function()
+		-- twee gratis spins per periode: na de eerste is de tweede nog gratis, na de tweede niet meer
+		assert(Rewards.spinSource(1000, 0, 1000 + H, 4 * H, 1, 2) == "free")
+		assert(Rewards.spinSource(1000, 0, 1000 + H, 4 * H, 2, 2) == "none")
+	end,
 	["no spins left says how long"] = function()
 		local kind, left = Rewards.spinSource(1000, 0, 1000 + H, 4 * H)
 		assert(kind == "none" and left == 3 * H)

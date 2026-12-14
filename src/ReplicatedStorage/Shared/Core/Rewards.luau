@@ -24,10 +24,22 @@ function Rewards.daily(
 end
 
 -- Gratis spin klaar? Geeft (soort, wachtSeconden): "free", "extra" of "none".
-function Rewards.spinSource(lastFree: number, extra: number, now: number, cooldown: number): (string, number)
+-- freeUsed/perCycle: meerdere gratis spins per periode (standaard 1, zoals vroeger).
+function Rewards.spinSource(
+	lastFree: number,
+	extra: number,
+	now: number,
+	cooldown: number,
+	freeUsed: number?,
+	perCycle: number?
+): (string, number)
 	local left = cooldown - (now - lastFree)
 	if left <= 0 then
 		return "free", 0
+	end
+	local per = perCycle or 1
+	if (freeUsed or per) < per then
+		return "free", left
 	end
 	if extra > 0 then
 		return "extra", left

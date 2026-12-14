@@ -146,12 +146,24 @@ local function spin(player: Player)
 	if not d then
 		return
 	end
-	local kind, left = Rewards.spinSource(d.lastFreeSpin, d.extraSpins, os.time(), Config.Spin.freeCooldown)
+	local kind, left = Rewards.spinSource(
+		d.lastFreeSpin,
+		d.extraSpins,
+		os.time(),
+		Config.Spin.freeCooldown,
+		d.freeUsed,
+		Config.Spin.freePerCycle
+	)
 	if kind == "none" then
 		last[player].spin = 0
-		return notify(player, "No spins left. Free spin in " .. fmtTime(left), "warn")
+		return notify(player, "No free spins left. Free spins in " .. fmtTime(left), "warn")
 	elseif kind == "free" then
-		d.lastFreeSpin = os.time()
+		if os.time() - d.lastFreeSpin >= Config.Spin.freeCooldown then
+			d.lastFreeSpin = os.time() -- nieuwe periode
+			d.freeUsed = 1
+		else
+			d.freeUsed = (d.freeUsed or 0) + 1
+		end
 	else
 		d.extraSpins -= 1
 	end

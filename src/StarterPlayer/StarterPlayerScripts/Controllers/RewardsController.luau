@@ -233,6 +233,7 @@ local wheel: ImageLabel
 local wheelLabels: { TextLabel } = {}
 local lights: { Frame } = {}
 local spinBtn: TextButton
+local paidMode = false -- gratis spins op: de spinknop koopt een Lucky Spin
 local superBtn: TextButton
 local freeInfo: TextLabel
 local oddsText: TextLabel
@@ -368,7 +369,7 @@ local function buildSpin(pg: Instance)
 		76,
 		PAL.violet,
 		22,
-		"SUPER  R$ " .. Config.SuperSpin.robux,
+		"LUCKY  R$ " .. Config.SuperSpin.robux,
 		32
 	)
 	freeInfo = UiBits.label(win, "", 22, UDim2.fromOffset(170, 670), 6, hex("FF8A00"))
@@ -381,7 +382,7 @@ local function buildSpin(pg: Instance)
 	for _, sg in Config.SuperSpin.segments do
 		table.insert(parts, ("%s %d%%"):format(sg.label, math.floor(sg.weight / total * 100 + 0.5)))
 	end
-	oddsText = UiBits.label(win, "SUPER ODDS: " .. table.concat(parts, " | "), 13, UDim2.fromOffset(320, 682), 6)
+	oddsText = UiBits.label(win, "LUCKY SPIN ODDS: " .. table.concat(parts, " | "), 13, UDim2.fromOffset(320, 682), 6)
 	oddsText.Visible = false
 	superBtn.MouseEnter:Connect(function()
 		oddsText.Visible = true
@@ -392,7 +393,12 @@ local function buildSpin(pg: Instance)
 		freeInfo.Visible = true
 	end)
 	spinBtn.Activated:Connect(function()
-		if not spinning then
+		if spinning then
+			return
+		end
+		if paidMode then
+			Net.get("BuySuperSpin"):FireServer() -- gratis spins op: Lucky Spin kopen
+		else
 			setWheel("normal")
 			Net.get("Spin"):FireServer()
 		end
@@ -422,18 +428,34 @@ local function refreshSpin()
 	if not spinBtn or spinning then
 		return
 	end
-	local kind, left =
-		Rewards.spinSource(state.lastFreeSpin or 0, state.extraSpins or 0, now(), Config.Spin.freeCooldown)
+	local kind, left = Rewards.spinSource(
+		state.lastFreeSpin or 0,
+		state.extraSpins or 0,
+		now(),
+		Config.Spin.freeCooldown,
+		state.freeUsed or 0,
+		Config.Spin.freePerCycle
+	)
 	local extra = state.extraSpins or 0
 	local lbl = spinBtn:FindFirstChild("Label") :: TextLabel
+	-- gratis spins op: de grote knop wordt de Lucky Spin (Robux), behalve waar betaald geluk niet mag
+	paidMode = kind == "none" and player:GetAttribute("PaidSpinsBlocked") ~= true
 	if kind == "free" then
-		lbl.Text = "FREE SPIN!"
+		local per = Config.Spin.freePerCycle or 1
+		local leftFree = if now() - (state.lastFreeSpin or 0) >= Config.Spin.freeCooldown
+			then per
+			else per - (state.freeUsed or 0)
+		lbl.Text = if leftFree > 1 then ("FREE SPIN! (x%d)"):format(leftFree) else "FREE SPIN!"
 		freeInfo.Text = if extra > 0 then ("+%d EXTRA SPINS"):format(extra) else ""
 		UiBits.setGloss(spinBtn, PAL.sun)
 	elseif kind == "extra" then
 		lbl.Text = "SPIN! (x" .. extra .. ")"
 		freeInfo.Text = "FREE IN " .. fmtTime(left)
 		UiBits.setGloss(spinBtn, PAL.sun)
+	elseif paidMode then
+		lbl.Text = "SPIN  R$ " .. Config.SuperSpin.robux
+		freeInfo.Text = "FREE IN " .. fmtTime(left)
+		UiBits.setGloss(spinBtn, PAL.violet)
 	else
 		lbl.Text = "NO SPINS"
 		freeInfo.Text = "FREE IN " .. fmtTime(left)

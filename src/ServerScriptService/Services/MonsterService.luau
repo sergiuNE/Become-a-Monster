@@ -218,8 +218,13 @@ local function applyMorph(player: Player, char: Model, name: string)
 		swapToAvatar(player, char, av, name)
 		return
 	elseif current and current ~= name then
-		-- van een avatar-monster naar iets anders: eerst je gewone avatar terug
+		-- van een avatar-monster naar iets anders: eerst je gewone avatar terug, op dezelfde plek
+		local cf = hrp.CFrame
 		player:LoadCharacter()
+		local newChar = player.Character
+		if newChar then
+			newChar:PivotTo(cf + Vector3.new(0, 2, 0))
+		end
 		return
 	end
 	clearMorph(char)
@@ -469,18 +474,31 @@ function MonsterService.refreshSword(char: Model)
 	-- greep in de vuist: onderkant van de arm (of zijkant van het lijf), lemmet omhoog en iets naar voren
 	local gripCF
 	if arm then
-		gripCF = arm.CFrame * CFrame.new(0, -arm.Size.Y * 0.38, -arm.Size.Z * 0.15)
+		-- richting van het lichaam, niet van de arm: sommige armmodellen liggen gedraaid (Ghosty),
+		-- dan stond het zwaard horizontaal. Positie: onderkant van de arm in de wereld.
+		-- lihfolk-ignore: findfirstchild-chain (root wordt op de volgende regel op nil gecontroleerd)
+		local root = char:FindFirstChild("HumanoidRootPart") :: BasePart?
+		local rot = if root then root.CFrame.Rotation else CFrame.identity
+		local cf = arm.CFrame
+		local halfY = 0.5
+			* (
+				math.abs(cf.RightVector.Y) * arm.Size.X
+				+ math.abs(cf.UpVector.Y) * arm.Size.Y
+				+ math.abs(cf.LookVector.Y) * arm.Size.Z
+			)
+		gripCF = CFrame.new(arm.Position - Vector3.new(0, halfY * 0.76, 0)) * rot * CFrame.new(0, 0, -0.15)
 	else
 		local b = hold :: BasePart
 		gripCF = b.CFrame * CFrame.new(b.Size.X * 0.5, 0, -b.Size.Z * 0.2)
 	end
-	-- zelfde greep als in de echte avatarhand (RightGrip), maar op de arm van het monster en op schaal
-	local hand = char:FindFirstChild("RightHand")
-	local grip = hand and hand:FindFirstChild("RightGrip") :: Motor6D?
-	local rel = if grip then grip.C0 * grip.C1:Inverse() else CFrame.Angles(math.rad(-90), 0, 0)
-	rel = (rel - rel.Position) + rel.Position * scale
+	-- zwaard rechtop in de vuist, lemmet iets naar voren (het lemmet ligt op +Z van de Handle).
+	-- Niet de RightGrip van de avatar: die gaat uit van een opgeheven arm, zonder die arm stak het
+	-- zwaard horizontaal naar voren (Ghosty).
+	local root = char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local rot = if root then root.CFrame.Rotation else gripCF.Rotation
 	local primary = m.PrimaryPart :: BasePart
-	m:PivotTo(gripCF * rel * primary.CFrame:ToObjectSpace(m:GetPivot()))
+	local target = CFrame.new(gripCF.Position) * rot * CFrame.Angles(math.rad(-110), 0, 0)
+	m:PivotTo(target * primary.CFrame:ToObjectSpace(m:GetPivot()))
 	for _, d in m:GetDescendants() do
 		if d:IsA("BasePart") then
 			local w = Instance.new("WeldConstraint")

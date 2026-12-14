@@ -37,6 +37,60 @@ function PowerController.init()
 		holding = false
 	end)
 
+	-- Sprinten: Shift ingedrukt = sneller lopen (Config.Sprint.mult). De server zet de gewone snelheid
+	-- (monsterkracht, pass); wij onthouden die en zetten hem terug bij loslaten.
+	local Config = require(game:GetService("ReplicatedStorage").Shared.Config)
+	local sprinting = false
+	local base = 16
+	local mine = 0 -- de snelheid die wij zelf zetten (om de server-waarde te herkennen)
+	local function humanoid(): Humanoid?
+		local c = player.Character
+		return c and c:FindFirstChildOfClass("Humanoid")
+	end
+	local function setSprint(on: boolean)
+		local hum = humanoid()
+		if not hum then
+			return
+		end
+		if on and not sprinting then
+			base = hum.WalkSpeed
+			mine = base * Config.Sprint.mult
+			hum.WalkSpeed = mine
+		elseif not on and sprinting then
+			hum.WalkSpeed = base
+		end
+		sprinting = on
+	end
+	UserInputService.InputBegan:Connect(function(input, processed)
+		if not processed and (input.KeyCode == Enum.KeyCode.LeftShift or input.KeyCode == Enum.KeyCode.RightShift) then
+			setSprint(true)
+		end
+	end)
+	UserInputService.InputEnded:Connect(function(input)
+		if input.KeyCode == Enum.KeyCode.LeftShift or input.KeyCode == Enum.KeyCode.RightShift then
+			setSprint(false)
+		end
+	end)
+	-- nieuwe snelheid van de server tijdens het sprinten (ander monster, krachtbol): meenemen
+	local function watch(char: Model)
+		sprinting = false
+		local hum = char:WaitForChild("Humanoid", 10) :: Humanoid?
+		if not hum then
+			return
+		end
+		hum:GetPropertyChangedSignal("WalkSpeed"):Connect(function()
+			if sprinting and math.abs(hum.WalkSpeed - mine) > 0.01 then
+				base = hum.WalkSpeed
+				mine = base * Config.Sprint.mult
+				hum.WalkSpeed = mine
+			end
+		end)
+	end
+	player.CharacterAdded:Connect(watch)
+	if player.Character then
+		task.spawn(watch, player.Character)
+	end
+
 	UserInputService.JumpRequest:Connect(function()
 		local char = player.Character
 		local hum = char and char:FindFirstChildOfClass("Humanoid")

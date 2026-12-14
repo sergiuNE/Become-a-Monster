@@ -93,6 +93,31 @@ if game:GetService("RunService"):IsStudio() then
 				DataService.sync(p)
 			end
 			return "new"
+		elseif cmd == "unlockall" then
+			-- Studio: alles vrij voor de eigenaar (alle monsters, eilanden, bazen, zwaarden, huis)
+			local d = DataService.get(p)
+			if not d then
+				return "geen data"
+			end
+			for name in Config.Monsters do
+				d.owned[name] = math.max(d.owned[name] or 0, 1)
+			end
+			d.bosses = d.bosses or {}
+			for _, z in Config.Zones do
+				d.zones[z.id] = true
+				p:SetAttribute("Zone_" .. z.id, true)
+				if z.boss then
+					d.bosses[z.boss] = true
+					p:SetAttribute("Boss_" .. z.boss, true)
+				end
+			end
+			for _, sw in Config.Swords do
+				d.swords[sw.id] = true
+			end
+			d.home = true
+			DataService.sync(p)
+			DataService.save(p)
+			return "unlocked"
 		elseif cmd == "buysword" then
 			return tostring((require(Services.SwordService).buy(p, (...) or "CandyCane")))
 		elseif cmd == "goal" then

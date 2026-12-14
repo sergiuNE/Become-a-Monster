@@ -486,7 +486,7 @@ local function defeat(c: Creature, attacker: Player)
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = "Tame"
 	prompt.ObjectText = c.kind
-	prompt.HoldDuration = 0.5
+	prompt.HoldDuration = 0 -- één keer drukken, niet vasthouden
 	prompt.MaxActivationDistance = 12
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = c.root

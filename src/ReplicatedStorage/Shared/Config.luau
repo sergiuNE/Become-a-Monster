@@ -535,6 +535,7 @@ Config.Playtime = {
 -- Draairad: gratis elke 4 uur. Prijs wordt meteen opgeslagen (weggaan tijdens draaien = niets kwijt).
 Config.Spin = {
 	freeCooldown = 4 * 3600,
+	freePerCycle = 2, -- zoveel gratis spins per periode; daarna is de knop een Lucky Spin (Robux)
 	segments = {
 		{ kind = "candy", amount = 100, weight = 26, label = "100", color = Color3.fromHex("FF2BD6") },
 		{ kind = "boost", seconds = 15 * 60, weight = 12, label = "2X 15M", color = Color3.fromHex("FFC800") },
@@ -1233,6 +1234,9 @@ Config.Badges = {
 	HomeSweetHome = 1400780427741580, -- eigen huis gekocht
 	SlimeKing = 611687548755052, -- de laatste baas (King Slime) verslagen
 }
+
+-- Sprinten: Shift ingedrukt houden (pc), loopsnelheid maal dit.
+Config.Sprint = { mult = 1.5 }
 
 -- AFK-zone: wie stilstaat in de cirkel krijgt snoep per minuut. Vast bedrag, dus later in de game klein.
 Config.Afk = {
