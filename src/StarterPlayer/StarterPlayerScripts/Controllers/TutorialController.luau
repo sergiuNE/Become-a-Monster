@@ -24,8 +24,9 @@ local TutorialController = {}
 local ARROW_IMG = "rbxassetid://133041450497410" -- pijl uit de Folk Stud-kit (wijst naar rechts)
 local YELLOW = Color3.fromRGB(255, 230, 0)
 local CANDY_GOAL = 10
-local PATH_COUNT = 14
-local PATH_STEP = 6 -- studs tussen pijlen
+-- minder en kleinere grondpijlen: met 14 grote pijlen voelde de kaart overvol (vriend-feedback)
+local PATH_COUNT = 8
+local PATH_STEP = 8 -- studs tussen pijlen
 
 local gui: ScreenGui
 local marker: BillboardGui
@@ -67,7 +68,7 @@ local function makePath()
 		p.CanQuery = false
 		p.CanTouch = false
 		p.Transparency = 1
-		p.Size = Vector3.new(5, 0.1, 5)
+		p.Size = Vector3.new(3.5, 0.1, 3.5)
 		local d = Instance.new("Decal")
 		d.Face = Enum.NormalId.Top
 		d.Texture = ARROW_IMG
