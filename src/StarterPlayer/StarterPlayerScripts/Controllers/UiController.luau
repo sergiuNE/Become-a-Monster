@@ -267,22 +267,38 @@ local function buildShop(pg: Instance)
 		local art = UiBits.sticker(card, Config.Icons.potion, 130, UDim2.fromOffset(159, 118), 6)
 		addMover(art, shop, "bob")
 		UiBits.label(card, pretty(z.id), 20, UDim2.fromOffset(159, 192), 8)
-		local unlocked = z.unlockPrice == 0
 		local btn = UiBits.gloss(
 			card,
 			"Go",
 			UDim2.fromOffset(159, 246),
 			250,
 			52,
-			if unlocked then PAL.mint else PAL.violet,
+			PAL.mint,
 			16,
-			if unlocked then fmt(z.potionPrice) .. "  BREW!" else "LOCKED",
+			"GO BREW!",
 			24,
-			if unlocked then Config.Icons.candy else nil,
+			Config.Icons.candy,
 			38
 		)
+		-- brouwen gebeurt bij de ketel van dat eiland: GO brengt je erheen (vriend-feedback)
+		local function have(): boolean
+			return z.id == "PumpkinTown" or player:GetAttribute("Zone_" .. z.id) == true
+		end
+		local function refreshBtn()
+			setBtn(
+				btn,
+				if have() then fmt(z.potionPrice) .. "  GO BREW!" else "LOCKED",
+				if have() then PAL.mint else PAL.violet,
+				have()
+			)
+		end
+		refreshBtn()
+		player:GetAttributeChangedSignal("Zone_" .. z.id):Connect(refreshBtn)
 		btn.Activated:Connect(function()
-			M.show(gui, false)
+			if have() then
+				Net.get("GoTo"):FireServer("cauldron", z.id)
+				M.show(gui, false)
+			end
 		end)
 		table.insert(cards, card)
 	end
@@ -423,6 +439,14 @@ local function buildShop(pg: Instance)
 	end
 	cascade(gui, cards)
 	showPage("Swords")
+	-- bij openen: de pagina die de knop vroeg (Shop = snoep, R$ Store = Passes), daarna weer Swords
+	gui:GetPropertyChangedSignal("Enabled"):Connect(function()
+		if gui.Enabled then
+			local want = player:GetAttribute("ShopPage") :: string?
+			showPage(if want and pages[want] then want else "Swords")
+			player:SetAttribute("ShopPage", nil)
+		end
+	end)
 end
 
 local function refreshShop()

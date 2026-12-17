@@ -199,11 +199,22 @@ function HudController.init()
 		end)
 		if m[4] == "Home" then
 			local lbl = b:FindFirstChild("Label", true) :: TextLabel?
-			player:GetAttributeChangedSignal("AtHome"):Connect(function()
-				if lbl then
-					lbl.Text = if player:GetAttribute("AtHome") then "Town" else "Home"
+			-- nog geen huis: de prijs staat op de knop (vriend-feedback: "wat kost een huis?")
+			local function homeLabel()
+				if not lbl then
+					return
 				end
-			end)
+				if player:GetAttribute("AtHome") then
+					lbl.Text = "Town"
+				elseif player:GetAttribute("HasHome") == false then
+					lbl.Text = "Home " .. math.floor(Config.Home.price / 1000) .. "K"
+				else
+					lbl.Text = "Home"
+				end
+			end
+			player:GetAttributeChangedSignal("AtHome"):Connect(homeLabel)
+			player:GetAttributeChangedSignal("HasHome"):Connect(homeLabel)
+			homeLabel()
 		end
 		if m[1] == "Gifts" then
 			-- toont de tijd tot het volgende playtime-cadeau (RewardsController zet GiftTimer)
@@ -261,6 +272,16 @@ function HudController.init()
 			PAL.sun,
 			function()
 				openScreen("FolkTop")
+			end,
+		},
+		{
+			-- Robux-winkel apart: "Shop" is de snoepwinkel (zwaarden, drankjes)
+			"R$",
+			Config.Icons.superSpin,
+			PAL.mint,
+			function()
+				player:SetAttribute("ShopPage", "Passes")
+				openScreen("FolkShop")
 			end,
 		},
 	}
@@ -496,9 +517,9 @@ function HudController.init()
 				square(b, UDim2.new(1, -186 - (#right - i) * 116, 0, 34), true)
 			end
 		end
-		-- op touch pakt BONK het zwaard; de Roblox-werkbalk is dan overbodig
+		-- het zwaard zit altijd in je hand en BONK zwaait: de Roblox-werkbalk is overal overbodig
 		pcall(function()
-			game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, not UIS.TouchEnabled)
+			game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false)
 		end)
 		bonkScale.Scale = if compact then 0.8 else 1
 		-- touch: BONK links naast de echte springknop van Roblox (gemeten), nooit eroverheen

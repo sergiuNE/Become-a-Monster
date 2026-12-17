@@ -178,7 +178,17 @@ function SwordService.give(player: Player)
 	end
 	local backpack = player:WaitForChild("Backpack", 10)
 	if backpack then
-		makeTool(id).Parent = backpack
+		local tool = makeTool(id)
+		tool.Parent = backpack
+		-- meteen in de hand: zo zie je nooit een zwaard dat je "niet vasthebt" (vriend-feedback)
+		task.spawn(function()
+			local char = player.Character or player.CharacterAdded:Wait()
+			local hum = char:WaitForChild("Humanoid", 10) :: Humanoid?
+			task.wait(0.3) -- laat de monster-morph eerst klaar zijn
+			if hum and tool.Parent == backpack then
+				hum:EquipTool(tool)
+			end
+		end)
 	end
 end
 

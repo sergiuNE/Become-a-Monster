@@ -736,7 +736,7 @@ Config.Creatures = {
 		area = { x = 0, z = -540, radius = 160, minY = 52 },
 	},
 	AncientGuardian = {
-		hp = 450,
+		hp = 300, -- was 450: duurde te lang met een Candy Cane (vriend-feedback)
 		candy = 4000,
 		power = "Smash",
 		tameable = false,
@@ -1235,6 +1235,10 @@ Config.Badges = {
 	SlimeKing = 611687548755052, -- de laatste baas (King Slime) verslagen
 }
 
+-- Baas-stamp: om de zoveel tijd een rode cirkel op de grond, dan een stamp die je wegduwt (geen schade).
+-- Zo gebeurt er meer bij een baas dan alleen slaan; wie op tijd wegspringt, blijft staan.
+Config.BossSlam = { every = 7, warn = 1.2, radius = 18, push = 70, up = 45, range = 60 }
+
 -- Sprinten: Shift ingedrukt houden (pc), loopsnelheid maal dit.
 Config.Sprint = { mult = 1.5 }
 
@@ -1374,23 +1378,30 @@ Config.Weather = {
 -- kind: stat | found | sword | boss (id = baas) | zone (id = eiland open). hint: waar de GO-pijlen heen wijzen.
 Config.Goals = {
 	{ text = "Grab 25 candy", kind = "stat", stat = "candy", need = 25, candy = 25, hint = "candy" },
-	{ text = "Bonk 3 creatures", kind = "stat", stat = "defeated", need = 3, candy = 40, hint = "creature" },
+	{
+		text = "Bonk 3 creatures with your sword",
+		kind = "stat",
+		stat = "defeated",
+		need = 3,
+		candy = 40,
+		hint = "creature",
+	},
 	{ text = "Brew a potion", kind = "stat", stat = "brewed", need = 1, candy = 50, hint = "cauldron" },
 	{ text = "Grab 200 candy", kind = "stat", stat = "candy", need = 200, candy = 100, hint = "candy" },
 	{ text = "Bonk 10 creatures", kind = "stat", stat = "defeated", need = 10, candy = 150, hint = "creature" },
-	{ text = "Find 3 monsters", kind = "found", need = 3, candy = 200, hint = "cauldron" },
+	{ text = "Brew potions: get 3 monsters", kind = "found", need = 3, candy = 200, hint = "cauldron" },
 	{ text = "Get the Candy Cane", kind = "sword", id = "CandyCane", need = 1, candy = 250, hint = "shop" },
 	{ text = "Defeat the Jungle King", kind = "boss", id = "JungleKing", candy = 400, hint = "boss" },
 	{ text = "Open Crystal Caves", kind = "zone", id = "CrystalCaves", candy = 300, hint = "gate" },
 	{ text = "Tame a pet", kind = "stat", stat = "tamed", need = 1, candy = 400, hint = "creature" },
-	{ text = "Find 6 monsters", kind = "found", need = 6, candy = 600, hint = "cauldron" },
+	{ text = "Brew potions: get 6 monsters", kind = "found", need = 6, candy = 600, hint = "cauldron" },
 	{ text = "Defeat the Ancient Guardian", kind = "boss", id = "AncientGuardian", candy = 1500, hint = "boss" },
 	{ text = "Open Sunny Dunes", kind = "zone", id = "SunnyDunes", candy = 1000, hint = "gate" },
 	{ text = "Get the Lollipop Blade", kind = "sword", id = "Lollipop", need = 1, candy = 1500, hint = "shop" },
 	{ text = "Bonk 75 creatures", kind = "stat", stat = "defeated", need = 75, candy = 2000, hint = "creature" },
 	{ text = "Defeat the Tyrant Rex", kind = "boss", id = "TyrantRex", candy = 5000, hint = "boss" },
 	{ text = "Open Frosty Peaks", kind = "zone", id = "FrostyPeaks", candy = 4000, hint = "gate" },
-	{ text = "Find 15 monsters", kind = "found", need = 15, candy = 8000, hint = "cauldron" },
+	{ text = "Brew potions: get 15 monsters", kind = "found", need = 15, candy = 8000, hint = "cauldron" },
 	{ text = "Defeat the Frost Mammoth", kind = "boss", id = "FrostMammoth", candy = 20000, hint = "boss" },
 	{ text = "Open Lava Land", kind = "zone", id = "LavaLand", candy = 15000, hint = "gate" },
 	{ text = "Get the Star Blade", kind = "sword", id = "StarBlade", need = 1, candy = 30000, hint = "shop" },

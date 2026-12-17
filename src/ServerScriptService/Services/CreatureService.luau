@@ -7,6 +7,7 @@ local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
 local ServerStorage = game:GetService("ServerStorage")
 
 local Aura = require(ReplicatedStorage.Shared.Aura)
@@ -693,6 +694,74 @@ function CreatureService.init()
 			elseif not near and not c.asleep then
 				c.asleep = true
 				c.root.Anchored = true
+			end
+		end
+	end)
+
+	-- Baas-stamp (Config.BossSlam): rode cirkel, even wachten, dan een duw voor wie erin staat.
+	local nextSlam: { [Model]: number } = {}
+	local slamRay = RaycastParams.new()
+	slamRay.FilterType = Enum.RaycastFilterType.Include
+	slamRay.FilterDescendantsInstances = { workspace.Terrain }
+	task.spawn(function()
+		local S = Config.BossSlam
+		while true do
+			task.wait(0.5)
+			local now = os.clock()
+			for model, c in creatures do
+				local def = Config.Creatures[c.kind]
+				if not (def and def.boss and c.state == "alive" and c.root) then
+					continue
+				end
+				local pos = c.root.Position
+				local near = false
+				for _, p in Players:GetPlayers() do
+					local hrp = p.Character and p.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+					if hrp and (hrp.Position - pos).Magnitude < S.range then
+						near = true
+					end
+				end
+				if not near then
+					nextSlam[model] = nil
+					continue
+				end
+				if not nextSlam[model] then
+					nextSlam[model] = now + S.every
+				elseif now >= nextSlam[model] then
+					nextSlam[model] = now + S.every
+					local hit = workspace:Raycast(pos, Vector3.new(0, -80, 0), slamRay)
+					local ground = if hit then hit.Position else pos - Vector3.new(0, 4, 0)
+					-- grote baas = grote cirkel (een T-Rex stampt verder dan een Jungle King)
+					local radius = math.clamp(((def :: any).size or 10) * 1.4, S.radius, 45)
+					local ring = Instance.new("Part")
+					ring.Name = "SlamWarning"
+					ring.Shape = Enum.PartType.Cylinder
+					ring.Anchored, ring.CanCollide, ring.CanQuery, ring.CanTouch = true, false, false, false
+					ring.Material = Enum.Material.Neon
+					ring.Color = Color3.fromRGB(255, 60, 60)
+					ring.Transparency = 0.45
+					ring.Size = Vector3.new(0.3, 4, 4)
+					ring.CFrame = CFrame.new(ground + Vector3.new(0, 0.3, 0)) * CFrame.Angles(0, 0, math.rad(90))
+					ring.Parent = workspace
+					TweenService:Create(
+						ring,
+						TweenInfo.new(S.warn, Enum.EasingStyle.Linear),
+						{ Size = Vector3.new(0.3, radius * 2, radius * 2) }
+					):Play()
+					task.delay(S.warn, function()
+						ring:Destroy()
+						if c.state ~= "alive" then
+							return
+						end
+						-- de client beweegt zijn eigen karakter: hij duwt zichzelf weg als hij in de cirkel staat
+						for _, p in Players:GetPlayers() do
+							local hrp = p.Character and p.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+							if hrp and (hrp.Position - ground).Magnitude < S.range then
+								Net.get("BossSlam"):FireClient(p, ground, radius)
+							end
+						end
+					end)
+				end
 			end
 		end
 	end)

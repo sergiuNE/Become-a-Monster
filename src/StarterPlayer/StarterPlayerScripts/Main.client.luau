@@ -21,6 +21,7 @@ for _, name in
 		"IslandsController",
 		"PowerHintController",
 		"StatusController",
+		"PromptController",
 	}
 do
 	task.spawn(function()

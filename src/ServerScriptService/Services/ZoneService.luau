@@ -162,7 +162,88 @@ function ZoneService.travel(player: Player, zoneId: unknown): boolean
 	return true
 end
 
+-- GO-knop van de doelbalk: snel naar de baas, de poort of de ketel van je doel (kort lopen i.p.v. heel ver).
+-- Alleen naar plekken op eilanden die je al hebt.
+local function groundNear(x: number, z: number, radius: number): CFrame?
+	for i = 0, 11 do
+		local a = i / 12 * math.pi * 2
+		local p = Vector3.new(x + math.cos(a) * radius, 0, z + math.sin(a) * radius)
+		local hit = workspace:Raycast(p + Vector3.new(0, 300, 0), Vector3.new(0, -400, 0), rayParams)
+		if hit and hit.Material ~= Enum.Material.Water then
+			return CFrame.lookAt(hit.Position + Vector3.new(0, 4, 0), Vector3.new(x, hit.Position.Y + 4, z))
+		end
+	end
+	return nil
+end
+
+function ZoneService.goTo(player: Player, kind: unknown, id: unknown)
+	local d = DataService.get(player)
+	local char = player.Character
+	if not d or not (char and char.PrimaryPart) or typeof(kind) ~= "string" then
+		return
+	end
+	if os.clock() - (lastTravel[player] or 0) < Config.Travel.cooldown then
+		return
+	end
+	local cf: CFrame? = nil
+	if kind == "boss" and typeof(id) == "string" then
+		-- de baas staat op het eiland waarvan hij de poortbaas is
+		for _, z in Config.Zones do
+			if z.boss == id and (z.id == "PumpkinTown" or d.zones[z.id]) then
+				local def = Config.Creatures[id]
+				local area = def and (def :: any).area
+				if area then
+					cf = groundNear(area.x, area.z, area.radius + 10)
+				end
+			end
+		end
+	elseif kind == "gate" and typeof(id) == "string" then
+		for _, g in CollectionService:GetTagged("ZoneGate") do
+			if g:GetAttribute("Zone") == id and g:IsA("BasePart") then
+				-- voor de poort, aan de kant van het vorige eiland (richting het midden van de map)
+				local back = Vector3.new(-g.Position.X, 0, -g.Position.Z)
+				back = if back.Magnitude > 0 then back.Unit else Vector3.zAxis
+				local p = g.Position + back * 14
+				cf = groundNear(p.X, p.Z, 0.1)
+			end
+		end
+	elseif kind == "cauldron" and typeof(id) == "string" and (id == "PumpkinTown" or d.zones[id]) then
+		-- een bepaald eiland (Potions-pagina in de shop)
+		cf = if id == "PumpkinTown" then nil else arrival(id)
+		if not cf then
+			-- Pumpkin Town: de grote groene ketel in de Potion Lab
+			local map = workspace:FindFirstChild("PumpkinTown")
+			local props = map and map:FindFirstChild("Props")
+			local c = props and props:FindFirstChild("BigGreenCauldron")
+			if c and c:IsA("BasePart") then
+				cf = groundNear(c.Position.X, c.Position.Z, 12)
+			end
+		end
+		cf = cf or arrival("PumpkinTown")
+	elseif kind == "cauldron" then
+		local hrp = char.PrimaryPart :: BasePart
+		local best, bestD = nil, math.huge
+		for _, c in CollectionService:GetTagged("ZoneCauldron") do
+			local zid = c:GetAttribute("Zone") :: string?
+			if c:IsA("BasePart") and zid and (zid == "PumpkinTown" or d.zones[zid]) then
+				local dist = (c.Position - hrp.Position).Magnitude
+				if dist < bestD then
+					best, bestD = zid, dist
+				end
+			end
+		end
+		cf = arrival(best or "PumpkinTown")
+	end
+	if not cf then
+		return
+	end
+	lastTravel[player] = os.clock()
+	pcall(player.RequestStreamAroundAsync, player, cf.Position, 5)
+	char:PivotTo(cf)
+end
+
 function ZoneService.init()
+	Net.get("GoTo").OnServerEvent:Connect(ZoneService.goTo)
 	Net.get("Travel").OnServerEvent:Connect(function(player, zoneId)
 		ZoneService.travel(player, zoneId)
 	end)

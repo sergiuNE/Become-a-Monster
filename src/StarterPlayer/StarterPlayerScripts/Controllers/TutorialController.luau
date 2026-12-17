@@ -271,10 +271,12 @@ function TutorialController.init()
 		player:SetAttribute("TutorialStep", n)
 		if not n then
 			player:SetAttribute("TutorialText", nil)
+			player:SetAttribute("TutorialWhy", nil)
 		end
 	end
 	-- korte opdracht in de doel-tracker van de HUD (GoalController): 2-3 woorden, icoon, teller
-	local function say(text: string, icon: string, have: number?, need: number?)
+	local function say(text: string, icon: string, have: number?, need: number?, why: string?)
+		player:SetAttribute("TutorialWhy", why)
 		player:SetAttribute("TutorialText", text)
 		player:SetAttribute("TutorialIcon", icon)
 		player:SetAttribute("TutorialHave", have or 0)
@@ -437,7 +439,13 @@ function TutorialController.init()
 				if done or not stall or os.clock() > tipUntil or (stall.Position - hrp.Position).Magnitude < 14 then
 					tip = nil
 				else
-					say("UPGRADE SWORD!", Config.SwordModels.icon.WoodenSword)
+					say(
+						"UPGRADE YOUR SWORD!",
+						Config.SwordModels.icon.WoodenSword,
+						nil,
+						nil,
+						"Hit harder, beat bosses faster"
+					)
 					pointAtUi(nil)
 					pointAt(stall)
 					return
@@ -446,7 +454,7 @@ function TutorialController.init()
 				if player:GetAttribute("AtHome") or player:GetAttribute("HasHome") or os.clock() > tipUntil then
 					tip = nil
 				else
-					say("HOME", Config.Icons.home)
+					say("BUY YOUR HOME!", Config.Icons.home, nil, nil, Config.Home.price .. " candy: your own farm")
 					pointAt(nil)
 					pointAtUi(homeTile())
 					return
@@ -454,6 +462,7 @@ function TutorialController.init()
 			end
 			if player:GetAttribute("TutorialText") then
 				player:SetAttribute("TutorialText", nil)
+				player:SetAttribute("TutorialWhy", nil)
 			end
 		end
 		if not step or not hrp then
@@ -468,10 +477,10 @@ function TutorialController.init()
 				setStep(2)
 				return
 			end
-			say("GRAB CANDY!", Config.Icons.candy, math.max(candy - candyStart, 0), CANDY_GOAL)
+			say("GRAB CANDY!", Config.Icons.candy, math.max(candy - candyStart, 0), CANDY_GOAL, "Candy buys potions")
 			pointAt(nearestTagged("Candy", hrp.Position))
 		elseif step == 2 then
-			say("BONK A CREATURE!", Config.SwordModels.icon.WoodenSword)
+			say("BONK A CREATURE!", Config.SwordModels.icon.WoodenSword, nil, nil, "Hit it with your sword for candy")
 			local target = nearestTagged("Creature", hrp.Position, function(m)
 				local def = Config.Creatures[m.Name]
 				return def ~= nil and not def.boss and not m:GetAttribute("Dizzy")
@@ -486,7 +495,7 @@ function TutorialController.init()
 			end
 		elseif step == 3 then
 			-- krachtbol: zo steel je de kracht van het wezen. Geen bol meer in de buurt = verder.
-			say("GRAB THE ORB: STEAL A POWER!", Config.Icons.potion)
+			say("GRAB THE ORB!", Config.Icons.potion, nil, nil, "Steal its power for 30 seconds")
 			local orb = nearestTagged("PowerOrb", hrp.Position)
 			if not orb or (orb.Position - hrp.Position).Magnitude > 80 or os.clock() - stepStart > 12 then
 				setStep(4)
@@ -496,14 +505,14 @@ function TutorialController.init()
 		elseif step == 4 then
 			local price = Config.Zones[1].potionPrice
 			if candy >= price then
-				say("BREW: BECOME A MONSTER!", Config.Icons.potion)
+				say("BREW A POTION!", Config.Icons.potion, nil, nil, "Become a monster with a power")
 			else
-				say("GET CANDY FOR A POTION", Config.Icons.candy, candy, price)
+				say("GET CANDY FOR A POTION", Config.Icons.candy, candy, price, "A potion costs " .. price .. " candy")
 			end
 			pointAt(if candy >= price then cauldron() else nearestTagged("Candy", hrp.Position))
 		elseif step == 5 then
 			-- temmen: een Jelly of Pumpkin Pup bonken, dan "Tame" drukken terwijl hij duizelig is
-			say("BONK + TAME A PET!", Config.Icons.pets)
+			say("TAME A PET!", Config.Icons.pets, nil, nil, "Bonk a Jelly or Pup, then tap Tame")
 			local dizzy = nearestTagged("Creature", hrp.Position, function(m)
 				return m:GetAttribute("Dizzy") == true
 			end)
@@ -517,7 +526,7 @@ function TutorialController.init()
 				setStep(6) -- niet blijven hangen als het niet lukt
 			end
 		elseif step == 6 then
-			say("OPEN THE SHOP!", Config.Icons.shop)
+			say("OPEN THE SHOP!", Config.Icons.shop, nil, nil, "A free starter gift is waiting")
 			pointAt(nil)
 			local shop = player.PlayerGui:FindFirstChild("FolkShop") :: ScreenGui?
 			if shop and shop.Enabled then
@@ -528,7 +537,7 @@ function TutorialController.init()
 			end
 		elseif step == 7 then
 			-- het monsterboek: hier zie je al je monsters (en kies je er een)
-			say("MONSTERS", Config.Icons.book)
+			say("SEE YOUR MONSTERS", Config.Icons.book, nil, nil, "Pick which monster you are")
 			pointAt(nil)
 			local shop = player.PlayerGui:FindFirstChild("FolkShop") :: ScreenGui?
 			local book = player.PlayerGui:FindFirstChild("FolkIndex") :: ScreenGui?
@@ -539,7 +548,7 @@ function TutorialController.init()
 			end
 		elseif step == 8 then
 			-- gratis draaien aan het rad
-			say("SPIN!", Config.Icons.spin)
+			say("SPIN THE WHEEL!", Config.Icons.spin, nil, nil, "One free spin every day")
 			pointAt(nil)
 			local book = player.PlayerGui:FindFirstChild("FolkIndex") :: ScreenGui?
 			local spin = player.PlayerGui:FindFirstChild("FolkSpin") :: ScreenGui?

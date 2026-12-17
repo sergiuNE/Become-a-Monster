@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Net = require(ReplicatedStorage.Shared.Net)
 local UiBits = require(ReplicatedStorage.Shared.UiBits)
 
 local player = Players.LocalPlayer
@@ -70,6 +71,22 @@ function GoalController.init()
 	reward.AnchorPoint = Vector2.new(1, 0.5)
 	local rewardIcon = UiBits.sticker(holder, Config.Icons.candy, 40, UDim2.fromOffset(W - 30, H / 2), 6)
 	rewardIcon.Name = "RewardIcon"
+	-- waarom: één kort zinnetje onder de balk (tutorial: wat het je oplevert)
+	local why = UiBits.label(holder, "", 20, UDim2.new(0.5, 0, 1, 14), 6, hex("FFE14A"))
+	why.Name = "Why"
+	-- GO: snel naar de baas / poort / ketel van dit doel (geen lange wandeling)
+	local go = UiBits.gloss(holder, "Go", UDim2.new(1, 48, 0.5, 0), 84, 56, UiBits.PAL.lime, 18, "GO!", 26)
+	go.Visible = false
+	go.Activated:Connect(function()
+		local i = player:GetAttribute("GoalIndex") :: number?
+		local goal = i and Config.Goals[i]
+		if goal then
+			Net.get("GoTo"):FireServer(goal.hint, goal.id)
+			player:SetAttribute("GoalHintId", goal.id)
+			player:SetAttribute("GoalHint", goal.hint)
+			player:SetAttribute("GoalHintUntil", os.clock() + 20)
+		end
+	end)
 	-- "tik hier": een gele pijl die naar de tracker wijst (geen tekst, ook voor kinderen die nog niet lezen)
 	local tap = UiBits.new("ImageLabel", {
 		Name = "TapHint",
@@ -125,15 +142,20 @@ function GoalController.init()
 		end
 		holder.Visible = true
 		tap.Visible = tapWindow and not tText
-		-- tutorial: geen woorden, alleen icoon (+ teller als er iets te tellen is)
+		-- tutorial: korte opdracht in woorden + waarom eronder (vriend-feedback: alleen pijlen was onduidelijk)
 		local tut = tText ~= nil
 		local counted = need > 1
-		title.Visible = not tut
+		title.Visible = true
 		track.Visible = not tut or counted
-		holder.Size = UDim2.fromOffset(if tut then (if counted then 300 else 96) else W, H)
-		icon.Position = UDim2.fromOffset(if tut and not counted then 48 else 34, H / 2)
-		track.Position = UDim2.fromOffset(72, if tut then H / 2 - 12 else 38)
-		track.Size = UDim2.fromOffset(if tut then 210 else 270, if tut then 24 else 20)
+		holder.Size = UDim2.fromOffset(W, H)
+		icon.Position = UDim2.fromOffset(34, H / 2)
+		title.Position = UDim2.fromOffset(72, if tut and not counted then H / 2 else 20)
+		track.Position = UDim2.fromOffset(72, 38)
+		track.Size = UDim2.fromOffset(270, 20)
+		why.Text = if tut then ((player:GetAttribute("TutorialWhy") :: string?) or "") else ""
+		local gi = player:GetAttribute("GoalIndex") :: number?
+		local g = gi and Config.Goals[gi]
+		go.Visible = not tut and g ~= nil and (g.hint == "boss" or g.hint == "gate" or g.hint == "cauldron")
 		title.Text = text
 		count.Text = if need > 1 then (have .. "/" .. need) else ""
 		reward.Text = rw
@@ -153,7 +175,7 @@ function GoalController.init()
 		end
 	end
 
-	for _, a in { "TutorialText", "TutorialHave", "TutorialNeed", "GoalIndex", "GoalHave", "GoalNeed" } do
+	for _, a in { "TutorialText", "TutorialWhy", "TutorialHave", "TutorialNeed", "GoalIndex", "GoalHave", "GoalNeed" } do
 		player:GetAttributeChangedSignal(a):Connect(refresh)
 	end
 	refresh()

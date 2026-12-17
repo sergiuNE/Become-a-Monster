@@ -243,6 +243,39 @@ function StatusController.init()
 		pop(afk)
 	end)
 
+	-- baas-stamp: sta ik in de cirkel? dan word ik weggeduwd en schudt de camera even
+	Net.get("BossSlam").OnClientEvent:Connect(function(ground: Vector3, radius: number?)
+		local S = Config.BossSlam
+		local char = player.Character
+		local hrp = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if not hrp then
+			return
+		end
+		local off = hrp.Position - ground
+		local flat = Vector3.new(off.X, 0, off.Z)
+		if flat.Magnitude < (radius or S.radius) and off.Y < 35 then -- ook wie op of tegen de baas staat
+			local dir = if flat.Magnitude > 0.1 then flat.Unit else Vector3.xAxis
+			-- eerst in de lucht, anders remt een staande Humanoid de duw meteen af
+			local hum = char:FindFirstChildOfClass("Humanoid")
+			if hum then
+				hum:ChangeState(Enum.HumanoidStateType.Jumping)
+			end
+			hrp.AssemblyLinearVelocity = dir * S.push + Vector3.new(0, S.up, 0)
+		end
+		local cam = workspace.CurrentCamera
+		local t0 = os.clock()
+		local conn
+		conn = RunService.RenderStepped:Connect(function()
+			local t = os.clock() - t0
+			if t > 0.35 then
+				conn:Disconnect()
+				return
+			end
+			local k = (1 - t / 0.35) * 0.6
+			cam.CFrame *= CFrame.new((math.random() - 0.5) * k, (math.random() - 0.5) * k, 0)
+		end)
+	end)
+
 	-- tellers: elke frame bijwerken is goedkoop (twee labels)
 	RunService.RenderStepped:Connect(function()
 		local now = workspace:GetServerTimeNow()

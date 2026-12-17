@@ -43,6 +43,8 @@ local NAMES = {
 	"FarmName", -- C->S (kind, name) name tag voor een farmdier; server filtert en laat betalen
 	"FarmState", -- S->C ({ levels }) niveaus van de Farm Shop-upgrades
 	"Travel", -- C->S (zoneId) snel reizen naar een eiland dat je hebt (server checkt)
+	"BossSlam", -- S->C (groundPos) baas stampt: sta je in de cirkel, dan duw je jezelf weg
+	"GoTo", -- C->S (kind, id) GO-knop van de doelbalk: naar baas/poort/ketel (server checkt eilanden)
 	"BuyZone", -- C->S (zoneId, go) eiland openen met snoep (server checkt alles); go = meteen erheen
 }
 
