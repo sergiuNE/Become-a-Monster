@@ -364,21 +364,10 @@ local function zoneUnlocked(zoneId: string)
 			task.wait(0.5)
 		end
 	end)
-	local later = UiBits.new("TextButton", {
-		Name = "Later",
-		Text = "later",
-		FontFace = UiBits.FONT,
-		TextSize = 26,
-		TextColor3 = WHITE,
-		BackgroundTransparency = 1,
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromOffset(640, 584),
-		Size = UDim2.fromOffset(160, 40),
-		ZIndex = 30,
-	}, stage)
-	UiBits.new("UIStroke", { Thickness = 3, Color = hex("1A1226") }, later)
+	local later = UiBits.gloss(stage, "Later", UDim2.fromOffset(640, 610), 200, 56, PAL.sky, 20, "LATER", 28)
 	go.Activated:Connect(function()
-		player:SetAttribute("GuideZone", zoneId)
+		-- meteen naar het nieuwe eiland (de server checkt of je het hebt)
+		Net.get("Travel"):FireServer(zoneId)
 		clear(dim)
 	end)
 	later.Activated:Connect(function()

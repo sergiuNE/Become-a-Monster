@@ -508,11 +508,11 @@ Config.Daily = {
 	days = {
 		{ candy = 100 },
 		{ candy = 200 },
-		{ candy = 300, spins = 1 },
+		{ candy = 600 },
 		{ candy = 500 },
 		{ candy = 800, boost = 15 * 60 },
-		{ candy = 1200, spins = 2 },
-		{ candy = 2500, spins = 3, boost = 30 * 60 },
+		{ candy = 1800 },
+		{ candy = 3500, boost = 30 * 60 },
 	},
 }
 
@@ -522,25 +522,26 @@ Config.Playtime = {
 	gifts = {
 		{ minutes = 1, candy = 50 },
 		{ minutes = 3, candy = 150 },
-		{ minutes = 5, spins = 1 },
+		{ minutes = 5, candy = 250 },
 		{ minutes = 8, candy = 400 },
 		{ minutes = 12, boost = 10 * 60 },
 		{ minutes = 18, candy = 1000 },
-		{ minutes = 25, spins = 2 },
+		{ minutes = 25, candy = 1500 },
 		{ minutes = 40, candy = 2500 },
-		{ minutes = 60, candy = 6000, spins = 2, boost = 30 * 60 }, -- groot eindcadeau
+		{ minutes = 60, candy = 8000, boost = 30 * 60 }, -- groot eindcadeau
 	},
 }
 
--- Draairad: gratis elke 4 uur. Prijs wordt meteen opgeslagen (weggaan tijdens draaien = niets kwijt).
+-- Draairad: 1 gratis spin per 24 uur, extra spins zijn een Lucky Spin (Robux). Geen gespaarde spins meer.
+-- Prijs wordt meteen opgeslagen (weggaan tijdens draaien = niets kwijt).
 Config.Spin = {
-	freeCooldown = 4 * 3600,
-	freePerCycle = 2, -- zoveel gratis spins per periode; daarna is de knop een Lucky Spin (Robux)
+	freeCooldown = 24 * 3600,
+	freePerCycle = 1, -- gratis spins per periode; daarna is de knop een Lucky Spin (Robux)
 	segments = {
 		{ kind = "candy", amount = 100, weight = 26, label = "100", color = Color3.fromHex("FF2BD6") },
 		{ kind = "boost", seconds = 15 * 60, weight = 12, label = "2X 15M", color = Color3.fromHex("FFC800") },
 		{ kind = "candy", amount = 250, weight = 20, label = "250", color = Color3.fromHex("2FD0FF") },
-		{ kind = "spins", amount = 1, weight = 8, label = "+1 SPIN", color = Color3.fromHex("A8FF00") },
+		{ kind = "candy", amount = 1000, weight = 8, label = "1K", color = Color3.fromHex("A8FF00") },
 		{ kind = "candy", amount = 600, weight = 12, label = "600", color = Color3.fromHex("CC00FF") },
 		{ kind = "candy", amount = 50, weight = 14, label = "50", color = Color3.fromHex("FF8A00") },
 		{ kind = "candy", amount = 2000, weight = 4, label = "2K", color = Color3.fromHex("FF2A1A") },
@@ -556,7 +557,7 @@ Config.SuperSpin = {
 	segments = {
 		{ kind = "candy", amount = 10000, weight = 28, label = "10K", color = Color3.fromHex("FF2BD6") },
 		{ kind = "boost", seconds = 3 * 3600, weight = 18, label = "2X 3H", color = Color3.fromHex("FFC800") },
-		{ kind = "spins", amount = 5, weight = 14, label = "+5 SPINS", color = Color3.fromHex("2FD0FF") },
+		{ kind = "candy", amount = 25000, weight = 14, label = "25K", color = Color3.fromHex("2FD0FF") },
 		{ kind = "sword", id = "FrostFang", weight = 12, label = "FROST FANG", color = Color3.fromHex("9FE8FF") },
 		{ kind = "monster", rarity = "Legendary", weight = 12, label = "LEGEND", color = Color3.fromHex("FFB000") },
 		{ kind = "sword", id = "LavaEdge", weight = 8, label = "LAVA EDGE", color = Color3.fromHex("FF6A00") },
@@ -567,8 +568,8 @@ Config.SuperSpin = {
 
 Config.Codes = {
 	RELEASE = { candy = 500, note = "Welcome!" },
-	MONSTER = { candy = 250, spins = 1 },
-	SOLENE = { candy = 1000, spins = 2, note = "Thanks for playing!" },
+	MONSTER = { candy = 500 },
+	SOLENE = { candy = 2000, note = "Thanks for playing!" },
 }
 
 Config.Invite = { max = 10, candy = 1000, boostSeconds = 15 * 60 }
@@ -590,8 +591,7 @@ Config.Quests = {
 		desc = "At the green cauldron",
 		stat = "brewed",
 		need = 2,
-		candy = 250,
-		spins = 1,
+		candy = 500,
 	},
 	{
 		id = "tame",
@@ -601,7 +601,7 @@ Config.Quests = {
 		need = 1,
 		candy = 300,
 	},
-	{ id = "spin", title = "Spin the Wheel", desc = "Free every 4 hours", stat = "spins", need = 1, candy = 100 },
+	{ id = "spin", title = "Spin the Wheel", desc = "Free every day", stat = "spins", need = 1, candy = 100 },
 }
 
 Config.Boost = { candyMult = 2 } -- 2x snoep tijdens een boost
@@ -1245,7 +1245,7 @@ Config.Afk = {
 }
 
 -- Starter Pack na de tutorial (TikTok-tip: een flinke beloning in de eerste 5 minuten). Eenmalig.
-Config.Starter = { candy = 300, spins = 2, boostSeconds = 10 * 60 }
+Config.Starter = { candy = 500, boostSeconds = 10 * 60 }
 
 -- Huisdier: loopt achter je over de grond.
 Config.Pet = {

@@ -110,7 +110,7 @@ local function addPrompt(parent: Instance, zoneId: string)
 	p.Name = "BrewPrompt"
 	p.ActionText = "Brew potion"
 	p.ObjectText = ("%d Candy"):format(z.potionPrice)
-	p.HoldDuration = 0.35
+	p.HoldDuration = 0 -- één keer drukken
 	p.MaxActivationDistance = 16
 	p.RequiresLineOfSight = false
 	p.Parent = parent

@@ -428,7 +428,8 @@ function PowerHintController.init()
 	-- bij het inloggen: je huidige kracht één keer tonen (na het laadscherm)
 	task.delay(10, function()
 		local p = player:GetAttribute("Power") :: string?
-		if p then
+		-- tijdens de tutorial niet: dan staat er al genoeg op het scherm
+		if p and not player:GetAttribute("TutorialStep") then
 			showCard(p)
 		end
 	end)

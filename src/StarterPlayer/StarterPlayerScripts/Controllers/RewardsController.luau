@@ -56,40 +56,107 @@ local function toast(text: string, kind: string?)
 	end)
 end
 
-local function burst(info: any)
+-- Beloningskaart: donkere kaart midden-boven met het juiste icoon (snoep, boost, zwaard, monster),
+-- titel en regels erin. Schaalt mee met het scherm, staat boven open menu's, één tegelijk.
+local burstQueue: { any } = {}
+local bursting = false
+
+local function iconFor(info: any): string
+	if info.icon then
+		return info.icon
+	end
+	local text = string.lower(table.concat(info.items or {}, " "))
+	for _, sw in Config.Swords do
+		if string.find(text, string.lower(sw.name), 1, true) then
+			return Config.SwordModels.icon[sw.id] or Config.Icons.shop
+		end
+	end
+	for name in Config.Monsters do
+		if Config.Icons.portraits[name] and string.find(text, string.lower(name), 1, true) then
+			return Config.Icons.portraits[name]
+		end
+	end
+	if string.find(text, "2x", 1, true) or string.find(text, "boost", 1, true) then
+		return Config.Icons.potion
+	elseif string.find(text, "candy", 1, true) then
+		return Config.Icons.candyPile
+	end
+	return Config.Icons.chest
+end
+
+local function showBurst(info: any)
+	bursting = true
 	local holder = Instance.new("Frame")
 	holder.BackgroundTransparency = 1
 	holder.AnchorPoint = Vector2.new(0.5, 0.5)
-	holder.Position = UDim2.fromScale(0.5, 0.42)
-	holder.Size = UDim2.fromOffset(420, 300)
+	holder.Position = UDim2.fromScale(0.5, 0.4)
+	holder.Size = UDim2.fromOffset(460, 150)
 	holder.ZIndex = 30
 	holder.Parent = overlay
+	-- zelfde schaal als de HUD: op gsm kleiner
+	local fit = Instance.new("UIScale")
+	fit.Scale = math.clamp(overlay.AbsoluteSize.Y / 1000, 0.55, 1)
+	fit.Parent = holder
+	local pop = Instance.new("Frame")
+	pop.Name = "Pop"
+	pop.BackgroundTransparency = 1
+	pop.Size = UDim2.fromScale(1, 1)
+	pop.ZIndex = 30
+	pop.Parent = holder
 	local sc = Instance.new("UIScale")
-	sc.Scale = 0.2
-	sc.Parent = holder
+	sc.Scale = 0.3
+	sc.Parent = pop
+	local card = UiBits.dark(pop, "Card", UDim2.fromOffset(0, 0), UDim2.fromScale(1, 1), 31, 0.08)
+	UiBits.corner(card, 26)
+	local grad = Instance.new("UIGradient")
+	grad.Rotation = 90
+	grad.Color = ColorSequence.new(hex("4B2A8C"), hex("231445"))
+	grad.Parent = card
+	card.BackgroundColor3 = Color3.new(1, 1, 1)
+	card.BackgroundTransparency = 0
 	local rays = Instance.new("ImageLabel")
 	rays.BackgroundTransparency = 1
 	rays.Image = M.ART.rays
 	rays.ImageColor3 = hex("FFE600")
-	rays.ImageTransparency = 0.2
+	rays.ImageTransparency = 0.45
 	rays.AnchorPoint = Vector2.new(0.5, 0.5)
-	rays.Position = UDim2.fromOffset(210, 120)
-	rays.Size = UDim2.fromOffset(420, 420)
-	rays.ZIndex = 30
-	rays.Parent = holder
-	UiBits.sticker(holder, Config.Icons.gift, 150, UDim2.fromOffset(210, 115), 31)
-	UiBits.label(holder, info.title or "REWARD!", 54, UDim2.fromOffset(210, -10), 33, hex("FFE600"))
+	rays.Position = UDim2.fromOffset(80, 75)
+	rays.Size = UDim2.fromOffset(230, 230)
+	rays.ZIndex = 31
+	rays.Parent = pop
+	UiBits.sticker(pop, iconFor(info), 112, UDim2.fromOffset(80, 75), 33)
+	local title = UiBits.label(pop, info.title or "REWARD!", 40, UDim2.fromOffset(160, 44), 34, hex("FFE600"))
+	title.AnchorPoint = Vector2.new(0, 0.5)
 	for i, line in info.items or {} do
-		UiBits.label(holder, line, 30, UDim2.fromOffset(210, 210 + (i - 1) * 38), 33, Color3.new(1, 1, 1))
+		if i > 2 then
+			break
+		end
+		local l = UiBits.label(pop, line, 28, UDim2.fromOffset(160, 86 + (i - 1) * 34), 34, Color3.new(1, 1, 1))
+		l.AnchorPoint = Vector2.new(0, 0.5)
 	end
-	TweenService:Create(sc, TweenInfo.new(0.45, Enum.EasingStyle.Back), { Scale = 1 }):Play()
-	TweenService:Create(rays, TweenInfo.new(3, Enum.EasingStyle.Linear), { Rotation = 120 }):Play()
-	task.delay(2.6, function()
-		TweenService:Create(sc, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.In), { Scale = 0 })
+	TweenService:Create(sc, TweenInfo.new(0.35, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+	TweenService:Create(rays, TweenInfo.new(2.4, Enum.EasingStyle.Linear), { Rotation = 90 }):Play()
+	task.delay(2.2, function()
+		TweenService:Create(sc, TweenInfo.new(0.2, Enum.EasingStyle.Back, Enum.EasingDirection.In), { Scale = 0 })
 			:Play()
-		task.wait(0.3)
+		task.wait(0.22)
 		holder:Destroy()
+		bursting = false
+		local nextInfo = table.remove(burstQueue, 1)
+		if nextInfo then
+			showBurst(nextInfo)
+		end
 	end)
+end
+
+local function burst(info: any)
+	if bursting then
+		if #burstQueue < 4 then
+			table.insert(burstQueue, info)
+		end
+		return
+	end
+	showBurst(info)
 end
 
 -- ---------- daily (mockup v2/daily.webp) ----------
@@ -430,13 +497,13 @@ local function refreshSpin()
 	end
 	local kind, left = Rewards.spinSource(
 		state.lastFreeSpin or 0,
-		state.extraSpins or 0,
+		0, -- geen gespaarde spins meer
 		now(),
 		Config.Spin.freeCooldown,
 		state.freeUsed or 0,
 		Config.Spin.freePerCycle
 	)
-	local extra = state.extraSpins or 0
+	local extra = 0
 	local lbl = spinBtn:FindFirstChild("Label") :: TextLabel
 	-- gratis spins op: de grote knop wordt de Lucky Spin (Robux), behalve waar betaald geluk niet mag
 	paidMode = kind == "none" and player:GetAttribute("PaidSpinsBlocked") ~= true
@@ -462,7 +529,8 @@ local function refreshSpin()
 		UiBits.setGloss(spinBtn, PAL.sky)
 	end
 	local blocked = player:GetAttribute("PaidSpinsBlocked") == true
-	superBtn.Visible = not blocked
+	-- geen gratis spin meer: de grote knop koopt al een Lucky Spin, dus geen tweede knop ernaast
+	superBtn.Visible = not blocked and not paidMode
 	player:SetAttribute("SpinReady", kind ~= "none")
 end
 

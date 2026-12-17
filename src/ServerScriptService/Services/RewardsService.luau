@@ -1,6 +1,6 @@
 --!strict
 -- Beloningen, overgenomen van Prison Overdrive (Rewards/Roulette/Code/Invite/Progression) en omgezet naar snoep:
---   daily (7 dagen, streak), draairad (gratis elke 4 uur + extra spins), codes, dagelijkse quests,
+--   daily (7 dagen, streak), draairad (1 gratis per dag, daarna Lucky Spin), codes, dagelijkse quests,
 --   invite-beloning, en 2x-snoep-boost (attribuut BoostMult, gebruikt door Candy/CreatureService).
 -- Alles wordt op de server gecontroleerd en meteen in de data gezet: wie weggaat tijdens het draaien
 -- van het rad of vlak na een beloning, verliest niets (TikTok-tip "leave at the worst moment").
@@ -146,14 +146,9 @@ local function spin(player: Player)
 	if not d then
 		return
 	end
-	local kind, left = Rewards.spinSource(
-		d.lastFreeSpin,
-		d.extraSpins,
-		os.time(),
-		Config.Spin.freeCooldown,
-		d.freeUsed,
-		Config.Spin.freePerCycle
-	)
+	-- gespaarde spins tellen niet meer: 1 gratis per periode, daarna Lucky Spin (Robux)
+	local kind, left =
+		Rewards.spinSource(d.lastFreeSpin, 0, os.time(), Config.Spin.freeCooldown, d.freeUsed, Config.Spin.freePerCycle)
 	if kind == "none" then
 		last[player].spin = 0
 		return notify(player, "No free spins left. Free spins in " .. fmtTime(left), "warn")

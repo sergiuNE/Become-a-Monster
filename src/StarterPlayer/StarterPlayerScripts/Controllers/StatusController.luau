@@ -128,7 +128,7 @@ function StatusController.init()
 	local strip = new("Frame", {
 		Name = "Powers",
 		BackgroundTransparency = 1,
-		Position = UDim2.fromOffset(330, 140),
+		Position = UDim2.fromOffset(330, 172),
 		Size = UDim2.fromOffset(700, 84),
 	}, root)
 	local list = new("UIListLayout", {
@@ -143,13 +143,18 @@ function StatusController.init()
 	local function place()
 		local compact = root.Size.Y.Offset < 760
 		if compact then
-			strip.Position = UDim2.fromOffset(70, 420)
+			-- naast de Islands-knop (rechts ervan is de rij leeg), onder elkaar
+			strip.Position = UDim2.fromOffset(132, 310)
+			strip.Size = UDim2.fromOffset(400, 200)
 			list.FillDirection = Enum.FillDirection.Vertical
-			list.Padding = UDim.new(0, 12)
+			list.VerticalAlignment = Enum.VerticalAlignment.Top
+			list.Padding = UDim.new(0, 10)
 			stripScale.Scale = 0.8
 		else
-			strip.Position = UDim2.fromOffset(330, 140)
+			strip.Position = UDim2.fromOffset(330, 172)
+			strip.Size = UDim2.fromOffset(700, 84)
 			list.FillDirection = Enum.FillDirection.Horizontal
+			list.VerticalAlignment = Enum.VerticalAlignment.Center
 			list.Padding = UDim.new(0, 56)
 			stripScale.Scale = 1
 		end

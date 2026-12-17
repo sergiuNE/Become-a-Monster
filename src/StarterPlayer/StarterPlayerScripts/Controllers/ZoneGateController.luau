@@ -2,10 +2,18 @@
 -- Poorten naar eilanden: zolang je het eiland niet hebt, staat er een gloeiende muur met een slotbord.
 -- Heb je het (attribuut Zone_<id>), dan gaat de muur voor jou open (alleen lokaal: je eigen karakter
 -- botst dan niet meer) en verdwijnt het slot. Anderen zien hun eigen stand.
+-- Sta je dicht bij een dichte poort, dan staat onderaan een grote knop "UNLOCK <eiland>" (één keer
+-- tikken, je hoeft niet naar de poort te kijken). Kan het nog niet, dan zegt de knop waarom.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+local Net = require(ReplicatedStorage.Shared.Net)
+local UiBits = require(ReplicatedStorage.Shared.UiBits)
 
 local player = Players.LocalPlayer
 local ZoneGateController = {}
@@ -44,7 +52,120 @@ local function applyAll()
 	end
 end
 
+local function pretty(id: string): string
+	return string.upper((id:gsub("(%l)(%u)", "%1 %2")))
+end
+
+local function fmt(n: number): string
+	if n >= 1e6 then
+		return (string.format("%.1fM", n / 1e6):gsub("%.0M", "M"))
+	elseif n >= 1e3 then
+		return (string.format("%.1fK", n / 1e3):gsub("%.0K", "K"))
+	end
+	return tostring(n)
+end
+
+-- Kan dit eiland nu open? Geeft ook de reden als het niet kan (voor de knop).
+local function status(zoneId: string): (boolean, string)
+	for i, z in Config.Zones do
+		if z.id == zoneId then
+			local prev = Config.Zones[i - 1]
+			if not z.mapReady then
+				return false, "COMING SOON"
+			elseif prev and prev.id ~= "PumpkinTown" and not player:GetAttribute("Zone_" .. prev.id) then
+				return false, "OPEN " .. pretty(prev.id) .. " FIRST"
+			elseif prev and prev.boss and not player:GetAttribute("Boss_" .. prev.boss) then
+				return false, "DEFEAT THE " .. pretty(prev.boss)
+			elseif ((player:GetAttribute("Candy") :: number?) or 0) < z.unlockPrice then
+				return false, "NEED " .. fmt(z.unlockPrice) .. " CANDY"
+			end
+			return true, "UNLOCK " .. pretty(zoneId)
+		end
+	end
+	return false, ""
+end
+ZoneGateController.status = status
+
+local function bigButton()
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "GateButton"
+	gui.ResetOnSpawn = false
+	gui.DisplayOrder = 20
+	gui.Parent = player:WaitForChild("PlayerGui")
+	local holder = UiBits.new("Frame", {
+		BackgroundTransparency = 1,
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 1, -150),
+		Size = UDim2.fromOffset(460, 96),
+	}, gui)
+	local scale = UiBits.new("UIScale", {}, holder)
+	local btn = UiBits.gloss(
+		holder,
+		"Unlock",
+		UDim2.fromScale(0.5, 0.5),
+		440,
+		90,
+		UiBits.PAL.sun,
+		26,
+		"UNLOCK",
+		34,
+		Config.Icons.candy,
+		70
+	)
+	local price = UiBits.label(holder, "", 26, UDim2.new(0.5, 0, 0, -16), 12, Color3.fromHex("FFE14A"))
+	gui.Enabled = false
+	-- gsm: kleiner, net als de HUD
+	local function fit()
+		local h = gui.AbsoluteSize.Y
+		scale.Scale = math.clamp(h / 1000, 0.55, 1)
+	end
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+	fit()
+	return gui, btn, price
+end
+
 function ZoneGateController.init()
+	local gui, btn, price = bigButton()
+	local lbl = btn:FindFirstChild("Label", true) :: TextLabel?
+	local current: string? = nil
+	btn.Activated:Connect(function()
+		if current and (status(current)) then
+			Net.get("BuyZone"):FireServer(current, false)
+		end
+	end)
+	local acc = 0
+	RunService.Heartbeat:Connect(function(dt)
+		acc += dt
+		if acc < 0.25 then
+			return
+		end
+		acc = 0
+		local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		local best, bestD = nil, 40
+		if hrp then
+			for _, g in CollectionService:GetTagged("ZoneGate") do
+				local z = g:GetAttribute("Zone") :: string?
+				if g:IsA("BasePart") and z and not player:GetAttribute("Zone_" .. z) then
+					local d = (g.Position - hrp.Position).Magnitude
+					if d < bestD then
+						best, bestD = z, d
+					end
+				end
+			end
+		end
+		current = best
+		gui.Enabled = best ~= nil
+		if best and lbl then
+			local ok, text = status(best)
+			lbl.Text = text
+			UiBits.setGloss(btn, if ok then UiBits.PAL.sun else UiBits.PAL.sky)
+			for _, z in Config.Zones do
+				if z.id == best then
+					price.Text = if ok then fmt(z.unlockPrice) .. " CANDY" else ""
+				end
+			end
+		end
+	end)
 	CollectionService:GetInstanceAddedSignal("ZoneGate"):Connect(function(g)
 		task.defer(apply, g)
 	end)

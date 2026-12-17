@@ -1,5 +1,6 @@
 --!strict
--- Islands-venster: alle eilanden als kaarten (banner, naam). Vrij = GO (snel reizen), anders slot + prijs.
+-- Islands-venster: alle eilanden als kaarten (banner, naam). Vrij = GO (snel reizen). Kan het volgende
+-- eiland open (baas verslagen, genoeg snoep), dan UNLOCK: openen en meteen erheen. Anders zegt de knop waarom.
 -- De server beslist (ZoneService.travel); hier alleen tonen en vragen.
 
 local Players = game:GetService("Players")
@@ -35,6 +36,7 @@ function IslandsController.init()
 		M.show(gui, false)
 	end)
 
+	local gates = require(script.Parent.ZoneGateController) :: any
 	local cards: { [string]: { btn: TextButton, lock: Frame } } = {}
 	local cw, ch = 300, 230
 	for i, z in Config.Zones do
@@ -59,6 +61,9 @@ function IslandsController.init()
 		btn.Activated:Connect(function()
 			if player:GetAttribute("Zone_" .. z.id) or z.id == "PumpkinTown" then
 				Net.get("Travel"):FireServer(z.id)
+				M.show(gui, false)
+			elseif gates.status and (gates.status(z.id)) then
+				Net.get("BuyZone"):FireServer(z.id, true)
 				M.show(gui, false)
 			end
 		end)
@@ -85,15 +90,16 @@ function IslandsController.init()
 			local have = z.id == "PumpkinTown" or player:GetAttribute("Zone_" .. z.id) == true
 			c.lock.Visible = not have
 			local lbl = c.btn:FindFirstChild("Label", true) :: TextLabel?
+			local can = not have and gates.status and (gates.status(z.id))
 			if lbl then
-				lbl.Text = if have then "GO!" else "LOCKED"
+				lbl.Text = if have then "GO!" elseif can then "UNLOCK" else "LOCKED"
 			end
-			UiBits.setGloss(c.btn, if have then PAL.lime else PAL.red)
+			UiBits.setGloss(c.btn, if have then PAL.lime elseif can then PAL.sun else PAL.red)
 		end
 	end
 	refresh()
 	player.AttributeChanged:Connect(function(a)
-		if string.sub(a, 1, 5) == "Zone_" then
+		if string.sub(a, 1, 5) == "Zone_" or string.sub(a, 1, 5) == "Boss_" or a == "Candy" then
 			refresh()
 		end
 	end)

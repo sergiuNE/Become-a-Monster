@@ -93,9 +93,10 @@ local function cascade(gui: ScreenGui, items: { GuiObject })
 		for i, it in items do
 			local sc = it:FindFirstChild("In") :: UIScale?
 			if sc and it.Visible then
-				sc.Scale = 0.4
-				task.delay(0.05 + 0.045 * i, function()
-					TweenService:Create(sc, TweenInfo.new(0.35, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+				-- kort en snel: alles staat er binnen ~0,4 s (langer voelde als flikkeren)
+				sc.Scale = 0.7
+				task.delay(math.min(0.015 * i, 0.2), function()
+					TweenService:Create(sc, TweenInfo.new(0.2, Enum.EasingStyle.Back), { Scale = 1 }):Play()
 				end)
 			end
 		end
@@ -151,9 +152,9 @@ local function showPage(name: string)
 			local sc = c:FindFirstChild("In") :: UIScale?
 			if sc then
 				i += 1
-				sc.Scale = 0.4
-				task.delay(0.03 * i, function()
-					TweenService:Create(sc, TweenInfo.new(0.3, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+				sc.Scale = 0.7
+				task.delay(math.min(0.015 * i, 0.2), function()
+					TweenService:Create(sc, TweenInfo.new(0.2, Enum.EasingStyle.Back), { Scale = 1 }):Play()
 				end)
 			end
 		end

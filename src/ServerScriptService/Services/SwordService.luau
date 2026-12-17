@@ -277,7 +277,7 @@ function SwordService.init()
 		local prompt = Instance.new("ProximityPrompt")
 		prompt.ActionText = "Upgrade sword"
 		prompt.ObjectText = "Sword Shop"
-		prompt.HoldDuration = 0.3
+		prompt.HoldDuration = 0 -- één keer drukken
 		prompt.MaxActivationDistance = 16
 		prompt.RequiresLineOfSight = false
 		prompt.Parent = shop

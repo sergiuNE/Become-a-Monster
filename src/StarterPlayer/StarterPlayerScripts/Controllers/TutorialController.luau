@@ -156,8 +156,25 @@ local function gateTarget(zoneId: string?): BasePart?
 	return zone and zone:FindFirstChild("Entrance", true) :: BasePart?
 end
 
+-- is er een venster open (Folk*)? Dan geen pijlen in de wereld: die liepen over het menu heen.
+local function menuOpen(): boolean
+	local pg = player:FindFirstChild("PlayerGui")
+	if not pg then
+		return false
+	end
+	for _, g in pg:GetChildren() do
+		if g:IsA("ScreenGui") and g.Enabled and string.sub(g.Name, 1, 4) == "Folk" then
+			return true
+		end
+	end
+	return false
+end
+
 local function pointAt(target: BasePart?)
 	local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if menuOpen() then
+		target = nil
+	end
 	if not target or not hrp then
 		layPath(Vector3.zero, nil)
 		marker.Enabled = false
@@ -408,6 +425,12 @@ function TutorialController.init()
 					tip, tipUntil = "home", os.clock() + Config.Hints.seconds
 				end
 			end
+			if tip and menuOpen() then
+				-- tips wachten tot het menu dicht is (anders liep de pijl over het venster)
+				pointAt(nil)
+				pointAtUi(nil)
+				return
+			end
 			if tip == "sword" then
 				local stall = shopStall()
 				local done = player:GetAttribute("SwordId") ~= tipSword
@@ -465,7 +488,7 @@ function TutorialController.init()
 			-- krachtbol: zo steel je de kracht van het wezen. Geen bol meer in de buurt = verder.
 			say("GRAB THE ORB: STEAL A POWER!", Config.Icons.potion)
 			local orb = nearestTagged("PowerOrb", hrp.Position)
-			if not orb or (orb.Position - hrp.Position).Magnitude > 80 or os.clock() - stepStart > 25 then
+			if not orb or (orb.Position - hrp.Position).Magnitude > 80 or os.clock() - stepStart > 12 then
 				setStep(4)
 				return
 			end
@@ -490,7 +513,7 @@ function TutorialController.init()
 					return def ~= nil and def.tameable == true
 				end)
 			pointAt(target)
-			if os.clock() - stepStart > 120 then
+			if os.clock() - stepStart > 45 then
 				setStep(6) -- niet blijven hangen als het niet lukt
 			end
 		elseif step == 6 then

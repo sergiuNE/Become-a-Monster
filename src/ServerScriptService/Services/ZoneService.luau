@@ -48,7 +48,7 @@ local function setAttrs(player: Player)
 	end
 end
 
-function ZoneService.buy(player: Player, zoneId: string)
+function ZoneService.buy(player: Player, zoneId: string): boolean?
 	local d = DataService.get(player)
 	local i = zoneIndex(zoneId)
 	if not d or not i then
@@ -79,6 +79,7 @@ function ZoneService.buy(player: Player, zoneId: string)
 	DataService.sync(player)
 	DataService.save(player)
 	Net.get("ZoneUnlocked"):FireClient(player, zoneId)
+	return true
 end
 
 local function hookGate(gate: Instance)
@@ -95,7 +96,7 @@ local function hookGate(gate: Instance)
 	p.Name = "UnlockPrompt"
 	p.ActionText = if z.mapReady then "Unlock " .. pretty(zoneId) else "Coming soon"
 	p.ObjectText = if z.mapReady then ("%d Candy"):format(z.unlockPrice) else pretty(zoneId)
-	p.HoldDuration = 0.4
+	p.HoldDuration = 0 -- één keer drukken
 	p.MaxActivationDistance = 22
 	p.RequiresLineOfSight = false
 	p.Parent = gate
@@ -164,6 +165,18 @@ end
 function ZoneService.init()
 	Net.get("Travel").OnServerEvent:Connect(function(player, zoneId)
 		ZoneService.travel(player, zoneId)
+	end)
+	-- openen vanaf de grote knop bij de poort of uit het Islands-menu; uit het menu meteen erheen
+	local lastBuy: { [Player]: number } = {}
+	Net.get("BuyZone").OnServerEvent:Connect(function(player, zoneId, go)
+		if typeof(zoneId) ~= "string" or os.clock() - (lastBuy[player] or 0) < 1 then
+			return
+		end
+		lastBuy[player] = os.clock()
+		if ZoneService.buy(player, zoneId) and go == true then
+			lastTravel[player] = nil
+			ZoneService.travel(player, zoneId)
+		end
 	end)
 	Players.PlayerRemoving:Connect(function(p)
 		lastTravel[p] = nil
