@@ -177,7 +177,11 @@ local function fillFarm(player: Player, h: Home)
 		return
 	end
 	for _, kind in kinds do
-		local ok, m = pcall(CreatureService.build, kind, Config.Home.petScale, true)
+		local kdef = Config.Creatures[kind]
+		local pscale = if kdef
+			then math.min(Config.Home.petScale, Config.Home.petMaxHeight / math.max(kdef.size, 0.1))
+			else Config.Home.petScale
+		local ok, m = pcall(CreatureService.build, kind, pscale, true)
 		if not ok or not m then
 			continue
 		end

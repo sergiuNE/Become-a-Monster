@@ -32,7 +32,9 @@ function PetService.spawn(player: Player)
 	if not kind or not Config.Creatures[kind] or not hrp then
 		return
 	end
-	local model = CreatureService.build(kind, Config.Pet.scale, true)
+	local def = Config.Creatures[kind]
+	local scale = math.min(Config.Pet.scale, Config.Pet.maxHeight / math.max(def.size, 0.1))
+	local model = CreatureService.build(kind, scale, true)
 	model.Name = player.Name .. "_Pet"
 	-- botst met niets (je loopt er niet tegenaan), de Humanoid houdt het op de grond
 	for _, part in model:GetDescendants() do

@@ -521,7 +521,8 @@ local function refreshSpin()
 		UiBits.setGloss(spinBtn, PAL.sun)
 	elseif paidMode then
 		lbl.Text = "SPIN  R$ " .. Config.SuperSpin.robux
-		freeInfo.Text = "FREE IN " .. fmtTime(left)
+		-- kinderen tikken dezelfde grote knop door: duidelijk maken dat dit geld kost en een ouder moet kijken
+		freeInfo.Text = "ASK A PARENT! FREE IN " .. fmtTime(left)
 		UiBits.setGloss(spinBtn, PAL.violet)
 	else
 		lbl.Text = "NO SPINS"

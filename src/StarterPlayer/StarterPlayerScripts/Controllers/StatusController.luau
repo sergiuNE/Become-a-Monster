@@ -260,7 +260,9 @@ function StatusController.init()
 			if hum then
 				hum:ChangeState(Enum.HumanoidStateType.Jumping)
 			end
-			hrp.AssemblyLinearVelocity = dir * S.push + Vector3.new(0, S.up, 0)
+			-- middenin vol, aan de rand van de cirkel half: je belandt net buiten de cirkel, niet van het eiland af
+			local fall = 1 - 0.5 * math.clamp(flat.Magnitude / (radius or S.radius), 0, 1)
+			hrp.AssemblyLinearVelocity = dir * S.push * fall + Vector3.new(0, S.up, 0)
 		end
 		local cam = workspace.CurrentCamera
 		local t0 = os.clock()

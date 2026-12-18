@@ -536,10 +536,14 @@ function CombatController.init()
 
 	Net.get("CreatureDefeated").OnClientEvent
 		:Connect(function(pos: Vector3, kind: string, color: Color3, attacker: Player)
-			local big = kind == "CandyGolem"
+			local cdef = Config.Creatures[kind]
+			local big = kind == "CandyGolem" or (cdef ~= nil and cdef.boss == true) -- elke baas: grote poef en schok
 			pcall(poof, pos, color, big)
 			if attacker == player then
-				shake(if big then 0.6 else 0.3, if big then 0.35 else 0.18)
+				shake(if big then 0.8 else 0.3, if big then 0.5 else 0.18)
+				if big then
+					screenFlash(Color3.fromRGB(255, 235, 150))
+				end
 			end
 		end)
 

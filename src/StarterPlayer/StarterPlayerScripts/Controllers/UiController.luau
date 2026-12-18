@@ -401,6 +401,14 @@ local function buildShop(pg: Instance)
 			player:GetAttributeChangedSignal("LuckyBrews"):Connect(refreshOwned)
 		end
 		refreshOwned()
+		if pc.key == "LuckyPotion" then
+			-- betaalde kans: niet tonen voor accounts waar dat niet mag (de server weigert het ook)
+			local function applyBlocked()
+				card.Visible = player:GetAttribute("PaidSpinsBlocked") == false
+			end
+			player:GetAttributeChangedSignal("PaidSpinsBlocked"):Connect(applyBlocked)
+			applyBlocked()
+		end
 		table.insert(cards, card)
 	end
 

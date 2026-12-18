@@ -49,17 +49,23 @@ local function show(prompt: ProximityPrompt, inputType: Enum.ProximityPromptInpu
 	sub.Visible = prompt.ObjectText ~= ""
 	local key = keyText(prompt, inputType)
 	if key ~= "" then
+		-- grote felle toets: wit lettertype met zwarte rand (donkere letter op de zwarte rand was onleesbaar)
 		local k = UiBits.new("Frame", {
 			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromOffset(16, 18),
-			Size = UDim2.fromOffset(40, 40),
-			BackgroundColor3 = Color3.new(1, 1, 1),
+			Position = UDim2.fromOffset(14, 16),
+			Size = UDim2.fromOffset(56, 56),
+			BackgroundColor3 = Color3.fromRGB(46, 160, 255),
 			ZIndex = 14,
 		}, bb)
-		UiBits.corner(k, 10)
-		UiBits.outline(k, 3)
-		UiBits.label(k, key, 22, UDim2.fromScale(0.5, 0.5), 15, Color3.fromHex("2A2340")).AnchorPoint =
-			Vector2.new(0.5, 0.5)
+		UiBits.corner(k, 14)
+		UiBits.outline(k, 4)
+		local keyLabel = UiBits.label(k, key, 32, UDim2.fromScale(0.5, 0.5), 15, Color3.new(1, 1, 1))
+		keyLabel.AnchorPoint = Vector2.new(0.5, 0.5)
+		TweenService:Create(
+			UiBits.new("UIScale", { Scale = 1 }, k),
+			TweenInfo.new(0.5, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+			{ Scale = 1.12 }
+		):Play()
 	end
 	TweenService:Create(scale, TweenInfo.new(0.22, Enum.EasingStyle.Back), { Scale = 1 }):Play()
 	btn.Activated:Connect(function()

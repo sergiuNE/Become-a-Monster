@@ -282,10 +282,10 @@ function CreatureAnimController.init()
 			local before = math.sin(e.phase)
 			e.phase += dt * (g.rate + speed * 0.5) * math.max(e.w, 0.15)
 			local amp = (e :: any).amp or 1
-			local hop = math.abs(math.sin(e.phase)) * s * g.hop * e.w
+			local hop = math.abs(math.sin(e.phase)) * s * g.hop * e.w * amp -- spelers (amp 1.9) hupsen duidelijk
 			local waddle = math.sin(e.phase) * g.waddle * e.w * amp
 			-- knikken: voorover in de sprong, terug bij de landing
-			local pitch = -math.cos(e.phase * 2) * g.pitch * e.w
+			local pitch = -math.cos(e.phase * 2) * g.pitch * e.w * amp
 			if g.jiggle and before * math.sin(e.phase) < 0 and e.w > 0.3 then
 				e.landT = now -- door de grond: landing
 			end
@@ -350,11 +350,16 @@ function CreatureAnimController.init()
 				knockOff = root.CFrame:VectorToObjectSpace(e.knock) * s * 0.35 * push
 				pitch += push * 0.35
 			end
+			-- slag met het zwaard (Swing van de server): arm omhoog en naar voren, snel terug
+			local st = now - ((e :: any).swingAt or -10)
+			local swing = if st < 0.35 then math.sin(math.min(st / 0.35, 1) * math.pi) else 0
+			if swing > 0 then
+				-- het hele monster hakt mee (ook zonder losse armen): voorover en een uitval naar voren
+				pitch -= swing * 0.45
+				knockOff += Vector3.new(0, 0, -s * 0.22 * swing)
+			end
 			if e.limbs and #e.limbs > 0 then
 				-- bij een tik: armen zwaaien even naar voren (schrikreactie)
-				-- slag met het zwaard (Swing van de server): arm omhoog en naar voren, snel terug
-				local st = now - ((e :: any).swingAt or -10)
-				local swing = if st < 0.35 then math.sin(math.min(st / 0.35, 1) * math.pi) else 0
 				LimbRig.pose(e.limbs, e.phase, e.w, now, math.max(push, swing))
 				-- benen doen het stappen: het lijf hupt en waggelt minder
 				y *= 0.4

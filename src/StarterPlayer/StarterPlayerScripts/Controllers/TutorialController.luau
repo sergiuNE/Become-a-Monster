@@ -330,6 +330,11 @@ function TutorialController.init()
 			setStep(6)
 		end
 	end)
+	Net.get("ShopResult").OnClientEvent:Connect(function(ok: boolean)
+		if ok and player:GetAttribute("TutorialStep") == 7 then
+			setStep(8) -- eerste zwaard gekocht
+		end
+	end)
 
 	local function tile(name: string): GuiObject?
 		local hud = player.PlayerGui:FindFirstChild("Hud")
@@ -386,6 +391,22 @@ function TutorialController.init()
 			-- getikt op het doel in de HUD: 20 seconden pijlen naar waar je het haalt
 			local hint = player:GetAttribute("GoalHint") :: string?
 			local untilT = (player:GetAttribute("GoalHintUntil") :: number?) or 0
+			-- hint al gehaald (eiland open, baas verslagen) of doel doorgeschoven: weg ermee, anders wijzen de pijlen
+			-- naar een poort die al open is (bv. na UNLOCK + GO NOW)
+			local hid = player:GetAttribute("GoalHintId") :: string?
+			local gi = player:GetAttribute("GoalIndex") :: number?
+			local cur = gi and Config.Goals[gi]
+			if
+				hint
+				and (
+					(hint == "gate" and hid and player:GetAttribute("Zone_" .. hid) == true)
+					or (hint == "boss" and hid and player:GetAttribute("Boss_" .. hid) == true)
+					or (cur and (cur.hint ~= hint or cur.id ~= hid))
+				)
+			then
+				player:SetAttribute("GoalHint", nil)
+				hint = nil
+			end
 			if hint and os.clock() < untilT then
 				pointAtUi(nil)
 				if hint == "candy" then
@@ -481,14 +502,21 @@ function TutorialController.init()
 			say("GRAB CANDY!", Config.Icons.candy, math.max(candy - candyStart, 0), CANDY_GOAL, "Candy buys potions")
 			pointAt(nearestTagged("Candy", hrp.Position))
 		elseif step == 2 then
-			say("BONK A CREATURE!", Config.SwordModels.icon.WoodenSword, nil, nil, "Hit it with your sword for candy")
+			local touch = game:GetService("UserInputService").TouchEnabled
+			say(
+				"BONK A CREATURE!",
+				Config.SwordModels.icon.WoodenSword,
+				nil,
+				nil,
+				if touch then "Walk close, then tap BONK" else "Walk close, then click to swing"
+			)
 			local target = nearestTagged("Creature", hrp.Position, function(m)
 				local def = Config.Creatures[m.Name]
 				return def ~= nil and not def.boss and not m:GetAttribute("Dizzy")
 			end)
 			pointAt(target)
 			-- dichtbij: wijs ook naar de BONK-knop (telefoon/tablet)
-			if target and (target.Position - hrp.Position).Magnitude < 14 then
+			if target and (target.Position - hrp.Position).Magnitude < 30 then
 				local UIS = game:GetService("UserInputService")
 				if UIS.TouchEnabled then
 					pointAtUi(bonkButton())
@@ -537,17 +565,39 @@ function TutorialController.init()
 				pointAtUi(shopTile())
 			end
 		elseif step == 7 then
+			-- eerste aankoop: het Starter Pack geeft snoep, nu mag je er iets moois van kopen (Candy Cane, 250)
+			local nxt = nextCandySword()
+			if not nxt or os.clock() - stepStart > 60 then
+				setStep(8)
+				return
+			end
+			say(
+				"BUY A SWORD!",
+				Config.SwordModels.icon[nxt.id] or Config.Icons.shop,
+				nil,
+				nil,
+				"Hit harder, win faster"
+			)
+			pointAt(nil)
+			local shop = player.PlayerGui:FindFirstChild("FolkShop") :: ScreenGui?
+			if shop and shop.Enabled then
+				local card = shop:FindFirstChild(nxt.id, true)
+				pointAtUi(card and card:FindFirstChild("Buy", true) :: GuiObject?)
+			else
+				pointAtUi(shopTile())
+			end
+		elseif step == 8 then
 			-- het monsterboek: hier zie je al je monsters (en kies je er een)
 			say("SEE YOUR MONSTERS", Config.Icons.book, nil, nil, "Pick which monster you are")
 			pointAt(nil)
 			local shop = player.PlayerGui:FindFirstChild("FolkShop") :: ScreenGui?
 			local book = player.PlayerGui:FindFirstChild("FolkIndex") :: ScreenGui?
 			if (book and book.Enabled) or os.clock() - stepStart > 45 then
-				setStep(8)
+				setStep(9)
 			elseif not (shop and shop.Enabled) then
 				pointAtUi(tile("BtnMonsters")) -- eerst de Shop dicht, dan wijzen
 			end
-		elseif step == 8 then
+		elseif step == 9 then
 			-- gratis draaien aan het rad
 			say("SPIN THE WHEEL!", Config.Icons.spin, nil, nil, "One free spin every day")
 			pointAt(nil)

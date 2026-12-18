@@ -60,6 +60,11 @@ function PassService.init()
 		end
 	end)
 	Net.get("BuyLuckyPotion").OnServerEvent:Connect(function(player)
+		-- betaalde kans (3 keer rollen): net als de Lucky Spin geblokkeerd waar dat niet mag (bv. jonge spelers, BE/NL)
+		if player:GetAttribute("PaidSpinsBlocked") ~= false then
+			Net.get("Notify"):FireClient(player, "Lucky Boost is not available for your account.", "warn")
+			return
+		end
 		local id = Config.LuckyPotion.productId
 		if id <= 0 then
 			Net.get("Notify"):FireClient(player, "Lucky Boost is coming soon!", "warn")
