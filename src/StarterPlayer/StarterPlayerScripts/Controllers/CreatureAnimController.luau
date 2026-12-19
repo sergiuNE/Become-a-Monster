@@ -223,8 +223,9 @@ function CreatureAnimController.init()
 	for _, p in Players:GetPlayers() do
 		hookPlayer(p)
 	end
-	-- vaste plek in de renderstap (na de camera), zodat de volgorde altijd dezelfde is
-	RunService:BindToRenderStep("CreatureAnim", Enum.RenderPriority.Character.Value + 1, function(dt)
+	-- Let op: Motor6D.Transform moet in Stepped (vóór de physics-stap). In RenderStepped wordt het bij een karakter met
+	-- Animator genegeerd: dan bewoog er niets, het monster gleed als één blok.
+	RunService.Stepped:Connect(function(_, dt)
 		dt = math.min(dt, 0.05)
 		local cam = workspace.CurrentCamera.CFrame.Position
 		local now = os.clock()

@@ -15,7 +15,7 @@ local POSITIONS = {
 	Vector3.new(600, 300, 1180),
 	Vector3.new(900, 300, 1000),
 }
-local RADIUS = 125
+local RADIUS = 150
 local TOP = 298 -- terreinoppervlak ligt ~2 studs boven de hoogtelijn: zo valt het op y 300 (plot)
 local POND = Vector3.new(-62, 0, 72) -- lokaal, zelfde plek als in de oude template
 
@@ -26,7 +26,7 @@ end
 
 for slot, c in POSITIONS do
 	local seed = slot * 1.7
-	local region = Region3.new(c + Vector3.new(-144, -96, -144), c + Vector3.new(144, 8, 144)):ExpandToGrid(RES)
+	local region = Region3.new(c + Vector3.new(-180, -112, -180), c + Vector3.new(180, 8, 180)):ExpandToGrid(RES)
 	local mats, occs = T:ReadVoxels(region, RES)
 	local size = mats.Size
 	local minp = region.CFrame.Position - region.Size / 2
