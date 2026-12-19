@@ -64,7 +64,7 @@ function PotionService.brew(player: Player, zoneId: string): (boolean, string)
 		local rarity = Config.Monsters[name].rarity
 		local fresh = {}
 		for other, def in Config.Monsters do
-			if def.zone == zoneId and def.rarity == rarity and (d.owned[other] or 0) == 0 then
+			if def.zone == zoneId and def.rarity == rarity and not def.boss and (d.owned[other] or 0) == 0 then
 				table.insert(fresh, other)
 			end
 		end

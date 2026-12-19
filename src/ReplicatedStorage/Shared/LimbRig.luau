@@ -143,11 +143,11 @@ function LimbRig.pose(limbs: { Limb }, phase: number, w: number, now: number, at
 		if l.kind == "Leg" then
 			-- links en rechts tegengesteld; bij vier poten lopen de diagonalen samen
 			local s = l.side * (if l.back then -1 else 1)
-			local a = math.sin(phase) * 0.65 * w * s
-			local lift = math.max(0, math.sin(phase) * s) * 0.15 * w
+			local a = math.sin(phase) * 0.9 * w * s
+			local lift = math.max(0, math.sin(phase) * s) * 0.25 * w
 			t = CFrame.Angles(a - lift, 0, 0)
 		elseif l.kind == "Arm" then
-			local a = -math.sin(phase) * 0.45 * w * l.side
+			local a = -math.sin(phase) * 0.65 * w * l.side
 			local idle = math.sin(now * 1.8 + l.side) * 0.05 * (1 - w)
 			-- slaan: arm omhoog en naar voren
 			local hit = -atk * 1.4

@@ -166,7 +166,7 @@ function CreatureService.build(kind: string, scale: number, withHumanoid: boolea
 	local custom = lib and lib:FindFirstChild(kind)
 	if custom and custom:IsA("Model") then
 		local c = custom:Clone()
-		c:ScaleTo(c:GetScale() * scale) -- relatief: de bibliotheek is al op maat geschaald
+		c:ScaleTo(c:GetScale() * scale * (def.modelScale or 1)) -- relatief: de bibliotheek is al op maat geschaald
 		-- Onderkant van het model op de grond onder de romp (grond = romp - s/2 door HipHeight).
 		local bb, bsize = c:GetBoundingBox()
 		local want = root.Position - Vector3.new(0, s * 0.5, 0)
@@ -444,6 +444,14 @@ local function defeat(c: Creature, attacker: Player)
 			ad.bosses[c.kind] = true
 			attacker:SetAttribute("Boss_" .. c.kind, true)
 			Funnels.onboarding(attacker, "FirstBoss")
+			-- verslagen baas: je kunt hem nu worden (Monsters-boek > EQUIP)
+			if Config.Monsters[c.kind] then
+				ad.owned[c.kind] = math.max(ad.owned[c.kind] or 0, 1)
+				Net.get("RewardBurst"):FireClient(attacker, {
+					title = "NEW MONSTER!",
+					items = { (c.kind:gsub("(%l)(%u)", "%1 %2")) .. " unlocked!", "Equip it in Monsters" },
+				})
+			end
 			for bi, bz in Config.Zones do
 				if bz.boss == c.kind then
 					Funnels.boss(attacker, bi, c.kind)

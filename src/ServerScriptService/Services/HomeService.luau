@@ -55,7 +55,8 @@ end
 
 local function decaySeconds(d: any): number
 	local s = Config.Farm.decayHours * 3600
-	return if level(d, "Trough") > 0 then s * Config.Farm.troughDecay else s
+	s = if level(d, "Trough") > 0 then s * Config.Farm.troughDecay else s
+	return s * (1 + Config.Farm.snackBonus * level(d, "Snacks")) -- Snack Bar
 end
 
 local function farmMax(d: any): number
@@ -127,7 +128,7 @@ local function ratePerMinute(d: any): number
 		local sad = Config.Farm.sadIncome
 		sum += Config.Creatures[kind].candy * (sad + (1 - sad) * happiness(d, kind))
 	end
-	return sum * Config.Home.candyRate
+	return sum * Config.Home.candyRate * (1 + Config.Farm.makerBonus * level(d, "Maker")) -- Candy Maker
 end
 
 local function hubCFrame(): CFrame
@@ -293,6 +294,17 @@ local function fishCandidates(d: any): { [string]: string }
 end
 
 -- Wat er nu in je aquarium zwemt: je eigen keuze, of (nog niet gekozen) de startvissen + je haaien.
+-- zoveel vissen en haaien passen in je aquarium (Bigger Aquarium geeft er per niveau bij)
+local function aquariumMax(d: any): number
+	local extra = 0
+	for _, item in Config.Farm.shop do
+		if item.id == "Tank" then
+			extra = level(d, "Tank") * (item.extra or 0)
+		end
+	end
+	return Config.Home.aquariumMax + extra
+end
+
 local function fishList(d: any): { string }
 	local f = farm(d)
 	local list = {}
@@ -306,7 +318,7 @@ local function fishList(d: any): { string }
 		end
 		local can = fishCandidates(d)
 		for name, kind in can do
-			if kind == "shark" and #list < Config.Home.aquariumMax then
+			if kind == "shark" and #list < aquariumMax(d) then
 				table.insert(list, name)
 			end
 		end
@@ -605,7 +617,7 @@ local function sendFarm(player: Player)
 			max = farmMax(d),
 			fishCandidates = fishCan,
 			fish = fishList(d),
-			fishMax = Config.Home.aquariumMax,
+			fishMax = aquariumMax(d),
 		})
 	end
 end
@@ -664,7 +676,8 @@ function HomeService.farmAction(player: Player, action: unknown, arg: unknown): 
 				return "wait"
 			end
 			petAt[player][arg] = os.clock()
-			happy[arg] = math.min(math.max(happy[arg] or os.time(), os.time()) + decaySeconds(d) * F.petAmount, full)
+			local amount = if level(d, "Brush") > 0 then F.petAmountBrush else F.petAmount -- Pet Brush
+			happy[arg] = math.min(math.max(happy[arg] or os.time(), os.time()) + decaySeconds(d) * amount, full)
 		end
 		setHappy(player, arg)
 		return action
@@ -741,7 +754,7 @@ function HomeService.farmAction(player: Player, action: unknown, arg: unknown): 
 			for _ in f.fish do
 				n += 1
 			end
-			if n >= Config.Home.aquariumMax then
+			if n >= aquariumMax(d) then
 				Net.get("Notify"):FireClient(player, "Your aquarium is full!", "info")
 				return "full"
 			end

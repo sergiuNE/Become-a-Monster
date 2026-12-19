@@ -5,7 +5,7 @@
 local Roll = {}
 
 export type Weighted = { id: string, weight: number }
-export type MonsterDef = { zone: string, rarity: string, power: string }
+export type MonsterDef = { zone: string, rarity: string, power: string, boss: boolean? }
 
 -- Kiest een id op gewicht. Gewichten hoeven niet op te tellen tot 100.
 function Roll.pickWeighted(list: { Weighted }, r: number): string
@@ -28,7 +28,7 @@ end
 function Roll.pool(monsters: { [string]: MonsterDef }, zone: string): { [string]: { string } }
 	local byRarity: { [string]: { string } } = {}
 	for name, def in monsters do
-		if def.zone == zone then
+		if def.zone == zone and not def.boss then -- bazen zijn geen drankje-monsters
 			byRarity[def.rarity] = byRarity[def.rarity] or {}
 			table.insert(byRarity[def.rarity], name)
 		end

@@ -223,7 +223,7 @@ function RewardsService.superSpin(player: Player): (number?, string?)
 		-- monster van die rarity uit Pumpkin Town (later: de zone waar je bent)
 		local pool = {}
 		for name, def in Config.Monsters do
-			if def.rarity == seg.rarity and def.zone == "PumpkinTown" then
+			if def.rarity == seg.rarity and def.zone == "PumpkinTown" and not def.boss then
 				table.insert(pool, name)
 			end
 		end

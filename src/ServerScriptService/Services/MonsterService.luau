@@ -16,6 +16,7 @@ local Funnels = require(script.Parent.Funnels)
 
 local MonsterService = {}
 local MORPH = "MonsterMorph"
+local MORPH_MAX = 22 -- hoogte van een Mythic-monster; bazen als monster worden hierop begrensd
 local setPower: (Player, Humanoid, string?) -> ()
 
 local function rarityDef(id: string)
@@ -235,6 +236,18 @@ local function applyMorph(player: Player, char: Model, name: string)
 
 	local lib = ServerStorage:FindFirstChild("Monsters")
 	local model = if current == name then nil else lib and lib:FindFirstChild(name)
+	-- verslagen baas: hij gebruikt het wereldmodel (ServerStorage.Creatures), niet hoger dan MORPH_MAX studs
+	if not model and def.boss and current ~= name then
+		local cl = ServerStorage:FindFirstChild("Creatures")
+		local src = cl and cl:FindFirstChild(name)
+		if src and src:IsA("Model") then
+			model = src:Clone()
+			local _, sz = (model :: Model):GetBoundingBox()
+			if sz.Y > MORPH_MAX then
+				(model :: Model):ScaleTo((model :: Model):GetScale() * MORPH_MAX / sz.Y)
+			end
+		end
+	end
 	local meshes = {}
 	local height = 0
 	if model then
@@ -621,6 +634,14 @@ function MonsterService.init()
 	end
 	DataService.loaded.Event:Connect(function(player: Player)
 		local d = DataService.get(player)
+		-- bazen die je al eerder versloeg: die kun je nu ook worden
+		if d and d.bosses then
+			for kind in d.bosses do
+				if Config.Monsters[kind] and (d.owned[kind] or 0) <= 0 then
+					d.owned[kind] = 1
+				end
+			end
+		end
 		if d and d.equipped and player.Character then
 			pcall(applyMorph, player, player.Character, d.equipped :: string)
 		end

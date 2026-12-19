@@ -253,6 +253,12 @@ Config.Bosses = {
 	},
 }
 
+-- Verslagen baas = je kunt hem worden. Zelfde lijst als de gewone monsters (boek, equip, kracht), maar `boss = true`:
+-- bazen komen nooit uit een drankje of het rad. Rarity staat hier, dus makkelijk bij te stellen.
+for kind, b in Config.Bosses do
+	Config.Monsters[kind] = { zone = b.zone, rarity = "Legendary", power = b.power, boss = true }
+end
+
 -- Snoep in de wereld (fase 1: alleen Pumpkin Town)
 Config.Candy = {
 	value = 1, -- basiswaarde per snoepje, maal de bonus van je monster
@@ -649,7 +655,7 @@ Config.Creatures = {
 		hp = 4,
 		candy = 6,
 		power = "Glide",
-		tameable = true,
+		tameable = false,
 		count = 5,
 		size = 3,
 		speed = 14,
@@ -659,7 +665,7 @@ Config.Creatures = {
 		hp = 40,
 		candy = 120,
 		power = "Smash",
-		tameable = true,
+		tameable = false,
 		count = 1,
 		size = 8,
 		speed = 6,
@@ -670,7 +676,7 @@ Config.Creatures = {
 		hp = 150,
 		candy = 1500,
 		power = "Smash",
-		tameable = true,
+		tameable = false,
 		count = 1,
 		size = 24,
 		speed = 9,
@@ -682,7 +688,7 @@ Config.Creatures = {
 		hp = 300,
 		candy = 1000,
 		power = "Swim",
-		tameable = true,
+		tameable = false,
 		count = 1,
 		size = 10,
 		speed = 8,
@@ -728,7 +734,7 @@ Config.Creatures = {
 		hp = 10,
 		candy = 22,
 		power = "Float",
-		tameable = true,
+		tameable = false,
 		count = 3,
 		size = 4,
 		speed = 12,
@@ -739,7 +745,7 @@ Config.Creatures = {
 		hp = 300, -- was 450: duurde te lang met een Candy Cane (vriend-feedback)
 		candy = 4000,
 		power = "Smash",
-		tameable = true,
+		tameable = false,
 		count = 1,
 		size = 26,
 		speed = 7,
@@ -751,7 +757,7 @@ Config.Creatures = {
 		hp = 700,
 		candy = 3200,
 		power = "Bounce",
-		tameable = true,
+		tameable = false,
 		count = 1,
 		size = 14,
 		speed = 9,
@@ -808,7 +814,7 @@ Config.Creatures = {
 		hp = 1500,
 		candy = 10000,
 		power = "Sprint",
-		tameable = true,
+		tameable = false,
 		count = 1,
 		size = 28,
 		speed = 8,
@@ -820,7 +826,7 @@ Config.Creatures = {
 		hp = 2000,
 		candy = 8500,
 		power = "Fly",
-		tameable = true,
+		tameable = false,
 		count = 1,
 		size = 20,
 		speed = 10,
@@ -876,7 +882,7 @@ Config.Creatures = {
 		hp = 3000,
 		candy = 25000,
 		power = "IceSlide",
-		tameable = true,
+		tameable = false,
 		count = 1,
 		size = 30,
 		speed = 7,
@@ -888,7 +894,7 @@ Config.Creatures = {
 		hp = 5000,
 		candy = 21000,
 		power = "Sprint",
-		tameable = true,
+		tameable = false,
 		count = 1,
 		size = 16,
 		speed = 12,
@@ -944,7 +950,7 @@ Config.Creatures = {
 		hp = 20000,
 		candy = 90000,
 		power = "Fly",
-		tameable = true,
+		tameable = false,
 		count = 1,
 		size = 30,
 		speed = 8,
@@ -956,9 +962,10 @@ Config.Creatures = {
 		hp = 6000,
 		candy = 80000,
 		power = "Swim",
-		tameable = true,
+		tameable = false,
 		count = 1,
 		size = 26,
+		modelScale = 1.9, -- het bibliotheekmodel is maar 13 studs hoog: Hydra veel groter
 		speed = 7,
 		color = Color3.fromRGB(230, 220, 200),
 		boss = true,
@@ -1012,7 +1019,7 @@ Config.Creatures = {
 		hp = 20000,
 		candy = 500000,
 		power = "Bounce",
-		tameable = true,
+		tameable = false,
 		count = 1,
 		size = 30,
 		speed = 7,
@@ -1024,7 +1031,7 @@ Config.Creatures = {
 		hp = 100000,
 		candy = 420000,
 		power = "Smash",
-		tameable = true,
+		tameable = false,
 		count = 1,
 		size = 24,
 		speed = 8,
@@ -1093,7 +1100,7 @@ Config.Creatures = {
 		hp = 135,
 		candy = 255,
 		power = "Fly",
-		tameable = true,
+		tameable = false,
 		count = 1,
 		size = 13,
 		speed = 9,
@@ -1126,7 +1133,7 @@ Config.Creatures = {
 		hp = 330,
 		candy = 660,
 		power = "IceSlide",
-		tameable = true,
+		tameable = false,
 		count = 1,
 		size = 13,
 		speed = 9,
@@ -1159,7 +1166,7 @@ Config.Creatures = {
 		hp = 1350,
 		candy = 2700,
 		power = "Smash",
-		tameable = true,
+		tameable = false,
 		count = 1,
 		size = 13,
 		speed = 9,
@@ -1192,7 +1199,7 @@ Config.Creatures = {
 		hp = 10400,
 		candy = 20800,
 		power = "Fly",
-		tameable = true,
+		tameable = false,
 		count = 1,
 		size = 18,
 		speed = 9,
@@ -1288,8 +1295,8 @@ Config.Home = {
 	tickSeconds = 60,
 	offlineMaxHours = 2, -- zo lang groeit snoep door als je weg bent
 	aquariumFish = { "ReefClownfish", "BlueTang", "Seahorse", "GoldenArowana", "EmberPuffer", "DragonKoi" },
-	fishSize = 6.5, -- was 3.5: vissen waren piepklein in het aquarium
-	sharkSize = 15,
+	fishSize = 12, -- was 3.5: vissen waren piepklein in het aquarium
+	sharkSize = 26,
 	aquariumMax = 10, -- zoveel vissen en haaien passen in je aquarium
 	fallY = 150, -- lager dan dit bij je huis = terug naar het begin van je eiland
 }
@@ -1300,6 +1307,9 @@ Config.Farm = {
 	troughDecay = 1.5, -- Golden Trough: blijheid zakt zoveel keer trager
 	feedCost = 10, -- snoep per keer voeren
 	petAmount = 0.2, -- aaien vult dit deel van de balk
+	petAmountBrush = 0.35, -- met de Pet Brush
+	makerBonus = 0.25, -- Candy Maker: +25% farmsnoep per niveau
+	snackBonus = 0.5, -- Snack Bar: blijheid gaat 50% trager omlaag per niveau
 	petCooldown = 15, -- seconden tussen twee aaien per dier
 	reach = 14, -- zo dichtbij moet je staan (studs)
 	sadIncome = 0.5, -- opbrengst van een verdrietig dier (blij = 1)
@@ -1314,6 +1324,10 @@ Config.Farm = {
 		{ id = "Flowers", name = "Flower Beds", prices = { 300 }, color = "pink" },
 		{ id = "Swing", name = "Swing", prices = { 800 }, color = "blue" },
 		{ id = "Fountain", name = "Fountain", prices = { 1500 }, color = "purple" },
+		{ id = "Maker", name = "Candy Maker", prices = { 2500, 8000, 25000 }, color = "pink" },
+		{ id = "Tank", name = "Bigger Aquarium", prices = { 1500, 5000 }, extra = 3, color = "sky" },
+		{ id = "Snacks", name = "Snack Bar", prices = { 1200, 4000 }, color = "gold" },
+		{ id = "Brush", name = "Pet Brush", prices = { 900 }, color = "blue" },
 	},
 }
 
