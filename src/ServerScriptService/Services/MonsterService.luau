@@ -123,6 +123,7 @@ setPower = function(player: Player, hum: Humanoid, monsterPower: string?)
 		(stats.pickupRadius or Config.Candy.pickupRadius) * ((player:GetAttribute("MagnetMult") :: number?) or 1)
 	)
 	player:SetAttribute("FallSpeed", stats.fallSpeed)
+	player:SetAttribute("FlyUp", stats.flyUp)
 	player:SetAttribute("ExtraJumps", stats.extraJumps or 0)
 end
 
@@ -130,6 +131,89 @@ local function monsterPower(player: Player): string?
 	local d = DataService.get(player)
 	local def = d and d.equipped and Config.Monsters[d.equipped :: string]
 	return def and def.power or nil
+end
+
+-- zichtbaar bij een gestolen kracht: vleugels (vliegen/zweven) en een gekleurd spoor, voor iedereen
+local function clearPowerFx(char: Model)
+	local old = char:FindFirstChild("PowerFx")
+	if old then
+		old:Destroy()
+	end
+end
+
+local function powerFx(player: Player, char: Model, power: string)
+	clearPowerFx(char)
+	local hrp = char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not hrp then
+		return
+	end
+	local color = Color3.fromRGB(255, 140, 40)
+	for _, p in Config.Event.powers do
+		if p.power == power then
+			color = p.color
+		end
+	end
+	local folder = Instance.new("Folder")
+	folder.Name = "PowerFx"
+	folder.Parent = char
+	local h = math.max((player:GetAttribute("MonsterHeight") :: number?) or 5, 4)
+	local a0 = Instance.new("Attachment")
+	a0.Position = Vector3.new(0, h * 0.12, 0)
+	a0.Parent = hrp
+	local a1 = Instance.new("Attachment")
+	a1.Position = Vector3.new(0, -h * 0.12, 0)
+	a1.Parent = hrp
+	local trail = Instance.new("Trail")
+	trail.Attachment0, trail.Attachment1 = a0, a1
+	trail.Color = ColorSequence.new(color, Color3.new(1, 1, 1))
+	trail.Transparency = NumberSequence.new(0.25, 1)
+	trail.LightEmission = 0.8
+	trail.Lifetime = 0.45
+	trail.FaceCamera = true
+	trail.Parent = folder
+	folder.Destroying:Connect(function()
+		a0:Destroy()
+		a1:Destroy()
+	end)
+	if power ~= "Fly" and power ~= "Glide" then
+		return
+	end
+	local size = math.clamp(h / 5, 1, 3)
+	for _, side in { -1, 1 } do
+		local root = Instance.new("Part")
+		root.Name = "Wing"
+		root.Size = Vector3.new(0.3, 0.3, 0.3)
+		root.Transparency = 1
+		root.CanCollide, root.CanQuery, root.CanTouch, root.Massless = false, false, false, true
+		root.CFrame = hrp.CFrame * CFrame.new(side * 0.7 * size, 0.6 * size, 0.7 * size)
+		local motor = Instance.new("Motor6D")
+		motor.Name = "WingMotor"
+		motor.Part0, motor.Part1 = hrp, root
+		motor.C0 = hrp.CFrame:ToObjectSpace(root.CFrame)
+		motor:SetAttribute("Side", side)
+		motor.Parent = root
+		-- drie veren als blokjes, van boven lang naar onder kort
+		for i, f in { { 3.2, 0.55, 0.45 }, { 2.5, 0.55, -0.15 }, { 1.6, 0.55, -0.7 } } do
+			local feather = Instance.new("Part")
+			feather.Size = Vector3.new(f[1], f[2] * 1.25, 0.35) * size
+			feather.Material = Enum.Material.Neon
+			feather.Color = color:Lerp(Color3.new(1, 1, 1), (i - 1) * 0.3)
+			feather.CanCollide, feather.CanQuery, feather.CanTouch, feather.Massless = false, false, false, true
+			feather.CastShadow = false
+			-- ronde veer (ellips) in plaats van een platte balk
+			local mesh = Instance.new("SpecialMesh")
+			mesh.MeshType = Enum.MeshType.Sphere
+			mesh.Parent = feather
+			feather.CFrame = root.CFrame
+				* CFrame.new(side * f[1] * size / 2, f[3] * size, 0)
+				* CFrame.Angles(0, 0, side * math.rad(14 - (i - 1) * 10))
+			local weld = Instance.new("WeldConstraint")
+			weld.Part0, weld.Part1 = root, feather
+			weld.Parent = feather
+			feather.Parent = root
+		end
+		root.Parent = folder
+	end
 end
 
 -- Krachtbol: geef even de kracht van een verslagen wezen, daarna terug naar je monster.
@@ -145,6 +229,7 @@ function MonsterService.boost(player: Player, power: string, seconds: number, fr
 	player:SetAttribute("BoostFrom", from) -- welk wezen: de HUD toont zijn plaatje
 	player:SetAttribute("BoostEnds", workspace:GetServerTimeNow() + seconds)
 	setPower(player, hum, monsterPower(player))
+	powerFx(player, char :: Model, power)
 	task.delay(seconds, function()
 		if boostEnds[player] ~= ends then
 			return -- intussen een nieuwe bol gepakt
@@ -157,6 +242,9 @@ function MonsterService.boost(player: Player, power: string, seconds: number, fr
 		local h = c and c:FindFirstChildOfClass("Humanoid")
 		if h then
 			setPower(player, h, monsterPower(player))
+		end
+		if c then
+			clearPowerFx(c)
 		end
 	end)
 end

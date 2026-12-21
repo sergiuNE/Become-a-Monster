@@ -286,7 +286,7 @@ Config.Candy = {
 
 -- Wat elke kracht doet met de speler. Ontbrekende velden = Roblox-standaard.
 Config.PowerStats = {
-	Bounce = { jumpHeight = 22 },
+	Bounce = { jumpHeight = 28 },
 	Roll = { walkSpeed = 26 },
 	Magnet = { pickupRadius = 14 },
 	Float = { fallSpeed = 10 },
@@ -296,12 +296,13 @@ Config.PowerStats = {
 	IceSlide = { walkSpeed = 26 },
 	BroomHop = { extraJumps = 1, jumpHeight = 10 },
 	Swim = { walkSpeed = 20 },
-	Fly = { fallSpeed = 0, extraJumps = 3, walkSpeed = 24 },
+	Fly = { flyUp = 26, fallSpeed = 8, walkSpeed = 26 }, -- springen ingedrukt = omhoog, loslaten = rustig zakken
 	MoonSprint = { walkSpeed = 36 },
-	DragonFly = { fallSpeed = 0, extraJumps = 4, walkSpeed = 26 },
+	DragonFly = { flyUp = 32, fallSpeed = 8, walkSpeed = 30 },
 }
 
 Config.Default = { walkSpeed = 16, jumpHeight = 7.2 }
+Config.FlyCeiling = 34 -- hoger dan dit boven de grond vlieg je niet
 
 -- Zwaarden: tikken op wilde wezens. Volgorde = upgradepad bij de winkel.
 -- price in Snoep; Robux-zwaarden komen in deel 7 (developer products).

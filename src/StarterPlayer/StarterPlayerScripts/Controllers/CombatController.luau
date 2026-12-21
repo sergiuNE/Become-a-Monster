@@ -549,7 +549,17 @@ function CombatController.init()
 
 	Net.get("PowerBoost").OnClientEvent:Connect(function(power: string, seconds: number)
 		screenFlash(Color3.fromRGB(255, 220, 60))
-		toast(string.upper(power) .. " POWER!  " .. seconds .. "s", Color3.fromRGB(255, 220, 60))
+		local how = ({
+			Fly = "HOLD JUMP TO FLY",
+			Glide = "HOLD JUMP TO GLIDE",
+			Bounce = "JUMP SUPER HIGH",
+			Sprint = "RUN SUPER FAST",
+		})[power]
+		toast(
+			"YOU STOLE " .. string.upper(if power == "Sprint" then "DASH" else power) .. "!",
+			Color3.fromRGB(255, 220, 60)
+		)
+		toast(if how then how .. "  " .. seconds .. "s" else seconds .. "s", Color3.new(1, 1, 1))
 	end)
 
 	Net.get("Tamed").OnClientEvent:Connect(function(kind: string)

@@ -242,7 +242,46 @@ function ZoneService.goTo(player: Player, kind: unknown, id: unknown)
 	char:PivotTo(cf)
 end
 
+-- Met vliegen kun je over de poort en het water: wie zo op een gesloten eiland komt, gaat terug naar de poort.
+local function guardLockedIslands()
+	for _, c in CollectionService:GetTagged("ZoneCauldron") do
+		local zid = c:GetAttribute("Zone") :: string?
+		if not (zid and c:IsA("BasePart")) or zid == "PumpkinTown" then
+			continue
+		end
+		local gate: BasePart? = nil
+		for _, g in CollectionService:GetTagged("ZoneGate") do
+			if g:GetAttribute("Zone") == zid and g:IsA("BasePart") then
+				gate = g
+			end
+		end
+		if not gate then
+			continue
+		end
+		local flat = Vector3.new(1, 0, 1)
+		local radius = math.min(((gate.Position - c.Position) * flat).Magnitude - 8, 170)
+		for _, player in Players:GetPlayers() do
+			local d = DataService.get(player)
+			local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+			if not d or d.zones[zid] or not hrp or hrp.Position.Y > 220 then
+				continue
+			end
+			if ((hrp.Position - c.Position) * flat).Magnitude < radius then
+				lastTravel[player] = nil
+				ZoneService.goTo(player, "gate", zid)
+				notify(player, "Unlock " .. pretty(zid) .. " first!", "warn")
+			end
+		end
+	end
+end
+
 function ZoneService.init()
+	task.spawn(function()
+		while true do
+			task.wait(0.5)
+			pcall(guardLockedIslands)
+		end
+	end)
 	Net.get("GoTo").OnServerEvent:Connect(ZoneService.goTo)
 	Net.get("Travel").OnServerEvent:Connect(function(player, zoneId)
 		ZoneService.travel(player, zoneId)

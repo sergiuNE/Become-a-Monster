@@ -345,23 +345,8 @@ local function buildShop(pg: Instance)
 		pal = PAL.lime,
 		robux = Config.LuckyPotion.robux,
 	})
-	-- Mag de Lucky Boost niet (betaalde kans), dan staat op dezelfde plek een vaste Robux-aankoop: de grid blijft 3 x 2
-	for _, sw in Config.Swords do
-		if sw.id == "FrostFang" then
-			table.insert(passCards, {
-				key = "FrostFang",
-				name = string.upper(sw.name),
-				desc = "Sword with x" .. sw.damage .. " damage!",
-				icon = Config.SwordModels.icon[sw.id],
-				pal = PAL.sky,
-				robux = sw.robux,
-				slot = #passCards, -- de plek van de Lucky Boost
-			})
-		end
-	end
 	for i, pc in passCards do
-		local n = (pc :: any).slot or i
-		local col, row = (n - 1) % 3, (n - 1) // 3
+		local col, row = (i - 1) % 3, (i - 1) // 3
 		local card = UiBits.card(
 			pa,
 			"P" .. pc.key,
@@ -383,8 +368,6 @@ local function buildShop(pg: Instance)
 				UiController.toggle("FolkSpin")
 			elseif pc.key == "LuckyPotion" then
 				Net.get("BuyLuckyPotion"):FireServer()
-			elseif pc.key == "FrostFang" then
-				Net.get(if state.swords.FrostFang then "BuySword" else "BuyRobuxSword"):FireServer("FrostFang")
 			elseif pc.pass then
 				if player:GetAttribute("Pass_" .. pc.pass.id) then
 					return
@@ -418,22 +401,7 @@ local function buildShop(pg: Instance)
 			player:GetAttributeChangedSignal("LuckyBrews"):Connect(refreshOwned)
 		end
 		refreshOwned()
-		if pc.key == "FrostFang" then
-			local function apply()
-				card.Visible = player:GetAttribute("PaidSpinsBlocked") ~= false
-				setBtn(
-					btn,
-					if state.swords.FrostFang then "OWNED" else "R$ " .. pc.robux,
-					if state.swords.FrostFang then PAL.sun else PAL.mint,
-					false
-				)
-			end
-			player:GetAttributeChangedSignal("PaidSpinsBlocked"):Connect(apply)
-			Net.get("StateSync").OnClientEvent:Connect(function()
-				task.defer(apply) -- na de handler die state bijwerkt
-			end)
-			apply()
-		elseif pc.key == "LuckyPotion" then
+		if pc.key == "LuckyPotion" then
 			-- betaalde kans: niet tonen voor accounts waar dat niet mag (de server weigert het ook)
 			local function applyBlocked()
 				card.Visible = player:GetAttribute("PaidSpinsBlocked") == false

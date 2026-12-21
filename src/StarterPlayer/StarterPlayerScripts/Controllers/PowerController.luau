@@ -29,13 +29,19 @@ function PowerController.init()
 			holding = false
 		end
 	end)
-	UserInputService.TouchStarted:Connect(function()
-		holding = true
-		freshPress = true
+	-- Touch: alleen de springknop telt (een vinger op de joystick liet je anders opstijgen). Roblox stuurt
+	-- JumpRequest steeds opnieuw zolang de knop ingedrukt is.
+	local lastJump = 0
+	UserInputService.JumpRequest:Connect(function()
+		local t = os.clock()
+		if t - lastJump > 0.2 then
+			freshPress = true
+		end
+		lastJump = t
 	end)
-	UserInputService.TouchEnded:Connect(function()
-		holding = false
-	end)
+	local function jumpHeld(): boolean
+		return holding or os.clock() - lastJump < 0.2
+	end
 
 	-- Sprinten: Shift ingedrukt = sneller lopen (Config.Sprint.mult). De server zet de gewone snelheid
 	-- (monsterkracht, pass); wij onthouden die en zetten hem terug bij loslaten.
@@ -121,19 +127,50 @@ function PowerController.init()
 	player:GetAttributeChangedSignal("MonsterHeight"):Connect(zoom)
 	zoom()
 
+	local downRay = RaycastParams.new()
+	downRay.FilterType = Enum.RaycastFilterType.Exclude
 	RunService.Heartbeat:Connect(function()
 		local fall = player:GetAttribute("FallSpeed") :: number?
-		if fall == nil or not holding then
+		local fly = player:GetAttribute("FlyUp") :: number?
+		if fall == nil then
 			return
 		end
 		local char = player.Character
 		local hrp = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
-		if not hrp then
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		if not hrp or not hum then
 			return
 		end
+		local held = jumpHeld()
 		local v = hrp.AssemblyLinearVelocity
-		if v.Y < -fall then
+		if fly and held then
+			-- vliegen: omhoog tot het plafond, daar blijven hangen
+			downRay.FilterDescendantsInstances = { char :: Model }
+			local hit = workspace:Raycast(hrp.Position, Vector3.new(0, -200, 0), downRay)
+			local height = if hit then hrp.Position.Y - hit.Position.Y else 0
+			if hum.FloorMaterial ~= Enum.Material.Air then
+				hum:ChangeState(Enum.HumanoidStateType.Jumping)
+			end
+			hrp.AssemblyLinearVelocity = Vector3.new(v.X, if height < Config.FlyCeiling then fly else 0, v.Z)
+		elseif (fly or held) and v.Y < -fall then
+			-- vliegen: altijd rustig zakken; zweven/glijden: zolang je springen vasthoudt
 			hrp.AssemblyLinearVelocity = Vector3.new(v.X, -fall, v.Z)
+		end
+	end)
+
+	-- vleugels van alle spelers klapperen (Motor6D.Transform moet in Stepped)
+	RunService.Stepped:Connect(function()
+		local t = os.clock()
+		for _, p in Players:GetPlayers() do
+			local fx = p.Character and p.Character:FindFirstChild("PowerFx")
+			if fx then
+				for _, d in fx:GetDescendants() do
+					if d:IsA("Motor6D") and d.Name == "WingMotor" then
+						local side = (d:GetAttribute("Side") :: number?) or 1
+						d.Transform = CFrame.Angles(0, side * (0.35 + math.sin(t * 9) * 0.55), 0)
+					end
+				end
+			end
 		end
 	end)
 end
