@@ -25,7 +25,7 @@ local function info()
 	local rewards = require(script.Parent.RewardsController) :: any
 	rewards.showCard({
 		title = "POWER EVENT!",
-		items = { "Grab power orbs!", "Code: RELEASE" },
+		items = { "+10% candy!", "Code: RELEASE" },
 	})
 end
 
@@ -75,7 +75,7 @@ function EventController.init()
 				gui:Destroy()
 				return
 			end
-			label.Text = "⚡ POWER EVENT  " .. timeLeft(left)
+			label.Text = "⚡ +10% CANDY  " .. timeLeft(left)
 			task.wait(1)
 		end
 	end)

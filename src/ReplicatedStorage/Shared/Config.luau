@@ -1222,28 +1222,27 @@ Config.CreatureWorld = {
 }
 
 Config.PowerOrb = {
-	seconds = 30, -- zo lang geeft een krachtbol je de kracht van het wezen
-	lifetime = 20, -- zo lang blijft een bol liggen
+	seconds = 45, -- zo lang geeft een krachtbol de kracht
+	lifetime = 25, -- zo lang blijft een bol liggen
 	pickupRadius = 5,
-}
-
--- ---------- Power Event (zelfde verhaal als de Roblox-eventpagina "Event: Steal Powers!") ----------
--- Tijdens het event: grotere gouden bollen met vaak een extra gave kracht (vliegen, zweven, hoog springen, dashen),
--- die langer duurt. Datums in UTC (os.time); nu 19 dec 17:30 t/m 28 dec 17:30 Belgische tijd.
-Config.Event = {
-	name = "POWER EVENT",
-	starts = 1797697800,
-	ends = 1798475400,
-	seconds = 45, -- zo lang geeft een eventbol de kracht (normaal Config.PowerOrb.seconds)
-	lifetime = 25,
 	size = 2.8,
-	specialChance = 0.6, -- kans op een eventkracht i.p.v. de kracht van het wezen
+	specialChance = 0.6, -- kans op een gave kracht (vliegen, zweven, springen, dashen) i.p.v. die van het wezen
 	powers = {
 		{ power = "Fly", label = "FLY!", color = Color3.fromRGB(255, 215, 50) },
 		{ power = "Glide", label = "GLIDE!", color = Color3.fromRGB(185, 100, 255) },
 		{ power = "Bounce", label = "BOUNCE!", color = Color3.fromRGB(90, 235, 80) },
 		{ power = "Sprint", label = "DASH!", color = Color3.fromRGB(255, 140, 40) },
 	},
+}
+
+-- ---------- Power Event (zelfde verhaal als de Roblox-eventpagina "Event: Steal Powers!") ----------
+-- De krachtbollen (vliegen, zweven, springen, dashen) zijn blijvend (Config.PowerOrb). Het event zelf geeft
+-- extra snoep en de knop met aftelklok. Datums in UTC (os.time): 19 dec 17:30 t/m 28 dec 17:30 Belgische tijd.
+Config.Event = {
+	name = "POWER EVENT",
+	starts = 1797697800,
+	ends = 1798475400,
+	candyBonus = 0.10, -- +10% op snoep dat je zelf verdient (oppakken, verslaan, zee, AFK, farm)
 }
 
 function Config.eventActive(now: number): boolean

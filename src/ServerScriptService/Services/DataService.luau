@@ -261,10 +261,21 @@ function DataService.addXp(player: Player, amount: number): boolean
 end
 
 -- txType/sku voor Analytics (Economy): waar het snoep vandaan komt. Standaard "Gameplay".
+-- snoep dat je zelf verdient (hier telt de eventbonus)
+local EVENT_SKUS = { Pickup = true, Defeat = true, SeaMonster = true, AfkZone = true, Farm = true }
+local eventRest: { [Player]: number } = {}
+
 function DataService.addCandy(player: Player, amount: number, txType: string?, sku: string?)
 	local d = profiles[player]
 	if not d then
 		return
+	end
+	-- Power Event: extra snoep op wat je zelf verdient. Met rest, anders levert 1 snoepje nooit iets extra op.
+	if amount > 0 and sku and EVENT_SKUS[sku] and Config.eventActive(workspace:GetServerTimeNow()) then
+		local extra = (eventRest[player] or 0) + amount * Config.Event.candyBonus
+		local whole = math.floor(extra + 1e-6)
+		eventRest[player] = extra - whole
+		amount += whole
 	end
 	if amount > 0 then
 		DataService.bump(player, "candy", amount)

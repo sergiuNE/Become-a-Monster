@@ -151,11 +151,13 @@ function StatusController.init()
 			list.Padding = UDim.new(0, 10)
 			stripScale.Scale = 0.8
 		else
-			strip.Position = UDim2.fromOffset(330, 172)
-			strip.Size = UDim2.fromOffset(700, 84)
-			list.FillDirection = Enum.FillDirection.Horizontal
-			list.VerticalAlignment = Enum.VerticalAlignment.Center
-			list.Padding = UDim.new(0, 56)
+			-- smal scherm (tablet): naast elkaar schuift het tweede kaartje achter de doelbalk, dus onder elkaar
+			local narrow = root.Size.X.Offset < 2100
+			strip.Position = UDim2.fromOffset(330, if narrow then 215 else 172)
+			strip.Size = UDim2.fromOffset(700, if narrow then 200 else 84)
+			list.FillDirection = if narrow then Enum.FillDirection.Vertical else Enum.FillDirection.Horizontal
+			list.VerticalAlignment = if narrow then Enum.VerticalAlignment.Top else Enum.VerticalAlignment.Center
+			list.Padding = UDim.new(0, if narrow then 12 else 56)
 			stripScale.Scale = 1
 		end
 	end

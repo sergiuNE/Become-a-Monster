@@ -39,6 +39,43 @@ function PowerController.init()
 		end
 		lastJump = t
 	end)
+	-- de springknop op het scherm zelf: ingedrukt = omhoog, losgelaten = zakken (werkt ook als JumpRequest
+	-- niet blijft komen)
+	task.spawn(function()
+		local pg = player:WaitForChild("PlayerGui")
+		local hooked: { [Instance]: boolean } = {}
+		local function hook(o: Instance)
+			if o.Name ~= "JumpButton" or not o:IsA("GuiObject") or hooked[o] then
+				return
+			end
+			hooked[o] = true
+			local function isPress(input: InputObject): boolean
+				return input.UserInputType == Enum.UserInputType.Touch
+					or input.UserInputType == Enum.UserInputType.MouseButton1
+			end
+			o.InputBegan:Connect(function(input)
+				if isPress(input) then
+					holding = true
+					freshPress = true
+					-- ook als de vinger van de knop af schuift telt het loslaten
+					input:GetPropertyChangedSignal("UserInputState"):Connect(function()
+						if input.UserInputState == Enum.UserInputState.End then
+							holding = false
+						end
+					end)
+				end
+			end)
+			o.InputEnded:Connect(function(input)
+				if isPress(input) then
+					holding = false
+				end
+			end)
+		end
+		for _, d in pg:GetDescendants() do
+			hook(d)
+		end
+		pg.DescendantAdded:Connect(hook)
+	end)
 	local function jumpHeld(): boolean
 		return holding or os.clock() - lastJump < 0.2
 	end

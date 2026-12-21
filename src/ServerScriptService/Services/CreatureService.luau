@@ -398,7 +398,7 @@ local function dropOrb(pos: Vector3, kind: string)
 	local orb = Instance.new("Part")
 	orb.Name = "PowerOrb"
 	orb.Shape = Enum.PartType.Ball
-	orb.Size = Vector3.one * 1.8
+	orb.Size = Vector3.one * Config.PowerOrb.size
 	orb.Material = Enum.Material.Neon
 	orb.Color = def.color
 	orb.Anchored = true
@@ -408,50 +408,46 @@ local function dropOrb(pos: Vector3, kind: string)
 	orb.Position = pos + Vector3.new(0, 1.5, 0)
 	orb:SetAttribute("Power", def.power)
 	orb:SetAttribute("From", kind)
-	-- Power Event: grote bol, langer, vaak een eventkracht, met glitters en een naambordje
+	-- grote bol met glitters en een naambordje, vaak een gave kracht
 	local lifetime = Config.PowerOrb.lifetime
-	if Config.eventActive(workspace:GetServerTimeNow()) then
-		local E = Config.Event
-		lifetime = E.lifetime
-		orb.Size = Vector3.one * E.size
-		orb:SetAttribute("Seconds", E.seconds)
-		local label = string.upper(def.power) .. "!"
-		local tint = def.color
-		if math.random() < E.specialChance then
-			local pick = E.powers[math.random(1, #E.powers)]
-			label, tint = pick.label, pick.color
-			orb.Color = tint
-			orb:SetAttribute("Power", pick.power)
-		end
-		local sparkle = Instance.new("ParticleEmitter")
-		sparkle.Texture = "rbxasset://textures/particles/sparkles_main.dds"
-		sparkle.Color = ColorSequence.new(tint, Color3.new(1, 1, 1))
-		sparkle.LightEmission = 1
-		sparkle.Size = NumberSequence.new(0.6, 0)
-		sparkle.Lifetime = NumberRange.new(0.6, 1)
-		sparkle.Rate = 12
-		sparkle.Speed = NumberRange.new(1, 3)
-		sparkle.SpreadAngle = Vector2.new(180, 180)
-		sparkle.Parent = orb
-		local tag = Instance.new("BillboardGui")
-		tag.Name = "EventTag"
-		tag.Size = UDim2.fromOffset(110, 34)
-		tag.StudsOffsetWorldSpace = Vector3.new(0, E.size, 0)
-		tag.AlwaysOnTop = true
-		tag.MaxDistance = 90
-		local t = Instance.new("TextLabel")
-		t.Size = UDim2.fromScale(1, 1)
-		t.BackgroundTransparency = 1
-		t.Font = Enum.Font.FredokaOne
-		t.TextScaled = true
-		t.Text = label
-		t.TextColor3 = tint
-		t.Parent = tag
-		local stroke = Instance.new("UIStroke")
-		stroke.Thickness = 3
-		stroke.Parent = t
-		tag.Parent = orb
+	local E = Config.PowerOrb
+	orb:SetAttribute("Seconds", E.seconds)
+	local label = string.upper(def.power) .. "!"
+	local tint = def.color
+	if math.random() < E.specialChance then
+		local pick = E.powers[math.random(1, #E.powers)]
+		label, tint = pick.label, pick.color
+		orb.Color = tint
+		orb:SetAttribute("Power", pick.power)
 	end
+	local sparkle = Instance.new("ParticleEmitter")
+	sparkle.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	sparkle.Color = ColorSequence.new(tint, Color3.new(1, 1, 1))
+	sparkle.LightEmission = 1
+	sparkle.Size = NumberSequence.new(0.6, 0)
+	sparkle.Lifetime = NumberRange.new(0.6, 1)
+	sparkle.Rate = 12
+	sparkle.Speed = NumberRange.new(1, 3)
+	sparkle.SpreadAngle = Vector2.new(180, 180)
+	sparkle.Parent = orb
+	local tag = Instance.new("BillboardGui")
+	tag.Name = "EventTag"
+	tag.Size = UDim2.fromOffset(110, 34)
+	tag.StudsOffsetWorldSpace = Vector3.new(0, E.size, 0)
+	tag.AlwaysOnTop = true
+	tag.MaxDistance = 90
+	local t = Instance.new("TextLabel")
+	t.Size = UDim2.fromScale(1, 1)
+	t.BackgroundTransparency = 1
+	t.Font = Enum.Font.FredokaOne
+	t.TextScaled = true
+	t.Text = label
+	t.TextColor3 = tint
+	t.Parent = tag
+	local stroke = Instance.new("UIStroke")
+	stroke.Thickness = 3
+	stroke.Parent = t
+	tag.Parent = orb
 	local light = Instance.new("PointLight")
 	light.Color = orb.Color
 	light.Range = 10
@@ -549,9 +545,7 @@ local function defeat(c: Creature, attacker: Player)
 			return
 		end
 		done = true
-		if Config.eventActive(workspace:GetServerTimeNow()) then
-			dropOrb(c.root.Position, c.kind) -- in het event laat ook een getemd wezen een bol vallen
-		end
+		dropOrb(c.root.Position, c.kind) -- ook een getemd wezen laat een bol vallen
 		local d = DataService.get(player)
 		if d then
 			d.pets[c.kind] = (d.pets[c.kind] or 0) + 1

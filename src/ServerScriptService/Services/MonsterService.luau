@@ -148,7 +148,7 @@ local function powerFx(player: Player, char: Model, power: string)
 		return
 	end
 	local color = Color3.fromRGB(255, 140, 40)
-	for _, p in Config.Event.powers do
+	for _, p in Config.PowerOrb.powers do
 		if p.power == power then
 			color = p.color
 		end
