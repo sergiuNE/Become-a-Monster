@@ -113,7 +113,8 @@ function PowerController.init()
 	-- Grote monsters: camera verder weg, zodat je niet in je eigen monster kijkt.
 	local function zoom()
 		local h = (player:GetAttribute("MonsterHeight") :: number?) or 0
-		local minZoom = math.max(0.5, h * 1.3)
+		-- grote monsters (bazen tot 22 studs) verder weg: op een telefoon vulde je eigen lijf het halve scherm
+		local minZoom = math.max(0.5, math.min(h * (if h > 8 then 2.1 else 1.3), 46))
 		player.CameraMinZoomDistance = minZoom
 		player.CameraMaxZoomDistance = math.max(128, minZoom * 3)
 	end

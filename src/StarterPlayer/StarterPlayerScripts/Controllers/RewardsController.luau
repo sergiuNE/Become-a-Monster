@@ -968,6 +968,11 @@ local function refreshGifts()
 	)
 end
 
+-- andere controllers (event) tonen dezelfde beloningskaart
+function RewardsController.showCard(info: any)
+	burst(info)
+end
+
 function RewardsController.init()
 	local pg = player:WaitForChild("PlayerGui")
 	overlay = UiBits.new(

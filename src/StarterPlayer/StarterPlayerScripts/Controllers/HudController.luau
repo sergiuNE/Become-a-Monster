@@ -160,7 +160,8 @@ function HudController.init()
 		-- console (tv): 5% marge rondom, want tv's snijden de rand van het beeld af (overscan)
 		local m = if game:GetService("GuiService"):IsTenFootInterface() then 0.05 else 0
 		local w, h = v.X * (1 - 2 * m), v.Y * (1 - 2 * m)
-		local s = math.clamp(h / 1000, 0.45, 1)
+		-- ook op de breedte letten: op een tablet (4:3) liep de rij rechtsboven anders over de snoepteller
+		local s = math.clamp(math.min(h / 1000, w / 1800), 0.45, 1)
 		fit.Scale = s
 		root.Position = UDim2.fromOffset(v.X * m, v.Y * m)
 		root.Size = UDim2.fromOffset(w / s, h / s)
@@ -408,6 +409,17 @@ function HudController.init()
 		false
 	)
 	bonkBtn.Activated:Connect(bonk)
+	-- op pc (muis/toetsen) is de knop overbodig: daar sla je met een klik. Alleen op touch en console tonen.
+	do
+		local input = game:GetService("UserInputService")
+		local function showBonk()
+			bonkHolder.Visible = input.TouchEnabled or (input.GamepadEnabled and not input.KeyboardEnabled)
+		end
+		input.LastInputTypeChanged:Connect(showBonk)
+		input:GetPropertyChangedSignal("TouchEnabled"):Connect(showBonk)
+		workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(showBonk)
+		showBonk()
+	end
 	-- console/controller: R2 = BONK (zwaard pakken + slaan), ook zonder eerst de werkbalk
 	game:GetService("ContextActionService"):BindAction("Bonk", function(_, state)
 		if state == Enum.UserInputState.Begin then
@@ -512,7 +524,9 @@ function HudController.init()
 		-- Invite, Codes en Top: groot scherm naast het tandwiel; telefoon als tweede kolom rechts
 		for i, b in rightBtns do
 			if compact then
-				square(b, UDim2.new(1, -186, 0, 182 + (i - 1) * 112), true)
+				-- de 4e knop (R$) zou op de springknop en BONK vallen: die staat naast het tandwiel
+				local pos = if i > 3 then UDim2.new(1, -186, 0, 62) else UDim2.new(1, -186, 0, 182 + (i - 1) * 112)
+				square(b, pos, true)
 			else
 				square(b, UDim2.new(1, -186 - (#right - i) * 116, 0, 34), true)
 			end

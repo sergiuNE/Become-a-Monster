@@ -22,6 +22,7 @@ for _, name in
 		"PowerHintController",
 		"StatusController",
 		"PromptController",
+		"EventController",
 	}
 do
 	task.spawn(function()

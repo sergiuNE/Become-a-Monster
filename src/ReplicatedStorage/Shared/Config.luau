@@ -1226,6 +1226,29 @@ Config.PowerOrb = {
 	pickupRadius = 5,
 }
 
+-- ---------- Power Event (zelfde verhaal als de Roblox-eventpagina "Event: Steal Powers!") ----------
+-- Tijdens het event: grotere gouden bollen met vaak een extra gave kracht (vliegen, zweven, hoog springen, dashen),
+-- die langer duurt. Datums in UTC (os.time); nu 19 dec 17:30 t/m 28 dec 17:30 Belgische tijd.
+Config.Event = {
+	name = "POWER EVENT",
+	starts = 1797697800,
+	ends = 1798475400,
+	seconds = 45, -- zo lang geeft een eventbol de kracht (normaal Config.PowerOrb.seconds)
+	lifetime = 25,
+	size = 2.8,
+	specialChance = 0.6, -- kans op een eventkracht i.p.v. de kracht van het wezen
+	powers = {
+		{ power = "Fly", label = "FLY!", color = Color3.fromRGB(255, 215, 50) },
+		{ power = "Glide", label = "GLIDE!", color = Color3.fromRGB(185, 100, 255) },
+		{ power = "Bounce", label = "BOUNCE!", color = Color3.fromRGB(90, 235, 80) },
+		{ power = "Sprint", label = "DASH!", color = Color3.fromRGB(255, 140, 40) },
+	},
+}
+
+function Config.eventActive(now: number): boolean
+	return now >= Config.Event.starts and now < Config.Event.ends
+end
+
 -- Hints na de tutorial: pijlen pas als het zin heeft (niet meteen alles tegelijk).
 Config.Hints = {
 	swordCandy = 2000, -- pas vanaf zoveel snoep wijzen naar de zwaardwinkel (en alleen als je het volgende zwaard kunt kopen)

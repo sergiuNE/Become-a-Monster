@@ -281,7 +281,9 @@ function CreatureAnimController.init()
 			-- stapritme (per soort)
 			local g = e.gait
 			local before = math.sin(e.phase)
-			e.phase += dt * (g.rate + speed * 0.5) * math.max(e.w, 0.15)
+			-- rustig, natuurlijk stapritme: grote monsters stappen trager, snel rennen wordt geen trillen (max 12)
+			local stride = math.clamp(math.sqrt(s / 3), 0.85, 1.7)
+			e.phase += dt * (math.min(g.rate + speed * 0.3, 12) / stride) * math.max(e.w, 0.15)
 			local amp = (e :: any).amp or 1
 			local hop = math.abs(math.sin(e.phase)) * s * g.hop * e.w * amp -- spelers (amp 1.9) hupsen duidelijk
 			local waddle = math.sin(e.phase) * g.waddle * e.w * amp
