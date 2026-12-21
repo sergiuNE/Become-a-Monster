@@ -11,6 +11,7 @@ local TweenService = game:GetService("TweenService")
 
 local Net = require(ReplicatedStorage.Shared.Net)
 local Config = require(ReplicatedStorage.Shared.Config)
+local Format = require(game:GetService("ReplicatedStorage").Shared.Format)
 local Sfx = require(ReplicatedStorage.Shared.Sfx)
 
 local player = Players.LocalPlayer
@@ -500,7 +501,12 @@ function CombatController.init()
 			and attacker.Character
 			and attacker.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 		if root then
-			pcall(popNumber, root.Position + Vector3.new(0, root.Size.X, 0), "-" .. damage, Color3.new(1, 1, 1))
+			pcall(
+				popNumber,
+				root.Position + Vector3.new(0, root.Size.X, 0),
+				"-" .. Format.short(damage),
+				Color3.new(1, 1, 1)
+			)
 			-- vonken op de kant waar het zwaard raakt, en het wezen deinst terug
 			local hit = root.Position
 			if atkRoot then
@@ -576,7 +582,7 @@ function CombatController.init()
 			screenFlash(Color3.fromRGB(91, 227, 26))
 			toast((name or "Sword") .. " unlocked!", Color3.fromRGB(140, 255, 90))
 		elseif name then
-			toast("Need " .. tostring(price) .. " candy for " .. name, Color3.fromRGB(255, 150, 20))
+			toast("Need " .. Format.short(price or 0) .. " candy for " .. name, Color3.fromRGB(255, 150, 20))
 		else
 			toast("You have the best sword!", Color3.fromRGB(255, 220, 60))
 		end

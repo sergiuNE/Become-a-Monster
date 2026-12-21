@@ -11,6 +11,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Format = require(game:GetService("ReplicatedStorage").Shared.Format)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Funnels = require(script.Parent.Funnels)
 local DataService = require(script.Parent.DataService)
@@ -70,7 +71,7 @@ function ZoneService.buy(player: Player, zoneId: string): boolean?
 		return notify(player, "Defeat the " .. pretty(prev.boss) .. " first!", "warn")
 	end
 	if not DataService.spendCandy(player, z.unlockPrice, "Unlock_" .. zoneId, "Gameplay") then
-		return notify(player, ("You need %d candy!"):format(z.unlockPrice), "warn")
+		return notify(player, "You need " .. Format.short(z.unlockPrice) .. " candy!", "warn")
 	end
 	d.zones[zoneId] = true
 	Funnels.onboarding(player, "SecondIsland")
@@ -95,7 +96,7 @@ local function hookGate(gate: Instance)
 	local p = Instance.new("ProximityPrompt")
 	p.Name = "UnlockPrompt"
 	p.ActionText = if z.mapReady then "Unlock " .. pretty(zoneId) else "Coming soon"
-	p.ObjectText = if z.mapReady then ("%d Candy"):format(z.unlockPrice) else pretty(zoneId)
+	p.ObjectText = if z.mapReady then Format.short(z.unlockPrice) .. " Candy" else pretty(zoneId)
 	p.HoldDuration = 0 -- één keer drukken
 	p.MaxActivationDistance = 22
 	p.RequiresLineOfSight = false

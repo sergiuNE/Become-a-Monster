@@ -12,6 +12,7 @@ local TweenService = game:GetService("TweenService")
 
 local M = require(ReplicatedStorage:WaitForChild("FolkStudUI")) :: any
 local Config = require(ReplicatedStorage.Shared.Config)
+local Format = require(game:GetService("ReplicatedStorage").Shared.Format)
 local Net = require(ReplicatedStorage.Shared.Net)
 local UiBits = require(ReplicatedStorage.Shared.UiBits)
 
@@ -49,12 +50,7 @@ local function pretty(id: string): string
 end
 
 local function fmt(n: number): string
-	if n >= 1e6 then
-		return (string.gsub(("%.1fM"):format(n / 1e6), "%.0M", "M"))
-	elseif n >= 1e3 then
-		return (string.gsub(("%.1fK"):format(n / 1e3), "%.0K", "K"))
-	end
-	return tostring(n)
+	return Format.short(n)
 end
 
 local function palOf(c: Color3): { Color3 }

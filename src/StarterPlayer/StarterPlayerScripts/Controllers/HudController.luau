@@ -14,6 +14,7 @@ local SocialService = game:GetService("SocialService")
 local TweenService = game:GetService("TweenService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Format = require(game:GetService("ReplicatedStorage").Shared.Format)
 local Net = require(ReplicatedStorage.Shared.Net)
 local UiBits = require(ReplicatedStorage.Shared.UiBits)
 
@@ -35,12 +36,7 @@ local RARITY = {
 local floaters: { any } = {}
 
 local function fmt(n: number): string
-	if n >= 1e6 then
-		return (string.gsub(("%.1fM"):format(n / 1e6), "%.0M", "M"))
-	elseif n >= 1e4 then
-		return (string.gsub(("%.1fK"):format(n / 1e3), "%.0K", "K"))
-	end
-	return tostring(math.floor(n))
+	return Format.short(n)
 end
 
 local function pretty(id: string): string
@@ -208,7 +204,7 @@ function HudController.init()
 				if player:GetAttribute("AtHome") then
 					lbl.Text = "Town"
 				elseif player:GetAttribute("HasHome") == false then
-					lbl.Text = "Home " .. math.floor(Config.Home.price / 1000) .. "K"
+					lbl.Text = "Home " .. Format.short(Config.Home.price)
 				else
 					lbl.Text = "Home"
 				end
@@ -327,6 +323,10 @@ function HudController.init()
 	UiBits.corner(fill, 17)
 	new("UIGradient", { Color = ColorSequence.new(hex("FF4FB8"), hex("B04BFF")) }, fill)
 	local zoneText = label(zone, "NEXT ZONE", 20, UDim2.fromScale(0.5, 0.5), 5)
+	zone.ZIndex = 12 -- boven het grote snoepje van de teller, anders valt de tekst erachter
+	UiBits.fit(zoneText, function()
+		return 456
+	end)
 
 	local pill = UiBits.dark(top, "CandyPill", UDim2.fromOffset(110, 54), UDim2.fromOffset(330, 84), 3, 0.25)
 	UiBits.corner(pill, 22)

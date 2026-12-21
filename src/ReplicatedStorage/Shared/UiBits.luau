@@ -5,6 +5,7 @@
 -- window() maakt dezelfde structuur als de kit (Root/Fit, Stage/Pop), zodat FolkStudUI.show werkt.
 
 local TweenService = game:GetService("TweenService")
+local TextService = game:GetService("TextService")
 
 local UiBits = {}
 
@@ -78,6 +79,32 @@ function UiBits.label(parent: Instance, text: string, size: number, pos: UDim2, 
 	}, parent)
 	new("UIStroke", { Name = "UIStroke", Thickness = 3.7, Color = BLACK, LineJoinMode = Enum.LineJoinMode.Bevel }, l)
 	return l
+end
+
+-- Tekst die niet past wordt kleiner gezet (met een UIScale, zodat andere code TextSize vrij mag zetten).
+-- width() geeft de ruimte die er is; 0 = niet passen.
+function UiBits.fit(l: TextLabel, width: () -> number)
+	local scale = new("UIScale", { Name = "FitScale" }, l)
+	local function apply()
+		local avail = width()
+		if l.Text == "" or avail <= 0 then
+			scale.Scale = 1
+			return
+		end
+		local params = Instance.new("GetTextBoundsParams")
+		params.Text, params.Font, params.Size, params.Width = l.Text, l.FontFace, l.TextSize, 4000
+		local ok, bounds = pcall(TextService.GetTextBoundsAsync, TextService, params)
+		if ok then
+			scale.Scale = math.clamp(avail / math.max(bounds.X, 1), 0.4, 1)
+		end
+	end
+	local function queue()
+		task.spawn(apply)
+	end
+	l:GetPropertyChangedSignal("Text"):Connect(queue)
+	l:GetPropertyChangedSignal("TextSize"):Connect(queue)
+	queue()
+	return queue
 end
 
 function UiBits.sticker(parent: Instance, image: string, size: number, pos: UDim2, z: number): Frame
@@ -334,7 +361,12 @@ function UiBits.gloss(
 		textX = if text then w / 2 + (if iconOut then is * 0.28 else h * 0.3) else w / 2
 	end
 	if text then
-		UiBits.label(b, text, textSize or math.floor(h * 0.46), UDim2.fromOffset(textX, h * 0.44), 8)
+		local l = UiBits.label(b, text, textSize or math.floor(h * 0.46), UDim2.fromOffset(textX, h * 0.44), 8)
+		local iconRoom = if icon then (if iconOut then (iconSize or h * 1.15) * 0.45 else h * 0.95) else 0
+		local refit = UiBits.fit(l, function()
+			return b.Size.X.Offset - 26 - iconRoom
+		end)
+		b:GetPropertyChangedSignal("Size"):Connect(refit)
 	end
 	local sc = new("UIScale", { Name = "Pop" }, b)
 	local function to(v: number, t: number)

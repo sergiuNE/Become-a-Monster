@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Format = require(game:GetService("ReplicatedStorage").Shared.Format)
 local Net = require(ReplicatedStorage.Shared.Net)
 local UiBits = require(ReplicatedStorage.Shared.UiBits)
 
@@ -74,6 +75,15 @@ function GoalController.init()
 	-- waarom: één kort zinnetje onder de balk (tutorial: wat het je oplevert)
 	local why = UiBits.label(holder, "", 20, UDim2.new(0.5, 0, 1, 14), 6, hex("FFE14A"))
 	why.Name = "Why"
+	UiBits.fit(why, function()
+		return W + 60
+	end)
+	-- titel mag de beloning rechts niet raken
+	UiBits.fit(title, function()
+		return W
+			- 76
+			- (if reward.Text ~= "" then reward.TextBounds.X / math.max(holder.AbsoluteSize.X / W, 0.01) + 48 else 12)
+	end)
 	-- GO: snel naar de baas / poort / ketel van dit doel (geen lange wandeling)
 	local go = UiBits.gloss(holder, "Go", UDim2.new(1, 48, 0.5, 0), 84, 56, UiBits.PAL.lime, 18, "GO!", 26)
 	go.Visible = false
@@ -137,7 +147,7 @@ function GoalController.init()
 				else HINT_ICON[goal.hint] or Config.Icons.trophy
 			have = (player:GetAttribute("GoalHave") :: number?) or 0
 			need = (player:GetAttribute("GoalNeed") :: number?) or goal.need
-			rw = "+" .. goal.candy
+			rw = "+" .. Format.short(goal.candy)
 			color = hex("120C1E")
 		end
 		holder.Visible = true
@@ -157,7 +167,7 @@ function GoalController.init()
 		local g = gi and Config.Goals[gi]
 		go.Visible = not tut and g ~= nil and (g.hint == "boss" or g.hint == "gate" or g.hint == "cauldron")
 		title.Text = text
-		count.Text = if need > 1 then (have .. "/" .. need) else ""
+		count.Text = if need > 1 then (Format.short(have) .. "/" .. Format.short(need)) else ""
 		reward.Text = rw
 		rewardIcon.Visible = rw ~= ""
 		stroke.Color = color

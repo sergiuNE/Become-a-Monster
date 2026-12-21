@@ -7,6 +7,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Format = require(game:GetService("ReplicatedStorage").Shared.Format)
 local Net = require(ReplicatedStorage.Shared.Net)
 local UiBits = require(ReplicatedStorage.Shared.UiBits)
 local M = require(ReplicatedStorage:WaitForChild("FolkStudUI")) :: any
@@ -20,12 +21,7 @@ local function pretty(id: string): string
 end
 
 local function fmt(n: number): string
-	if n >= 1e6 then
-		return (string.format("%.1fM", n / 1e6):gsub("%.0M", "M"))
-	elseif n >= 1e3 then
-		return (string.format("%.1fK", n / 1e3):gsub("%.0K", "K"))
-	end
-	return tostring(n)
+	return Format.short(n)
 end
 
 function IslandsController.init()

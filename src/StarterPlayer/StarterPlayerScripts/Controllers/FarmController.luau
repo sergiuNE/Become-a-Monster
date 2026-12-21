@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Format = require(game:GetService("ReplicatedStorage").Shared.Format)
 local Net = require(ReplicatedStorage.Shared.Net)
 local UiBits = require(ReplicatedStorage.Shared.UiBits)
 local M = require(ReplicatedStorage:WaitForChild("FolkStudUI")) :: any
@@ -95,7 +96,7 @@ local function setup(m: Model)
 		local p = Instance.new("ProximityPrompt")
 		p.Name = action
 		p.ActionText = text
-		p.ObjectText = if action == "feed" then ("%d candy"):format(Config.Farm.feedCost) else ""
+		p.ObjectText = if action == "feed" then Format.short(Config.Farm.feedCost) .. " candy" else ""
 		p.KeyboardKeyCode = key
 		p.GamepadKeyCode = pad
 		p.MaxActivationDistance = Config.Farm.reach - 2
@@ -213,7 +214,7 @@ local function refreshShop()
 				else ""
 			local lbl = r.btn:FindFirstChild("Label", true) :: TextLabel?
 			if lbl then
-				lbl.Text = if price then tostring(price) else "DONE!"
+				lbl.Text = if price then Format.short(price) else "DONE!"
 			end
 			UiBits.setGloss(r.btn, if price then PAL.lime else PAL.green)
 			local ic = r.btn:FindFirstChild("Icon", true)
@@ -354,15 +355,17 @@ end
 
 local function buildShop(pg: Instance): ScreenGui
 	local list = Config.Farm.shop
-	local h = 90 + #list * 104
-	local gui, win, close = UiBits.window2(pg, "FolkFarmShop", 640, h, "Farm Shop", Config.Icons.paw, true)
+	-- twee kolommen: 9 rijen onder elkaar werden op een telefoon onleesbaar klein
+	local h = 90 + math.ceil(#list / 2) * 104
+	local gui, win, close = UiBits.window2(pg, "FolkFarmShop", 1240, h, "Farm Shop", Config.Icons.paw, true)
 	close.Activated:Connect(function()
 		M.show(gui, false)
 	end)
 	for i, item in list do
-		local y = 64 + (i - 1) * 104
+		local x = 24 + ((i - 1) % 2) * 600
+		local y = 64 + ((i - 1) // 2) * 104
 		local pal = (PAL :: any)[item.color] or PAL.lime
-		local row = UiBits.card(win, "R" .. item.id, UDim2.fromOffset(24, y), UDim2.fromOffset(592, 90), pal, 4)
+		local row = UiBits.card(win, "R" .. item.id, UDim2.fromOffset(x, y), UDim2.fromOffset(592, 90), pal, 4)
 		local t = UiBits.label(row, string.upper(item.name), 30, UDim2.fromOffset(28, 30), 7)
 		t.AnchorPoint = Vector2.new(0, 0.5)
 		local lv = UiBits.label(row, "", 20, UDim2.fromOffset(28, 64), 7)

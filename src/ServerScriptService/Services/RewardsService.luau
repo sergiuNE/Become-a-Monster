@@ -9,6 +9,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Format = require(game:GetService("ReplicatedStorage").Shared.Format)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Rewards = require(ReplicatedStorage.Shared.Core.Rewards)
 local Funnels = require(script.Parent.Funnels)
@@ -71,7 +72,7 @@ local function claimDaily(player: Player)
 	local day = C.days[streak]
 	local items = {}
 	DataService.addCandy(player, day.candy, "TimedReward", "Daily")
-	table.insert(items, "+" .. day.candy .. " candy")
+	table.insert(items, "+" .. Format.short(day.candy) .. " candy")
 	if day.spins then
 		d.extraSpins += day.spins
 		table.insert(items, "+" .. day.spins .. " spin")
@@ -117,7 +118,7 @@ local function claimPlaytime(player: Player, index: any)
 	local items = {}
 	if gift.candy then
 		DataService.addCandy(player, gift.candy, "TimedReward", "Playtime")
-		table.insert(items, "+" .. gift.candy .. " candy")
+		table.insert(items, "+" .. Format.short(gift.candy) .. " candy")
 	end
 	if gift.spins then
 		d.extraSpins += gift.spins
@@ -172,7 +173,7 @@ local function spin(player: Player)
 	local text
 	if seg.kind == "candy" then
 		DataService.addCandy(player, seg.amount, "TimedReward", "FreeSpin")
-		text = "+" .. seg.amount .. " candy"
+		text = "+" .. Format.short(seg.amount) .. " candy"
 	elseif seg.kind == "boost" then
 		addBoost(player, seg.seconds)
 		text = "2x candy for " .. seg.seconds // 60 .. " min"
@@ -204,7 +205,7 @@ function RewardsService.superSpin(player: Player): (number?, string?)
 	local text
 	if seg.kind == "candy" then
 		DataService.addCandy(player, seg.amount, "IAP", "LuckySpin")
-		text = "+" .. seg.amount .. " candy"
+		text = "+" .. Format.short(seg.amount) .. " candy"
 	elseif seg.kind == "boost" then
 		addBoost(player, seg.seconds)
 		text = "2x candy for " .. seg.seconds // 3600 .. " hours"
@@ -214,7 +215,7 @@ function RewardsService.superSpin(player: Player): (number?, string?)
 	elseif seg.kind == "sword" then
 		if d.swords[seg.id] then
 			DataService.addCandy(player, 5000, "IAP", "LuckySpin") -- al in bezit: snoep i.p.v. dubbel zwaard
-			text = "You had " .. seg.id .. ": +5000 candy"
+			text = "You had " .. seg.id .. ": +5K candy"
 		else
 			require(script.Parent.SwordService).grant(player, seg.id)
 			text = "NEW SWORD: " .. seg.label
@@ -265,7 +266,7 @@ local function redeem(player: Player, raw: any)
 	local parts = {}
 	if def.candy then
 		DataService.addCandy(player, def.candy, "Onboarding", "Code")
-		table.insert(parts, "+" .. def.candy .. " candy")
+		table.insert(parts, "+" .. Format.short(def.candy) .. " candy")
 	end
 	if def.spins then
 		d.extraSpins += def.spins
@@ -299,7 +300,7 @@ local function claimQuest(player: Player, id: any)
 		return notify(player, "Not done yet!", "warn")
 	end
 	d.claimedQuests[id] = true
-	local items = { "+" .. q.candy .. " candy" }
+	local items = { "+" .. Format.short(q.candy) .. " candy" }
 	DataService.addCandy(player, q.candy, "Gameplay", "Quest")
 	if q.spins then
 		d.extraSpins += q.spins
@@ -342,7 +343,7 @@ local function handleInvite(player: Player)
 		DataService.sync(referrer)
 		Net.get("RewardBurst"):FireClient(referrer, {
 			title = "FRIEND JOINED!",
-			items = { player.DisplayName, "+" .. Config.Invite.candy .. " candy", "2x candy 15 min" },
+			items = { player.DisplayName, "+" .. Format.short(Config.Invite.candy) .. " candy", "2x candy 15 min" },
 		})
 	end
 end
@@ -367,7 +368,7 @@ local function starterPack(player: Player)
 	Net.get("RewardBurst"):FireClient(player, {
 		title = "STARTER PACK!",
 		items = {
-			"+" .. S.candy .. " candy",
+			"+" .. Format.short(S.candy) .. " candy",
 			"+" .. S.spins .. " spins",
 			"2x candy " .. S.boostSeconds // 60 .. " min",
 		},

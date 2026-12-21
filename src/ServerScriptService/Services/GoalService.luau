@@ -7,6 +7,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Format = require(game:GetService("ReplicatedStorage").Shared.Format)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Goals = require(ReplicatedStorage.Shared.Core.Goals)
 local Funnels = require(script.Parent.Funnels)
@@ -38,7 +39,10 @@ function GoalService.check(player: Player)
 	DataService.sync(player)
 	DataService.save(player)
 	Net.get("RewardBurst")
-		:FireClient(player, { title = "GOAL DONE!", items = { goal.text, "+" .. goal.candy .. " candy" } })
+		:FireClient(
+			player,
+			{ title = "GOAL DONE!", items = { goal.text, "+" .. Format.short(goal.candy) .. " candy" } }
+		)
 end
 
 function GoalService.init()

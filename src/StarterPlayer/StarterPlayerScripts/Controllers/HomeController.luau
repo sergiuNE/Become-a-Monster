@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Format = require(game:GetService("ReplicatedStorage").Shared.Format)
 local Net = require(ReplicatedStorage.Shared.Net)
 local UiBits = require(ReplicatedStorage.Shared.UiBits)
 local M = require(ReplicatedStorage:WaitForChild("FolkStudUI")) :: any
@@ -48,7 +49,7 @@ local function buildShop(pg: Instance)
 		local free = info.have >= info.need
 		prog.Text = ("Monsters: %d/%d = FREE"):format(math.min(info.have, info.need), info.need)
 		if buyLbl then
-			buyLbl.Text = if free then "GET IT FREE" else ("BUY %d CANDY"):format(info.price)
+			buyLbl.Text = if free then "GET IT FREE" else "BUY " .. Format.short(info.price) .. " CANDY"
 		end
 		if not gui.Enabled then
 			local ui = require(script.Parent.UiController) :: any

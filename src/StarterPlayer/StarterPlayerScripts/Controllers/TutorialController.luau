@@ -16,6 +16,7 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Format = require(game:GetService("ReplicatedStorage").Shared.Format)
 local Net = require(ReplicatedStorage.Shared.Net)
 
 local player = Players.LocalPlayer
@@ -476,7 +477,13 @@ function TutorialController.init()
 				if player:GetAttribute("AtHome") or player:GetAttribute("HasHome") or os.clock() > tipUntil then
 					tip = nil
 				else
-					say("BUY YOUR HOME!", Config.Icons.home, nil, nil, Config.Home.price .. " candy: your own farm")
+					say(
+						"BUY YOUR HOME!",
+						Config.Icons.home,
+						nil,
+						nil,
+						Format.short(Config.Home.price) .. " candy: your own farm"
+					)
 					pointAt(nil)
 					pointAtUi(homeTile())
 					return
@@ -536,7 +543,13 @@ function TutorialController.init()
 			if candy >= price then
 				say("BREW A POTION!", Config.Icons.potion, nil, nil, "Become a monster with a power")
 			else
-				say("GET CANDY FOR A POTION", Config.Icons.candy, candy, price, "A potion costs " .. price .. " candy")
+				say(
+					"GET CANDY FOR A POTION",
+					Config.Icons.candy,
+					candy,
+					price,
+					"A potion costs " .. Format.short(price) .. " candy"
+				)
 			end
 			pointAt(if candy >= price then cauldron() else nearestTagged("Candy", hrp.Position))
 		elseif step == 5 then

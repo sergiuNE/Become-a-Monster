@@ -261,7 +261,7 @@ end
 
 -- Snoep in de wereld (fase 1: alleen Pumpkin Town)
 Config.Candy = {
-	value = 1, -- basiswaarde per snoepje, maal de bonus van je monster
+	value = 2, -- basiswaarde per snoepje, maal de bonus van je monster
 	maxActive = 80,
 	respawnSeconds = 1.5,
 	pickupRadius = 4.5,
@@ -634,7 +634,7 @@ Config.MonsterSword = { baseHeight = 6, minScale = 0.6, maxScale = 3 }
 Config.Creatures = {
 	Jelly = {
 		hp = 3,
-		candy = 5,
+		candy = 10,
 		power = "Bounce",
 		tameable = true,
 		count = 8,
@@ -644,7 +644,7 @@ Config.Creatures = {
 	},
 	PumpkinPup = {
 		hp = 5,
-		candy = 8,
+		candy = 16,
 		power = "Roll",
 		tameable = true,
 		count = 6,
@@ -654,7 +654,7 @@ Config.Creatures = {
 	},
 	BatBuddy = {
 		hp = 4,
-		candy = 6,
+		candy = 12,
 		power = "Glide",
 		tameable = false,
 		count = 5,
@@ -664,7 +664,7 @@ Config.Creatures = {
 	},
 	CandyGolem = {
 		hp = 40,
-		candy = 120,
+		candy = 240,
 		power = "Smash",
 		tameable = false,
 		count = 1,
@@ -674,8 +674,8 @@ Config.Creatures = {
 	},
 	-- Wereldbazen van deze zone (model in ServerStorage.Creatures; size = hoogte in studs).
 	JungleKing = {
-		hp = 150,
-		candy = 1500,
+		hp = 90,
+		candy = 3000,
 		power = "Smash",
 		tameable = false,
 		count = 1,
@@ -686,8 +686,8 @@ Config.Creatures = {
 		area = { x = -470, z = -120, radius = 55 }, -- open plek met ruïnes in de jungle (west)
 	},
 	SwampCroc = {
-		hp = 300,
-		candy = 1000,
+		hp = 180,
+		candy = 2000,
 		power = "Swim",
 		tameable = false,
 		count = 1,
@@ -700,7 +700,7 @@ Config.Creatures = {
 	-- Crystal Caves (eiland noord): wilde wezens en twee bazen, alleen op dat eiland
 	EyeOrb = {
 		hp = 12,
-		candy = 25,
+		candy = 50,
 		power = "Float",
 		tameable = true,
 		count = 5,
@@ -711,7 +711,7 @@ Config.Creatures = {
 	},
 	GeodeCrawler = {
 		hp = 18,
-		candy = 35,
+		candy = 70,
 		power = "Smash",
 		tameable = true,
 		count = 4,
@@ -722,7 +722,7 @@ Config.Creatures = {
 	},
 	ShroomElder = {
 		hp = 15,
-		candy = 30,
+		candy = 60,
 		power = "Bounce",
 		tameable = true,
 		count = 4,
@@ -733,7 +733,7 @@ Config.Creatures = {
 	},
 	ChainWisp = {
 		hp = 10,
-		candy = 22,
+		candy = 44,
 		power = "Float",
 		tameable = false,
 		count = 3,
@@ -743,8 +743,8 @@ Config.Creatures = {
 		area = { x = 0, z = -540, radius = 160, minY = 52 },
 	},
 	AncientGuardian = {
-		hp = 300, -- was 450: duurde te lang met een Candy Cane (vriend-feedback)
-		candy = 4000,
+		hp = 180, -- was 450: duurde te lang met een Candy Cane (vriend-feedback)
+		candy = 8000,
 		power = "Smash",
 		tameable = false,
 		count = 1,
@@ -755,8 +755,8 @@ Config.Creatures = {
 		area = { x = 0, z = -560, radius = 40, minY = 52 },
 	},
 	VenomWidow = {
-		hp = 700,
-		candy = 3200,
+		hp = 420,
+		candy = 6400,
 		power = "Bounce",
 		tameable = false,
 		count = 1,
@@ -769,7 +769,7 @@ Config.Creatures = {
 	-- Sunny Dunes (eiland oost, map/sunny_dunes_*.luau): wilde wezens en twee bazen
 	FennecFox = {
 		hp = 30,
-		candy = 60,
+		candy = 120,
 		power = "Sprint",
 		tameable = true,
 		count = 5,
@@ -780,7 +780,7 @@ Config.Creatures = {
 	},
 	SandStinger = {
 		hp = 36,
-		candy = 70,
+		candy = 140,
 		power = "Roll",
 		tameable = true,
 		count = 4,
@@ -791,7 +791,7 @@ Config.Creatures = {
 	},
 	Cacti = {
 		hp = 34,
-		candy = 65,
+		candy = 130,
 		power = "Bounce",
 		tameable = true,
 		count = 4,
@@ -802,7 +802,7 @@ Config.Creatures = {
 	},
 	CaravanCamel = {
 		hp = 48,
-		candy = 95,
+		candy = 190,
 		power = "Sprint",
 		tameable = true,
 		count = 3,
@@ -812,8 +812,8 @@ Config.Creatures = {
 		area = { x = 580, z = 0, radius = 170, minY = 52 },
 	},
 	TyrantRex = {
-		hp = 1500,
-		candy = 10000,
+		hp = 900,
+		candy = 20000,
 		power = "Sprint",
 		tameable = false,
 		count = 1,
@@ -824,8 +824,8 @@ Config.Creatures = {
 		area = { x = 700, z = 40, radius = 45, minY = 52 }, -- grote duin oost
 	},
 	StormGriffin = {
-		hp = 2000,
-		candy = 8500,
+		hp = 1200,
+		candy = 17000,
 		power = "Fly",
 		tameable = false,
 		count = 1,
@@ -837,7 +837,7 @@ Config.Creatures = {
 	}, -- Frosty Peaks (eiland zuid, map/frosty_peaks_*.luau): wilde wezens en twee bazen
 	PenguinKing = {
 		hp = 80,
-		candy = 160,
+		candy = 320,
 		power = "IceSlide",
 		tameable = true,
 		count = 5,
@@ -848,7 +848,7 @@ Config.Creatures = {
 	},
 	FrostWolf = {
 		hp = 95,
-		candy = 190,
+		candy = 380,
 		power = "Sprint",
 		tameable = true,
 		count = 4,
@@ -859,7 +859,7 @@ Config.Creatures = {
 	},
 	IceStag = {
 		hp = 105,
-		candy = 210,
+		candy = 420,
 		power = "IceSlide",
 		tameable = true,
 		count = 4,
@@ -870,7 +870,7 @@ Config.Creatures = {
 	},
 	PolarBear = {
 		hp = 130,
-		candy = 260,
+		candy = 520,
 		power = "Smash",
 		tameable = true,
 		count = 3,
@@ -880,8 +880,8 @@ Config.Creatures = {
 		area = { x = 60, z = 570, radius = 160, minY = 52 },
 	},
 	FrostMammoth = {
-		hp = 3000,
-		candy = 25000,
+		hp = 1800,
+		candy = 50000,
 		power = "IceSlide",
 		tameable = false,
 		count = 1,
@@ -892,8 +892,8 @@ Config.Creatures = {
 		area = { x = -5, z = 630, radius = 35, minY = 52 }, -- dal tussen de twee pieken
 	},
 	CursedKitsune = {
-		hp = 5000,
-		candy = 21000,
+		hp = 3000,
+		candy = 42000,
 		power = "Sprint",
 		tameable = false,
 		count = 1,
@@ -905,7 +905,7 @@ Config.Creatures = {
 	}, -- Lava Land (eiland noordoost, map/lava_land_*.luau): wilde wezens en twee bazen
 	LavaJelly = {
 		hp = 300,
-		candy = 600,
+		candy = 1200,
 		power = "Float",
 		tameable = true,
 		count = 5,
@@ -916,7 +916,7 @@ Config.Creatures = {
 	},
 	LavaTurtle = {
 		hp = 380,
-		candy = 760,
+		candy = 1520,
 		power = "Roll",
 		tameable = true,
 		count = 4,
@@ -927,7 +927,7 @@ Config.Creatures = {
 	},
 	FlameStag = {
 		hp = 420,
-		candy = 840,
+		candy = 1680,
 		power = "Sprint",
 		tameable = true,
 		count = 4,
@@ -938,7 +938,7 @@ Config.Creatures = {
 	},
 	LavaRhino = {
 		hp = 500,
-		candy = 1000,
+		candy = 2000,
 		power = "Smash",
 		tameable = true,
 		count = 3,
@@ -948,8 +948,8 @@ Config.Creatures = {
 		area = { x = 480, z = -470, radius = 130, minY = 52 },
 	},
 	EmberDragon = {
-		hp = 20000,
-		candy = 90000,
+		hp = 12000,
+		candy = 180000,
 		power = "Fly",
 		tameable = false,
 		count = 1,
@@ -960,8 +960,8 @@ Config.Creatures = {
 		area = { x = 420, z = -560, radius = 30, minY = 52 }, -- westflank van de vulkaan
 	},
 	BoneHydra = {
-		hp = 6000,
-		candy = 80000,
+		hp = 3600,
+		candy = 160000,
 		power = "Swim",
 		tameable = false,
 		count = 1,
@@ -974,7 +974,7 @@ Config.Creatures = {
 	}, -- Candy Castle (eiland zuidoost, map/candy_castle_*.luau): wilde wezens en twee bazen
 	CandySnail = {
 		hp = 1800,
-		candy = 3600,
+		candy = 7200,
 		power = "Magnet",
 		tameable = true,
 		count = 5,
@@ -985,7 +985,7 @@ Config.Creatures = {
 	},
 	CupcakeOcto = {
 		hp = 2100,
-		candy = 4200,
+		candy = 8400,
 		power = "Swim",
 		tameable = true,
 		count = 4,
@@ -996,7 +996,7 @@ Config.Creatures = {
 	},
 	CandyReindeer = {
 		hp = 2500,
-		candy = 5000,
+		candy = 10000,
 		power = "Sprint",
 		tameable = true,
 		count = 4,
@@ -1007,7 +1007,7 @@ Config.Creatures = {
 	},
 	CandyUnicorn = {
 		hp = 3000,
-		candy = 6000,
+		candy = 12000,
 		power = "Sprint",
 		tameable = true,
 		count = 3,
@@ -1017,8 +1017,8 @@ Config.Creatures = {
 		area = { x = 530, z = 430, radius = 130, minY = 52 },
 	},
 	KingSlime = {
-		hp = 20000,
-		candy = 500000,
+		hp = 12000,
+		candy = 1000000,
 		power = "Bounce",
 		tameable = false,
 		count = 1,
@@ -1029,8 +1029,8 @@ Config.Creatures = {
 		area = { x = 490, z = 370, radius = 30, minY = 52 }, -- bij het chocolademeer
 	},
 	ChocoGolem = {
-		hp = 100000,
-		candy = 420000,
+		hp = 60000,
+		candy = 840000,
 		power = "Smash",
 		tameable = false,
 		count = 1,
@@ -1044,7 +1044,7 @@ Config.Creatures = {
 	-- Legendary en Mythic: zeldzaam (1) en niet tembaar.
 	GlassWing = {
 		hp = 26,
-		candy = 52,
+		candy = 104,
 		power = "Glide",
 		tameable = true,
 		count = 3,
@@ -1055,7 +1055,7 @@ Config.Creatures = {
 	},
 	Mimic = {
 		hp = 20,
-		candy = 40,
+		candy = 80,
 		power = "Magnet",
 		tameable = true,
 		count = 3,
@@ -1066,7 +1066,7 @@ Config.Creatures = {
 	},
 	Shardback = {
 		hp = 44,
-		candy = 88,
+		candy = 176,
 		power = "Sprint",
 		tameable = true,
 		count = 2,
@@ -1077,7 +1077,7 @@ Config.Creatures = {
 	},
 	SandWorm = {
 		hp = 58,
-		candy = 110,
+		candy = 220,
 		power = "Swim",
 		tameable = true,
 		count = 3,
@@ -1088,7 +1088,7 @@ Config.Creatures = {
 	},
 	CactusGolem = {
 		hp = 99,
-		candy = 187,
+		candy = 374,
 		power = "Smash",
 		tameable = true,
 		count = 2,
@@ -1099,7 +1099,7 @@ Config.Creatures = {
 	},
 	SunHawk = {
 		hp = 135,
-		candy = 255,
+		candy = 510,
 		power = "Fly",
 		tameable = false,
 		count = 1,
@@ -1110,7 +1110,7 @@ Config.Creatures = {
 	},
 	SnowOwl = {
 		hp = 110,
-		candy = 220,
+		candy = 440,
 		power = "Glide",
 		tameable = true,
 		count = 3,
@@ -1121,7 +1121,7 @@ Config.Creatures = {
 	},
 	FrostSpider = {
 		hp = 110,
-		candy = 220,
+		candy = 440,
 		power = "Bounce",
 		tameable = true,
 		count = 3,
@@ -1132,7 +1132,7 @@ Config.Creatures = {
 	},
 	Yeti = {
 		hp = 330,
-		candy = 660,
+		candy = 1320,
 		power = "IceSlide",
 		tameable = false,
 		count = 1,
@@ -1143,7 +1143,7 @@ Config.Creatures = {
 	},
 	EmberBat = {
 		hp = 450,
-		candy = 900,
+		candy = 1800,
 		power = "Glide",
 		tameable = true,
 		count = 3,
@@ -1154,7 +1154,7 @@ Config.Creatures = {
 	},
 	EmberSpirit = {
 		hp = 450,
-		candy = 900,
+		candy = 1800,
 		power = "Float",
 		tameable = true,
 		count = 3,
@@ -1165,7 +1165,7 @@ Config.Creatures = {
 	},
 	MagmaGolem = {
 		hp = 1350,
-		candy = 2700,
+		candy = 5400,
 		power = "Smash",
 		tameable = false,
 		count = 1,
@@ -1176,7 +1176,7 @@ Config.Creatures = {
 	},
 	CupcakeSpider = {
 		hp = 2600,
-		candy = 5200,
+		candy = 10400,
 		power = "Bounce",
 		tameable = true,
 		count = 3,
@@ -1187,7 +1187,7 @@ Config.Creatures = {
 	},
 	RainbowBird = {
 		hp = 3380,
-		candy = 6760,
+		candy = 13520,
 		power = "Glide",
 		tameable = true,
 		count = 3,
@@ -1198,7 +1198,7 @@ Config.Creatures = {
 	},
 	CandyDragon = {
 		hp = 10400,
-		candy = 20800,
+		candy = 41600,
 		power = "Fly",
 		tameable = false,
 		count = 1,
@@ -1427,27 +1427,27 @@ Config.Goals = {
 		hint = "creature",
 	},
 	{ text = "Brew a potion", kind = "stat", stat = "brewed", need = 1, candy = 50, hint = "cauldron" },
-	{ text = "Grab 200 candy", kind = "stat", stat = "candy", need = 200, candy = 100, hint = "candy" },
-	{ text = "Bonk 10 creatures", kind = "stat", stat = "defeated", need = 10, candy = 150, hint = "creature" },
+	{ text = "Grab 100 candy", kind = "stat", stat = "candy", need = 100, candy = 100, hint = "candy" },
+	{ text = "Bonk 7 creatures", kind = "stat", stat = "defeated", need = 7, candy = 150, hint = "creature" },
 	{ text = "Brew potions: get 3 monsters", kind = "found", need = 3, candy = 200, hint = "cauldron" },
 	{ text = "Get the Candy Cane", kind = "sword", id = "CandyCane", need = 1, candy = 250, hint = "shop" },
 	{ text = "Defeat the Jungle King", kind = "boss", id = "JungleKing", candy = 400, hint = "boss" },
 	{ text = "Open Crystal Caves", kind = "zone", id = "CrystalCaves", candy = 300, hint = "gate" },
 	{ text = "Tame a pet", kind = "stat", stat = "tamed", need = 1, candy = 400, hint = "creature" },
-	{ text = "Brew potions: get 6 monsters", kind = "found", need = 6, candy = 600, hint = "cauldron" },
+	{ text = "Brew potions: get 5 monsters", kind = "found", need = 5, candy = 600, hint = "cauldron" },
 	{ text = "Defeat the Ancient Guardian", kind = "boss", id = "AncientGuardian", candy = 1500, hint = "boss" },
 	{ text = "Open Sunny Dunes", kind = "zone", id = "SunnyDunes", candy = 1000, hint = "gate" },
 	{ text = "Get the Lollipop Blade", kind = "sword", id = "Lollipop", need = 1, candy = 1500, hint = "shop" },
-	{ text = "Bonk 75 creatures", kind = "stat", stat = "defeated", need = 75, candy = 2000, hint = "creature" },
+	{ text = "Bonk 40 creatures", kind = "stat", stat = "defeated", need = 40, candy = 2000, hint = "creature" },
 	{ text = "Defeat the Tyrant Rex", kind = "boss", id = "TyrantRex", candy = 5000, hint = "boss" },
 	{ text = "Open Frosty Peaks", kind = "zone", id = "FrostyPeaks", candy = 4000, hint = "gate" },
-	{ text = "Brew potions: get 15 monsters", kind = "found", need = 15, candy = 8000, hint = "cauldron" },
+	{ text = "Brew potions: get 10 monsters", kind = "found", need = 10, candy = 8000, hint = "cauldron" },
 	{ text = "Defeat the Frost Mammoth", kind = "boss", id = "FrostMammoth", candy = 20000, hint = "boss" },
 	{ text = "Open Lava Land", kind = "zone", id = "LavaLand", candy = 15000, hint = "gate" },
 	{ text = "Get the Star Blade", kind = "sword", id = "StarBlade", need = 1, candy = 30000, hint = "shop" },
 	{ text = "Defeat the Bone Hydra", kind = "boss", id = "BoneHydra", candy = 80000, hint = "boss" },
 	{ text = "Open Candy Castle", kind = "zone", id = "CandyCastle", candy = 60000, hint = "gate" },
-	{ text = "Bonk 150 creatures", kind = "stat", stat = "defeated", need = 150, candy = 100000, hint = "creature" },
+	{ text = "Bonk 80 creatures", kind = "stat", stat = "defeated", need = 80, candy = 100000, hint = "creature" },
 	{ text = "Defeat the King Slime", kind = "boss", id = "KingSlime", candy = 500000, hint = "boss" },
 }
 

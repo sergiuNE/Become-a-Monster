@@ -9,6 +9,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Format = require(game:GetService("ReplicatedStorage").Shared.Format)
 local Net = require(ReplicatedStorage.Shared.Net)
 local DataService = require(script.Parent.DataService)
 
@@ -86,14 +87,7 @@ end
 
 -- ---------- borden op het plein (Leaderboard1 = snoep, Leaderboard2 = monsters) ----------
 local function fmtNum(n: number): string
-	if n >= 1e9 then
-		return ("%.1fB"):format(n / 1e9)
-	elseif n >= 1e6 then
-		return ("%.1fM"):format(n / 1e6)
-	elseif n >= 1e3 then
-		return ("%.1fK"):format(n / 1e3)
-	end
-	return tostring(math.floor(n))
+	return Format.short(n)
 end
 
 -- Lijst voor een bord: de echte ranglijst, of (Studio zonder API / nog leeg) de spelers in deze server.

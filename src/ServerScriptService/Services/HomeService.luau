@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Format = require(game:GetService("ReplicatedStorage").Shared.Format)
 local Net = require(ReplicatedStorage.Shared.Net)
 local MarketplaceService = game:GetService("MarketplaceService")
 local RunService = game:GetService("RunService")
@@ -551,7 +552,8 @@ local function onLoaded(player: Player)
 		local away = math.clamp(os.time() - d.homeLast, 0, Config.Home.offlineMaxHours * 3600)
 		local got = payFarm(player, away)
 		if got > 0 then
-			Net.get("Notify"):FireClient(player, ("Your farm made %d candy while you were away!"):format(got), "good")
+			Net.get("Notify")
+				:FireClient(player, "Your farm made " .. Format.short(got) .. " candy while you were away!", "good")
 		end
 	else
 		d.homeLast = os.time()

@@ -14,6 +14,7 @@ local TweenService = game:GetService("TweenService")
 
 local M = require(ReplicatedStorage:WaitForChild("FolkStudUI")) :: any
 local Config = require(ReplicatedStorage.Shared.Config)
+local Format = require(game:GetService("ReplicatedStorage").Shared.Format)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Rewards = require(ReplicatedStorage.Shared.Core.Rewards)
 local UiBits = require(ReplicatedStorage.Shared.UiBits)
@@ -176,7 +177,7 @@ local function dayIcon(day: any): string
 end
 
 local function dayText(day: any): string
-	return "+" .. day.candy .. " Candy"
+	return "+" .. Format.short(day.candy) .. " Candy"
 end
 
 local function buildDaily(pg: Instance)
@@ -669,7 +670,7 @@ local function buildQuests(pg: Instance)
 			fill
 		)
 		local count = UiBits.label(track, "0/" .. q.need, 20, UDim2.fromScale(0.5, 0.5), 8)
-		UiBits.label(row, "+" .. q.candy, 28, UDim2.fromOffset(600, 26), 7, hex("FFE14A"))
+		UiBits.label(row, "+" .. Format.short(q.candy), 28, UDim2.fromOffset(600, 26), 7, hex("FFE14A"))
 		UiBits.sticker(row, Config.Icons.candy, 40, UDim2.fromOffset(668, 26), 7)
 		local btn = UiBits.gloss(row, "Btn", UDim2.fromOffset(620, 70), 150, 48, PAL.sky, 14, "GO", 26)
 		btn.Activated:Connect(function()
@@ -873,7 +874,7 @@ local function giftText(g: any): string
 	if g.candy and (g.spins or g.boost) then
 		return "Mega Gift!"
 	elseif g.candy then
-		return "+" .. g.candy .. " Candy"
+		return "+" .. Format.short(g.candy) .. " Candy"
 	elseif g.spins then
 		return "+" .. g.spins .. " Spin" .. (if g.spins > 1 then "s" else "")
 	end

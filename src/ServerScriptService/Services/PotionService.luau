@@ -5,6 +5,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Format = require(game:GetService("ReplicatedStorage").Shared.Format)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Roll = require(ReplicatedStorage.Shared.Core.Roll)
 local DataService = require(script.Parent.DataService)
@@ -109,7 +110,7 @@ local function addPrompt(parent: Instance, zoneId: string)
 	local p = Instance.new("ProximityPrompt")
 	p.Name = "BrewPrompt"
 	p.ActionText = "Brew potion"
-	p.ObjectText = ("%d Candy"):format(z.potionPrice)
+	p.ObjectText = Format.short(z.potionPrice) .. " Candy"
 	p.HoldDuration = 0 -- één keer drukken
 	p.MaxActivationDistance = 16
 	p.RequiresLineOfSight = false

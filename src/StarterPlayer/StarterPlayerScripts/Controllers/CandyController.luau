@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
+local Format = require(game:GetService("ReplicatedStorage").Shared.Format)
 local Net = require(ReplicatedStorage.Shared.Net)
 
 local CandyController = {}
@@ -29,7 +30,7 @@ local function popText(pos: Vector3, amount: number, color: Color3)
 	t.BackgroundTransparency = 1
 	t.Font = Enum.Font.FredokaOne
 	t.TextScaled = true
-	t.Text = "+" .. amount
+	t.Text = "+" .. Format.short(amount)
 	t.TextColor3 = color
 	t.Parent = bb
 	local s = Instance.new("UIStroke")

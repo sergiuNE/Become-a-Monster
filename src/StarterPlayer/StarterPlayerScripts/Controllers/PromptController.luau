@@ -36,7 +36,7 @@ local function show(prompt: ProximityPrompt, inputType: Enum.ProximityPromptInpu
 	local bb = Instance.new("BillboardGui")
 	bb.Name = "FolkPrompt"
 	bb.AlwaysOnTop = true
-	bb.Size = UDim2.fromOffset(260, 96)
+	bb.Size = UDim2.fromOffset(360, 96)
 	bb.StudsOffsetWorldSpace = Vector3.new(0, 2.5, 0)
 	bb.Adornee = prompt.Parent :: Instance
 	bb.ResetOnSpawn = false
@@ -44,15 +44,17 @@ local function show(prompt: ProximityPrompt, inputType: Enum.ProximityPromptInpu
 	bb.Parent = pg
 	local scale = UiBits.new("UIScale", { Scale = 0.3 }, bb)
 	local text = prompt.ActionText
-	local btn = UiBits.gloss(bb, "Button", UDim2.fromScale(0.5, 0.42), 240, 64, UiBits.PAL.sun, 22, text, 28)
-	local sub = UiBits.label(bb, prompt.ObjectText, 18, UDim2.new(0.5, 0, 1, -8), 12, Color3.new(1, 1, 1))
-	sub.Visible = prompt.ObjectText ~= ""
 	local key = keyText(prompt, inputType)
+	-- met een toets schuift de knop naar rechts, zodat de toets ernaast staat en niet op de tekst
+	local cx = if key ~= "" then 210 else 180
+	local btn = UiBits.gloss(bb, "Button", UDim2.new(0, cx, 0.42, 0), 260, 64, UiBits.PAL.sun, 22, text, 28)
+	local sub = UiBits.label(bb, prompt.ObjectText, 18, UDim2.new(0, cx, 1, -8), 12, Color3.new(1, 1, 1))
+	sub.Visible = prompt.ObjectText ~= ""
 	if key ~= "" then
 		-- grote felle toets: wit lettertype met zwarte rand (donkere letter op de zwarte rand was onleesbaar)
 		local k = UiBits.new("Frame", {
 			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromOffset(14, 16),
+			Position = UDim2.new(0, 42, 0.42, -3),
 			Size = UDim2.fromOffset(56, 56),
 			BackgroundColor3 = Color3.fromRGB(46, 160, 255),
 			ZIndex = 14,
