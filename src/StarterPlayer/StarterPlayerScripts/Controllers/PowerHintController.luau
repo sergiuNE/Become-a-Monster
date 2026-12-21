@@ -100,7 +100,7 @@ local function makeButton(parent: Instance, kind: string): GuiObject
 		-- de lip onderaan: zo zie je dat het een toets is
 		local lip = UiBits.new("Frame", {
 			AnchorPoint = Vector2.new(0.5, 0),
-			Position = UDim2.new(0.5, 0, 1, -12),
+			Position = UDim2.new(0.5, 0, 1, -84),
 			Size = UDim2.new(1, -8, 0, 10),
 			BackgroundColor3 = hex("C9C3D9"),
 			BorderSizePixel = 0,
@@ -182,7 +182,7 @@ local function showCard(power: string)
 	local cam = workspace.CurrentCamera
 	local fitScale = if cam and cam.ViewportSize.Y < 520 then 0.62 else 1
 	card.AnchorPoint = Vector2.new(0.5, 1)
-	card.Position = UDim2.new(0.5, 0, 1, -24)
+	card.Position = UDim2.new(0.5, 0, 1, -96)
 	local scale = UiBits.new("UIScale", { Scale = 0 }, card)
 	tween(scale, 0.35, { Scale = fitScale }, Enum.EasingStyle.Back)
 

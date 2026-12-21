@@ -362,9 +362,13 @@ function UiBits.gloss(
 	end
 	if text then
 		local l = UiBits.label(b, text, textSize or math.floor(h * 0.46), UDim2.fromOffset(textX, h * 0.44), 8)
-		local iconRoom = if icon then (if iconOut then (iconSize or h * 1.15) * 0.45 else h * 0.95) else 0
+		-- vierkante tegels hebben het icoon boven de tekst: dan gaat er geen breedte af
+		local iconRoom = if icon and w > h * 1.3
+			then (if iconOut then (iconSize or h * 1.15) * 0.45 else h * 0.95)
+			else 0
 		local refit = UiBits.fit(l, function()
-			return b.Size.X.Offset - 26 - iconRoom
+			local square = b.Size.X.Offset <= b.Size.Y.Offset * 1.3
+			return b.Size.X.Offset - (if square then 8 else 26 + iconRoom)
 		end)
 		b:GetPropertyChangedSignal("Size"):Connect(refit)
 	end

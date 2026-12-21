@@ -91,7 +91,7 @@ local function bigButton()
 	local holder = UiBits.new("Frame", {
 		BackgroundTransparency = 1,
 		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -150),
+		Position = UDim2.new(0.5, 0, 1, -82),
 		Size = UDim2.fromOffset(460, 96),
 	}, gui)
 	local scale = UiBits.new("UIScale", {}, holder)
@@ -124,9 +124,17 @@ function ZoneGateController.init()
 	local gui, btn, price = bigButton()
 	local lbl = btn:FindFirstChild("Label", true) :: TextLabel?
 	local current: string? = nil
-	btn.Activated:Connect(function()
+	local function unlock()
 		if current and (status(current)) then
 			Net.get("BuyZone"):FireServer(current, false)
+		end
+	end
+	btn.Activated:Connect(unlock)
+	-- toets E (controller X) doet hetzelfde als de knop
+	local input = game:GetService("UserInputService")
+	input.InputBegan:Connect(function(i, processed)
+		if not processed and gui.Enabled and (i.KeyCode == Enum.KeyCode.E or i.KeyCode == Enum.KeyCode.ButtonX) then
+			unlock()
 		end
 	end)
 	local acc = 0
@@ -150,7 +158,26 @@ function ZoneGateController.init()
 			end
 		end
 		current = best
-		gui.Enabled = best ~= nil
+		gui.Enabled = best ~= nil and not player:GetAttribute("MenuOpen")
+		-- toets naast de knop (nooit erop)
+		local key: string? = nil
+		if current and (status(current)) and not input.TouchEnabled then
+			key = if input.GamepadEnabled and not input.KeyboardEnabled then "X" else "E"
+		end
+		local holder = gui:FindFirstChildOfClass("Frame") :: Frame
+		local badge = holder:FindFirstChild("Key")
+		if badge and badge:GetAttribute("Text") ~= key then
+			badge:Destroy()
+			badge = nil
+		end
+		if not badge and key and key ~= "" then
+			local made = (require(script.Parent.PromptController) :: any).keyBadge(
+				holder,
+				key,
+				UDim2.new(0, -30, 0.5, -3)
+			)
+			made:SetAttribute("Text", key)
+		end
 		if best and lbl then
 			local ok, text = status(best)
 			lbl.Text = text
