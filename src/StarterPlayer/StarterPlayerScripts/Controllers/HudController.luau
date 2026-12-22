@@ -106,6 +106,8 @@ local function bonk()
 	end
 end
 
+HudController.bonk = bonk -- ook voor de tutorial (vanzelf zwaaien)
+
 -- Menu open = achtergrond wazig (BlurEffect op de camera, alleen lokaal). Alle vensters heten Folk*.
 local function watchBlur()
 	local blur = Instance.new("BlurEffect")
@@ -181,13 +183,26 @@ function HudController.init()
 		{ "Shop", Config.Icons.shop, PAL.red2, "FolkShop", nil },
 		{ "Monsters", Config.Icons.book, PAL.violet, "FolkIndex", nil },
 		{ "Spin", Config.Icons.spin, PAL.sun, "FolkSpin", "SpinReady" },
+		{
+			-- Robux-winkel apart: "Shop" is de snoepwinkel (zwaarden, drankjes)
+			"R$",
+			Config.Icons.superSpin,
+			PAL.mint,
+			function()
+				player:SetAttribute("ShopPage", "Passes")
+				openScreen("FolkShop")
+			end,
+			nil,
+		},
 	}
 	local leftBtns: { TextButton } = {}
 	local mainBtns: { TextButton } = {}
 	local function menuButton(m, pos: UDim2): TextButton
 		local b = UiBits.gloss(root, "Btn" .. m[1], pos, 270, 74, m[3], nil, m[1], 36, m[2], 96, true)
 		b.Activated:Connect(function()
-			if m[4] == "Home" then
+			if type(m[4]) == "function" then
+				m[4]()
+			elseif m[4] == "Home" then
 				-- bij je huis: terug naar de stad; anders naar je huis (of het koopscherm)
 				Net.get("HomeRequest"):FireServer(if player:GetAttribute("AtHome") then "back" else "go")
 			else
@@ -232,7 +247,7 @@ function HudController.init()
 		leftBtns[i] = menuButton(m, UDim2.fromOffset(160, 175 + (i - 1) * 88))
 	end
 	for i, m in mainMenu do
-		mainBtns[i] = menuButton(m, UDim2.new(1, -160, 0, 300 + (i - 1) * 88))
+		mainBtns[i] = menuButton(m, UDim2.new(1, -160, 0, 230 + (i - 1) * 88))
 	end
 
 	-- ---------- rechts ----------
@@ -269,16 +284,6 @@ function HudController.init()
 			PAL.sun,
 			function()
 				openScreen("FolkTop")
-			end,
-		},
-		{
-			-- Robux-winkel apart: "Shop" is de snoepwinkel (zwaarden, drankjes)
-			"R$",
-			Config.Icons.superSpin,
-			PAL.mint,
-			function()
-				player:SetAttribute("ShopPage", "Passes")
-				openScreen("FolkShop")
 			end,
 		},
 	}
@@ -518,19 +523,16 @@ function HudController.init()
 			local col, row = (i - 1) % 2, (i - 1) // 2
 			square(b, UDim2.fromOffset(70 + col * 116, 126 + row * 112), compact)
 		end
+		-- rechts: Shop, Monsters, Spin en R$ (telefoon: blok van 2 x 2, boven BONK en de springknop)
 		for i, b in mainBtns do
-			square(b, UDim2.new(1, -70, 0, 159 + (i - 1) * 105), compact)
+			local col, row = (i - 1) % 2, (i - 1) // 2
+			square(b, UDim2.new(1, -186 + col * 116, 0, 172 + row * 112), compact)
 		end
-		-- Invite, Codes en Top: groot scherm naast het tandwiel; telefoon als tweede kolom rechts
+		-- rechtsboven op één rij: Invite, Codes, Top en het tandwiel (elk scherm)
 		for i, b in rightBtns do
-			if compact then
-				-- de 4e knop (R$) zou op de springknop en BONK vallen: die staat naast het tandwiel
-				local pos = if i > 3 then UDim2.new(1, -186, 0, 52) else UDim2.new(1, -186, 0, 159 + (i - 1) * 105)
-				square(b, pos, true)
-			else
-				square(b, UDim2.new(1, -186 - (#right - i) * 116, 0, 34), true)
-			end
+			square(b, UDim2.new(1, -186 - (#right - i) * 116, 0, if compact then 48 else 34), true)
 		end
+		gear.Position = UDim2.new(1, -70, 0, if compact then 48 else 34)
 		-- het zwaard zit altijd in je hand en BONK zwaait: de Roblox-werkbalk is overal overbodig
 		pcall(function()
 			game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false)

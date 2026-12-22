@@ -191,7 +191,7 @@ local function fillFarm(player: Player, h: Home)
 		model.Name = player.Name .. "_Farm_" .. kind
 		local happy = farm(d).happy
 		if not happy[kind] then
-			happy[kind] = os.time() + decaySeconds(d) -- nieuw dier begint blij
+			happy[kind] = os.time() + decaySeconds(d) * 0.4 -- nieuw dier heeft honger: zo leer je voeren (een blij dier kon je niet voeren)
 		end
 		model:SetAttribute("Owner", player.UserId)
 		model:SetAttribute("Kind", kind)

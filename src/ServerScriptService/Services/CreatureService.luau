@@ -598,6 +598,9 @@ function CreatureService.swing(player: Player): number
 	end
 	local dmg = Combat.damage(swordDamage, (player:GetAttribute("CandyBonus") :: number?) or 1)
 		* ((player:GetAttribute("DamageMult") :: number?) or 1) -- Robux-pass 2x Power
+	if d and (d.stats.defeated or 0) < Config.Rookie.defeats then
+		dmg *= Config.Rookie.damageMult -- de eerste paar wezens gaan snel neer
+	end
 	local look = hrp.CFrame.LookVector
 	local hits = 0
 	for _, c in creatures do
@@ -812,6 +815,56 @@ function CreatureService.init()
 							end
 						end
 					end)
+				end
+			end
+		end
+	end)
+
+	-- Nieuwe speler zonder wezen in de buurt: zet er een (dat bij niemand anders staat) vlak voor hem neer.
+	task.spawn(function()
+		local R = Config.Rookie
+		while true do
+			task.wait(1.5)
+			for _, player in Players:GetPlayers() do
+				local d = DataService.get(player)
+				local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+				if not d or not hrp or (d.stats.defeated or 0) >= R.defeats or player:GetAttribute("AtHome") then
+					continue
+				end
+				local near, free: Creature? = false, nil
+				for _, c in creatures do
+					local def = Config.Creatures[c.kind]
+					if c.state ~= "alive" or def.boss or not c.root.Parent then
+						continue
+					end
+					if (c.root.Position - hrp.Position).Magnitude < R.near then
+						near = true
+						break
+					end
+					if c.kind == R.kind and not free then
+						local alone = true
+						for _, o in Players:GetPlayers() do
+							local h = o.Character and o.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+							if h and (h.Position - c.root.Position).Magnitude < 60 then
+								alone = false
+							end
+						end
+						free = if alone then c else nil
+					end
+				end
+				if near or not free then
+					continue
+				end
+				local c = free :: Creature
+				for _, turn in { 0, 0.6, -0.6, 1.3, -1.3, 3.1 } do
+					local dir = (hrp.CFrame * CFrame.Angles(0, turn, 0)).LookVector
+					local g = groundAt(hrp.Position.X + dir.X * R.spawnAhead, hrp.Position.Z + dir.Z * R.spawnAhead)
+					if g and math.abs(g.Y - hrp.Position.Y) < 10 then
+						c.model:PivotTo(CFrame.new(g + Vector3.new(0, Config.Creatures[c.kind].size * 0.5 + 0.5, 0)))
+						c.home = g
+						c.nextWander = os.clock() + 6
+						break
+					end
 				end
 			end
 		end

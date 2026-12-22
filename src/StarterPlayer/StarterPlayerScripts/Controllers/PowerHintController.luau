@@ -177,7 +177,9 @@ local function showCard(power: string)
 	-- een knop (kist, ketel, poort) of een venster gaat voor: dan even weg, zodat niets over elkaar valt
 	task.spawn(function()
 		while gui.Parent do
-			gui.Enabled = not player:GetAttribute("PromptBusy") and not player:GetAttribute("MenuOpen")
+			gui.Enabled = not player:GetAttribute("PromptBusy")
+				and not player:GetAttribute("MenuOpen")
+				and player:GetAttribute("Power") == power -- intussen een andere kracht: oude uitleg weg
 			task.wait(0.1)
 		end
 	end)

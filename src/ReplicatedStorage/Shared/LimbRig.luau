@@ -135,19 +135,42 @@ function LimbRig.collect(container: Instance): { Limb }
 	return out
 end
 
--- phase: stapritme, w: 0 stil .. 1 lopen, now: tijd, attack: 0..1 slag (armen naar voren)
-function LimbRig.pose(limbs: { Limb }, phase: number, w: number, now: number, attack: number?)
+-- Lengte van de poten (0 = geen losse poten): zo kiest de client een stap die past bij de snelheid.
+function LimbRig.legLength(limbs: { Limb }): number
+	local n = 0
+	for _, l in limbs do
+		if l.kind == "Leg" then
+			n = math.max(n, l.len)
+		end
+	end
+	return n
+end
+
+-- phase: stapritme, w: 0 stil .. 1 lopen, now: tijd, attack: 0..1 slag (armen naar voren),
+-- swing: hoe ver de poten zwaaien (radialen), air: 0..1 in de lucht (poten ingetrokken, armen omhoog)
+function LimbRig.pose(
+	limbs: { Limb },
+	phase: number,
+	w: number,
+	now: number,
+	attack: number?,
+	swing: number?,
+	air: number?
+)
 	local atk = attack or 0
+	local reach = swing or 0.7
+	local fly = air or 0
+	local ground = 1 - fly
 	for _, l in limbs do
 		local t: CFrame
 		if l.kind == "Leg" then
 			-- links en rechts tegengesteld; bij vier poten lopen de diagonalen samen
 			local s = l.side * (if l.back then -1 else 1)
-			local a = math.sin(phase) * 0.9 * w * s
-			local lift = math.max(0, math.sin(phase) * s) * 0.25 * w
+			local a = math.sin(phase) * reach * w * s * ground + fly * (if l.back then -0.7 else 0.6)
+			local lift = math.max(0, math.cos(phase) * s) * 0.22 * w * ground
 			t = CFrame.Angles(a - lift, 0, 0)
 		elseif l.kind == "Arm" then
-			local a = -math.sin(phase) * 0.65 * w * l.side
+			local a = -math.sin(phase) * reach * 0.75 * w * l.side * ground - fly * 0.9
 			local idle = math.sin(now * 1.8 + l.side) * 0.05 * (1 - w)
 			-- slaan: arm omhoog en naar voren
 			local hit = -atk * 1.4
@@ -155,11 +178,11 @@ function LimbRig.pose(limbs: { Limb }, phase: number, w: number, now: number, at
 		elseif l.kind == "Tail" then
 			t = CFrame.Angles(math.sin(now * 2.2) * 0.08, math.sin(now * 3 + phase) * (0.25 + 0.2 * w), 0)
 		elseif l.kind == "Wing" then
-			local flap = math.sin(now * (6 + 4 * w)) * (0.25 + 0.3 * w)
+			local flap = math.sin(now * (5 + 3 * w + 5 * fly)) * (0.2 + 0.25 * w + 0.4 * fly)
 			t = CFrame.Angles(0, 0, flap * l.side)
 		elseif l.kind == "Legs" then
 			-- alle poten in een stuk: snel heen en weer schuifelen
-			t = CFrame.Angles(math.sin(phase * 2) * 0.3 * w, 0, 0)
+			t = CFrame.Angles(math.sin(phase) * reach * 0.6 * w * ground + fly * 0.4, 0, 0)
 		elseif l.kind == "Head" then
 			-- knikken op het ritme, in rust rustig rondkijken
 			t = CFrame.Angles(math.sin(phase * 2) * 0.08 * w, math.sin(now * 0.7) * 0.25 * (1 - w), 0)

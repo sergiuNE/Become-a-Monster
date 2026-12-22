@@ -87,6 +87,11 @@ function GoalController.init()
 	-- GO: snel naar de baas / poort / ketel van dit doel (geen lange wandeling)
 	local go = UiBits.gloss(holder, "Go", UDim2.new(1, 48, 0.5, 0), 84, 56, UiBits.PAL.lime, 18, "GO!", 26)
 	go.Visible = false
+	-- wiebelt zachtjes: dit is de snelste weg naar de baas (funnel: 75% haakte daar af)
+	go.Rotation = -4
+	TweenService
+		:Create(go, TweenInfo.new(0.4, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Rotation = 4 })
+		:Play()
 	go.Activated:Connect(function()
 		local i = player:GetAttribute("GoalIndex") :: number?
 		local goal = i and Config.Goals[i]

@@ -40,6 +40,7 @@ export type Data = {
 	xp: number, -- ervaring (zeemonsters verslaan)
 	skins: { [string]: boolean }, -- verdiende skins (bv. haaien)
 	home: boolean, -- eigen huis vrijgespeeld
+	goalV: number, -- 2 = doelenlijst van 22 dec 2026 (twee doelen korter)
 	lastChest: number, -- schatkist in de stad: laatst geopend (os.time)
 	homeLast: number, -- laatste farm-opbrengst (os.time), voor snoep terwijl je weg was
 	bosses: { [string]: boolean }, -- verslagen bazen (poortbazen openen het volgende eiland)
@@ -71,6 +72,7 @@ local EXTRA = {
 	invitesRewarded = 0,
 	receipts = {},
 	lastChest = 0,
+	goalV = 1, -- versie van de doelenlijst (Config.Goals)
 }
 
 local DataService = {}
@@ -99,6 +101,7 @@ local function default(): Data
 		codes = {},
 		inviteBonus = false,
 		invitesRewarded = 0,
+		goalV = 2,
 		lastChest = 0,
 		receipts = {},
 		goal = 1,
@@ -141,6 +144,11 @@ local function load(player: Player): Data
 						(d :: any)[k] = result[k]
 					end
 				end
+				-- oude doelenlijst: "Grab 100 candy" en "Bonk 7" zijn weg, dus alles erna schuift op
+				if result.goalV ~= 2 then
+					d.goalV = 2
+					d.goal = if d.goal >= 7 then d.goal - 2 elseif d.goal >= 4 then 4 else d.goal
+				end
 			end
 			return d
 		end
@@ -152,6 +160,9 @@ local function load(player: Player): Data
 end
 
 local function save(player: Player): boolean
+	if DataService.noSave then
+		return true -- Studio-test (Debug "rookie"): niets van deze sessie bewaren
+	end
 	local d = profiles[player]
 	if not d or not store then
 		return store == nil -- zonder DataStore (Studio zonder API) is er niets te bewaren
@@ -189,6 +200,8 @@ local function save(player: Player): boolean
 				homeLast = d.homeLast,
 				farm = d.farm,
 				bosses = d.bosses,
+				lastChest = d.lastChest,
+				goalV = d.goalV,
 			}
 		end)
 	end)
@@ -196,6 +209,13 @@ local function save(player: Player): boolean
 		warn("[DataService] opslaan mislukt voor " .. player.Name .. ": " .. tostring(err))
 	end
 	return ok
+end
+
+-- Alleen voor Studio-tests: begin als nieuwe speler. Vanaf nu wordt deze sessie niets meer opgeslagen.
+DataService.noSave = false
+function DataService.testRookie(player: Player)
+	DataService.noSave = true
+	profiles[player] = default()
 end
 
 function DataService.get(player: Player): Data?

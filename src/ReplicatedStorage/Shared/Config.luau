@@ -80,7 +80,12 @@ Config.Zones = {
 -- Een zone komt vrij zodra je snoep unlockPrice haalt (je houdt je snoep).
 
 -- Drankje-reveal: zo lang duurt het scherm voor je transformeert (server wacht even lang).
-Config.Brew = { revealSeconds = 3.8 }
+-- firstMonsters: het gratis eerste drankje geeft meteen iets gaafs (funnel dec 2026: maar 31% werd ooit een monster)
+Config.Brew = { revealSeconds = 3.8, firstMonsters = { "BattyVamp", "Bony", "Ghosty" } }
+
+-- Nieuwe spelers (minder dan zoveel verslagen wezens): er staat altijd een makkelijk wezen vlakbij, slaat harder
+-- en het zwaard zwaait vanzelf als je dichtbij komt.
+Config.Rookie = { defeats = 3, damageMult = 3, kind = "Jelly", near = 24, spawnAhead = 15, autoBonkReach = 9 }
 
 -- Krachten: bewust weinig soorten, zodat elke kracht goed voelt.
 Config.Powers = {
@@ -1441,9 +1446,7 @@ Config.Goals = {
 		hint = "creature",
 	},
 	{ text = "Brew a potion", kind = "stat", stat = "brewed", need = 1, candy = 50, hint = "cauldron" },
-	{ text = "Grab 100 candy", kind = "stat", stat = "candy", need = 100, candy = 100, hint = "candy" },
-	{ text = "Bonk 7 creatures", kind = "stat", stat = "defeated", need = 7, candy = 150, hint = "creature" },
-	{ text = "Brew potions: get 3 monsters", kind = "found", need = 3, candy = 200, hint = "cauldron" },
+	{ text = "Brew potions: get 2 monsters", kind = "found", need = 2, candy = 200, hint = "cauldron" },
 	{ text = "Get the Candy Cane", kind = "sword", id = "CandyCane", need = 1, candy = 250, hint = "shop" },
 	{ text = "Defeat the Jungle King", kind = "boss", id = "JungleKing", candy = 400, hint = "boss" },
 	{ text = "Open Crystal Caves", kind = "zone", id = "CrystalCaves", candy = 300, hint = "gate" },

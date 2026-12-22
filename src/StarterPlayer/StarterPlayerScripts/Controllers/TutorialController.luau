@@ -16,6 +16,7 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local UiBits = require(game:GetService("ReplicatedStorage").Shared.UiBits)
 local Format = require(game:GetService("ReplicatedStorage").Shared.Format)
 local Net = require(ReplicatedStorage.Shared.Net)
 
@@ -24,7 +25,6 @@ local TutorialController = {}
 
 local ARROW_IMG = "rbxassetid://133041450497410" -- pijl uit de Folk Stud-kit (wijst naar rechts)
 local YELLOW = Color3.fromRGB(255, 230, 0)
-local CANDY_GOAL = 10
 -- minder en kleinere grondpijlen: met 14 grote pijlen voelde de kaart overvol (vriend-feedback)
 local PATH_COUNT = 8
 local PATH_STEP = 8 -- studs tussen pijlen
@@ -246,7 +246,6 @@ function TutorialController.init()
 		Scale = 1.2,
 	}):Play()
 
-	local candyStart = 0
 	local tip: string? = nil -- "sword" of "home" na de tutorial
 	local tipUntil = 0
 	local tipSword: any = nil
@@ -288,11 +287,6 @@ function TutorialController.init()
 		local hud = player.PlayerGui:FindFirstChild("Hud")
 		return hud and hud:FindFirstChild("BtnBonk", true) :: GuiObject?
 	end
-	player:GetAttributeChangedSignal("TutorialStep"):Connect(function()
-		if player:GetAttribute("TutorialStep") == 1 then
-			candyStart = (player:GetAttribute("Candy") :: number?) or 0
-		end
-	end)
 
 	-- Start: alleen voor nieuwe spelers (nog geen monster)
 	local decided = false
@@ -321,9 +315,66 @@ function TutorialController.init()
 			setStep(4)
 		end
 	end)
+	-- grote knop voor het gratis eerste drankje
+	local drinkGui = UiBits.new(
+		"ScreenGui",
+		{ Name = "FreePotion", ResetOnSpawn = false, DisplayOrder = 30 },
+		player:WaitForChild("PlayerGui")
+	)
+	local drinkHolder = UiBits.new("Frame", {
+		BackgroundTransparency = 1,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.6),
+		Size = UDim2.fromOffset(440, 104),
+	}, drinkGui)
+	local drinkFit = UiBits.new("UIScale", {}, drinkHolder)
+	local function fitDrink()
+		drinkFit.Scale = math.clamp(drinkGui.AbsoluteSize.Y / 800, 0.6, 1)
+	end
+	drinkGui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitDrink)
+	fitDrink()
+	local drink = UiBits.gloss(
+		drinkHolder,
+		"Drink",
+		UDim2.fromScale(0.5, 0.5),
+		440,
+		104,
+		UiBits.PAL.mint,
+		30,
+		"DRINK POTION!",
+		40,
+		Config.Icons.potion,
+		92
+	)
+	drink.Visible = false
+	drink.Rotation = -2
+	TweenService
+		:Create(
+			drink,
+			TweenInfo.new(0.35, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+			{ Rotation = 2 }
+		)
+		:Play()
+	local drunk = false
+	local function drinkNow()
+		if drunk then
+			return
+		end
+		drunk = true
+		drink.Visible = false
+		Net.get("FreePotion"):FireServer()
+		task.delay(6, function()
+			drunk = false -- niets gekregen (trage server)? dan mag het opnieuw
+		end)
+	end
+	drink.Activated:Connect(drinkNow)
 	Net.get("BrewResult").OnClientEvent:Connect(function(name: string?)
-		if name and player:GetAttribute("TutorialStep") == 4 then
-			setStep(5)
+		local step = player:GetAttribute("TutorialStep")
+		if name and step == 1 then
+			drink.Visible = false
+			task.delay(Config.Brew.revealSeconds + 0.6, setStep, 2)
+		elseif name and step == 4 then
+			setStep(6) -- temmen komt later als doel: zo is de uitleg korter
 		end
 	end)
 	Net.get("Tamed").OnClientEvent:Connect(function()
@@ -333,7 +384,7 @@ function TutorialController.init()
 	end)
 	Net.get("ShopResult").OnClientEvent:Connect(function(ok: boolean)
 		if ok and player:GetAttribute("TutorialStep") == 7 then
-			setStep(8) -- eerste zwaard gekocht
+			setStep(nil) -- eerste zwaard gekocht: klaar, nu de baas (doelbalk met GO)
 		end
 	end)
 
@@ -348,6 +399,35 @@ function TutorialController.init()
 	local function shopTile(): GuiObject?
 		local hud = player.PlayerGui:FindFirstChild("Hud")
 		return hud and hud:FindFirstChild("BtnShop", true) :: GuiObject?
+	end
+
+	-- nieuwe speler vlak bij een wezen: het zwaard zwaait vanzelf (eerste doelen)
+	task.spawn(function()
+		while true do
+			task.wait(0.4)
+			local goal = (player:GetAttribute("GoalIndex") :: number?) or 99
+			local step = player:GetAttribute("TutorialStep")
+			local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+			if hrp and goal <= 2 and (step == nil or step == 2) then
+				local t = nearestTagged("Creature", hrp.Position, function(m)
+					local def = Config.Creatures[m.Name]
+					return def ~= nil and not def.boss and not m:GetAttribute("Dizzy")
+				end)
+				if t and (t.Position - hrp.Position).Magnitude < Config.Rookie.autoBonkReach then
+					local flat = Vector3.new(t.Position.X, hrp.Position.Y, t.Position.Z)
+					if (flat - hrp.Position).Magnitude > 0.5 then
+						hrp.CFrame = CFrame.lookAt(hrp.Position, flat)
+					end
+					(require(script.Parent.HudController) :: any).bonk()
+				end
+			end
+		end
+	end)
+
+	if RunService:IsStudio() then
+		player:GetAttributeChangedSignal("RookieTest"):Connect(function()
+			setStep(1)
+		end)
 	end
 
 	-- lichtgolf door de grondpijlen
@@ -502,12 +582,17 @@ function TutorialController.init()
 		local candy = (player:GetAttribute("Candy") :: number?) or 0
 		pointAtUi(nil)
 		if step == 1 then
-			if candy - candyStart >= CANDY_GOAL then
+			-- meteen een monster worden: gratis drankje, één tik. Na 12 seconden vanzelf.
+			if player:GetAttribute("Monster") then
 				setStep(2)
 				return
 			end
-			say("GRAB CANDY!", Config.Icons.candy, math.max(candy - candyStart, 0), CANDY_GOAL, "Candy buys potions")
-			pointAt(nearestTagged("Candy", hrp.Position))
+			say("DRINK YOUR POTION!", Config.Icons.potion, nil, nil, "Turn into a monster!")
+			pointAt(nil)
+			drink.Visible = not drunk
+			if os.clock() - stepStart > 12 then
+				drinkNow()
+			end
 		elseif step == 2 then
 			local touch = game:GetService("UserInputService").TouchEnabled
 			say(
@@ -515,7 +600,7 @@ function TutorialController.init()
 				Config.SwordModels.icon.WoodenSword,
 				nil,
 				nil,
-				if touch then "Walk close, then tap BONK" else "Walk close, then click to swing"
+				if touch then "Walk into it or tap BONK" else "Walk into it or click"
 			)
 			local target = nearestTagged("Creature", hrp.Position, function(m)
 				local def = Config.Creatures[m.Name]
@@ -541,7 +626,7 @@ function TutorialController.init()
 		elseif step == 4 then
 			local price = Config.Zones[1].potionPrice
 			if candy >= price then
-				say("BREW A POTION!", Config.Icons.potion, nil, nil, "Become a monster with a power")
+				say("BREW ANOTHER!", Config.Icons.potion, nil, nil, "Get a second monster")
 			else
 				say(
 					"GET CANDY FOR A POTION",
@@ -581,7 +666,7 @@ function TutorialController.init()
 			-- eerste aankoop: het Starter Pack geeft snoep, nu mag je er iets moois van kopen (Candy Cane, 250)
 			local nxt = nextCandySword()
 			if not nxt or os.clock() - stepStart > 60 then
-				setStep(8)
+				setStep(nil)
 				return
 			end
 			say(

@@ -251,9 +251,11 @@ function CreatureAnimController.init()
 			-- 2) zachte overgang lopen/stilstaan
 			e.w = approach(e.w, if speed > 0.6 then 1 else 0, 7, dt)
 			-- 3) leunen: voorover bij optrekken, opzij in bochten
-			local accel = (speed - e.lastSpeed) / math.max(dt, 1e-3)
-			e.lastSpeed = speed
-			e.lean = approach(e.lean, math.clamp(-accel * 0.01, -0.18, 0.12) - 0.07 * e.w, 6, dt)
+			-- snelheid eerst gladstrijken: elke hik telde als optrekken, waardoor monsters wild kantelden
+			local smooth = approach(e.lastSpeed, speed, 6, dt)
+			local accel = (smooth - e.lastSpeed) / math.max(dt, 1e-3)
+			e.lastSpeed = smooth
+			e.lean = approach(e.lean, math.clamp(-accel * 0.004, -0.1, 0.08) - 0.06 * e.w, 6, dt)
 			e.roll = approach(e.roll, math.clamp(e.yawVel * 0.06, -0.22, 0.22), 8, dt)
 
 			-- ledematen opnieuw zoeken (ze kunnen later binnenkomen of wisselen bij een ander monster)
@@ -261,6 +263,14 @@ function CreatureAnimController.init()
 				e.limbScan = now
 				e.limbs = LimbRig.collect(m)
 				-- vleugels en geen poten = vliegen (uil, vleermuis, havik, feniks)
+				local monster = if (e :: any).isPlayer
+					then game:GetService("Players"):GetPlayerFromCharacter(m)
+					else nil
+				local kindName = if monster then (monster:GetAttribute("Monster") :: string?) or "" else m.Name;
+				(e :: any).slither = string.find(kindName, "Serpent") ~= nil
+					or string.find(kindName, "Worm") ~= nil
+					or string.find(kindName, "Shark") ~= nil
+					or string.find(kindName, "Snail") ~= nil
 				if not (e :: any).isPlayer and e.limbs then
 					local wings, legs = false, false
 					for _, l in e.limbs do
@@ -283,12 +293,38 @@ function CreatureAnimController.init()
 			local before = math.sin(e.phase)
 			-- rustig, natuurlijk stapritme: grote monsters stappen trager, snel rennen wordt geen trillen (max 12)
 			local stride = math.clamp(math.sqrt(s / 3), 0.85, 1.7)
-			e.phase += dt * (math.min(g.rate + speed * 0.3, 12) / stride) * math.max(e.w, 0.15)
+			local rate = math.min(g.rate + speed * 0.3, 12) / stride
+			-- met poten: de stap past bij de snelheid (staplengte = pootlengte), zodat de voeten niet over de grond glijden
+			local legs = if e.limbs then LimbRig.legLength(e.limbs) else 0
+			local reach = 0.45 + 0.4 * math.clamp(speed / 30, 0, 1)
+			if legs > 0 then
+				rate = math.clamp(math.pi * speed / (2 * legs * math.sin(reach)), 3.5, 13)
+			end
+			e.phase += dt * rate * math.max(e.w, 0.15)
+			-- in de lucht (springen, vliegen): poten ingetrokken, armen omhoog; bij de landing even door de knieën
+			local airborne = false
+			if (e :: any).isPlayer then
+				local ph = (m :: Model):FindFirstChildOfClass("Humanoid")
+				airborne = ph ~= nil and ph.FloorMaterial == Enum.Material.Air
+			end
+			local wasAir = (e :: any).air or 0
+			local air = approach(wasAir, if airborne then 1 else 0, if airborne then 10 else 16, dt);
+			(e :: any).air = air
+			if (e :: any).wasAirborne and not airborne then
+				(e :: any).touchAt = now
+			end
+			(e :: any).wasAirborne = airborne
+			local td = now - ((e :: any).touchAt or -10)
+			local dip = if td < 0.35 then -math.sin(td / 0.35 * math.pi) * s * 0.16 else 0
 			local amp = (e :: any).amp or 1
-			local hop = math.abs(math.sin(e.phase)) * s * g.hop * e.w * amp -- spelers (amp 1.9) hupsen duidelijk
+			local hop = (if legs > 0 then math.abs(math.cos(e.phase)) else math.abs(math.sin(e.phase)))
+				* s
+				* g.hop
+				* e.w
+				* amp -- spelers (amp 1.9) hupsen duidelijk
 			local waddle = math.sin(e.phase) * g.waddle * e.w * amp
 			-- knikken: voorover in de sprong, terug bij de landing
-			local pitch = -math.cos(e.phase * 2) * g.pitch * e.w * amp
+			local pitch = -math.cos(e.phase * 2) * g.pitch * e.w * (if legs > 0 then 0.6 else amp)
 			if g.jiggle and before * math.sin(e.phase) < 0 and e.w > 0.3 then
 				e.landT = now -- door de grond: landing
 			end
@@ -336,7 +372,8 @@ function CreatureAnimController.init()
 					idleY = 0
 				end
 			end
-			local y = hop + idleY
+			local y = hop + idleY + dip
+			pitch -= air * 0.12 * (if root.AssemblyLinearVelocity.Y > 0 then -1 else 1) -- neus omhoog bij stijgen, omlaag bij vallen
 			local roll = e.roll
 			if e.flyer then
 				-- fladderen: dobberen op het ritme van de vleugels, in bochten overhellen, voorover bij vliegen
@@ -363,13 +400,14 @@ function CreatureAnimController.init()
 			end
 			if e.limbs and #e.limbs > 0 then
 				-- bij een tik: armen zwaaien even naar voren (schrikreactie)
-				LimbRig.pose(e.limbs, e.phase, e.w, now, math.max(push, swing))
+				LimbRig.pose(e.limbs, e.phase, e.w, now, math.max(push, swing), reach, air)
 				-- benen doen het stappen: het lijf hupt en waggelt minder
 				y *= 0.4
-				waddle *= 0.5
+				waddle *= if legs > 0 then 0.3 else 0.5
 			end
-			local rot = CFrame.Angles(0, e.yawOff + idleYaw, 0)
-				* CFrame.Angles(e.lean * amp + pitch, 0, waddle + roll + jiggle)
+			local slither = if (e :: any).slither then math.sin(e.phase) * 0.28 * e.w else 0
+			local rot = CFrame.Angles(0, e.yawOff + idleYaw + slither, 0)
+				* CFrame.Angles(e.lean + pitch, 0, waddle + roll + jiggle)
 			if (e :: any).isPlayer or e.flyer then
 				e.motor.Transform = CFrame.new(knockOff + Vector3.new(0, y, 0)) * rot
 			else

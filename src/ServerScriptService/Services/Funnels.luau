@@ -1,7 +1,7 @@
 --!strict
 -- Funnels voor Roblox Analytics (Creator Hub > Analytics > Funnels). Alleen loggen, nooit gameplay.
 --   Onboarding (eerste sessie, Roblox telt elke stap één keer per speler):
---     1 Joined  2 FirstCandy  3 FirstBonk  4 FirstPotion  5 TutorialDone
+--     1 Joined  2 FirstPotion  3 FirstCandy  4 FirstBonk  5 TutorialDone
 --     6 FirstSword  7 FirstBoss  8 SecondIsland
 --   "Goals": elk doel uit Config.Goals als stap (waar haken spelers af?).
 --   "Islands": welk eiland je opent (stap = volgorde in Config.Zones).
@@ -22,9 +22,9 @@ local Funnels = {}
 
 local ONBOARDING = {
 	Joined = 1,
-	FirstCandy = 2,
-	FirstBonk = 3,
-	FirstPotion = 4,
+	FirstPotion = 2, -- sinds 22 dec 2026: gratis drankje eerst
+	FirstCandy = 3,
+	FirstBonk = 4,
 	TutorialDone = 5,
 	FirstSword = 6,
 	FirstBoss = 7,

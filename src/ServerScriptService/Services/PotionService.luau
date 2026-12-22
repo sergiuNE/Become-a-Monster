@@ -26,7 +26,7 @@ local function zoneDef(zoneId: string)
 	return nil
 end
 
-function PotionService.brew(player: Player, zoneId: string): (boolean, string)
+function PotionService.brew(player: Player, zoneId: string, first: boolean?): (boolean, string)
 	if busy[player] then
 		return false, "busy"
 	end
@@ -38,15 +38,20 @@ function PotionService.brew(player: Player, zoneId: string): (boolean, string)
 	if not d.zones[zoneId] then
 		return false, "locked"
 	end
-	if d.candy < z.potionPrice then
+	local price = if first then 0 else z.potionPrice
+	if d.candy < price then
 		return false, "candy"
 	end
 	busy[player] = true
-	d.candy -= z.potionPrice
-	player:SetAttribute("Candy", d.candy)
-	Funnels.candySink(player, z.potionPrice, d.candy, "Shop", z.potion)
+	if price > 0 then
+		d.candy -= price
+		player:SetAttribute("Candy", d.candy)
+		Funnels.candySink(player, price, d.candy, "Shop", z.potion)
+	end
 	local name = Roll.potion(Config.Rarities, Config.Monsters, zoneId, rng:NextNumber(), rng:NextNumber())
-	if (d.luckyBrews or 0) > 0 then
+	if first then
+		name = Config.Brew.firstMonsters[rng:NextInteger(1, #Config.Brew.firstMonsters)]
+	elseif (d.luckyBrews or 0) > 0 then
 		-- Lucky Potion: een paar keer rollen, de zeldzaamste telt
 		d.luckyBrews -= 1
 		local names = { name }
@@ -124,6 +129,12 @@ local function addPrompt(parent: Instance, zoneId: string)
 end
 
 function PotionService.init()
+	Net.get("FreePotion").OnServerEvent:Connect(function(player)
+		local d = DataService.get(player)
+		if d and next(d.owned) == nil then
+			PotionService.brew(player, "PumpkinTown", true)
+		end
+	end)
 	-- ketels op andere eilanden: part met tag "ZoneCauldron" en attribuut Zone
 	local CollectionService = game:GetService("CollectionService")
 	local function hook(c: Instance)

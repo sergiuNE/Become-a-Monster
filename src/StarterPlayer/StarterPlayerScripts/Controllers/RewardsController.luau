@@ -128,12 +128,18 @@ local function showBurst(info: any)
 	UiBits.sticker(pop, iconFor(info), 112, UDim2.fromOffset(80, 75), 33)
 	local title = UiBits.label(pop, info.title or "REWARD!", 40, UDim2.fromOffset(160, 44), 34, hex("FFE600"))
 	title.AnchorPoint = Vector2.new(0, 0.5)
+	UiBits.fit(title, function()
+		return 280
+	end)
 	for i, line in info.items or {} do
 		if i > 2 then
 			break
 		end
 		local l = UiBits.label(pop, line, 28, UDim2.fromOffset(160, 86 + (i - 1) * 34), 34, Color3.new(1, 1, 1))
 		l.AnchorPoint = Vector2.new(0, 0.5)
+		UiBits.fit(l, function()
+			return 280
+		end)
 	end
 	TweenService:Create(sc, TweenInfo.new(0.35, Enum.EasingStyle.Back), { Scale = 1 }):Play()
 	TweenService:Create(rays, TweenInfo.new(2.4, Enum.EasingStyle.Linear), { Rotation = 90 }):Play()

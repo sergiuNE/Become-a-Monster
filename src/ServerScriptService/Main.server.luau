@@ -94,6 +94,19 @@ if game:GetService("RunService"):IsStudio() then
 				DataService.sync(p)
 			end
 			return "new"
+		elseif cmd == "rookie" then
+			-- Studio-test: speel als echte nieuwe speler, zonder je eigen data te raken (er wordt niets bewaard)
+			DataService.testRookie(p)
+			for k in p:GetAttributes() do
+				p:SetAttribute(k, nil)
+			end
+			p:SetAttribute("Zone_PumpkinTown", true)
+			p:LoadCharacter()
+			task.wait(1)
+			DataService.sync(p)
+			p:SetAttribute("TutorialStep", nil)
+			p:SetAttribute("RookieTest", os.clock())
+			return "rookie"
 		elseif cmd == "unlockall" then
 			-- Studio: alles vrij voor de eigenaar (alle monsters, eilanden, bazen, zwaarden, huis)
 			local d = DataService.get(p)
