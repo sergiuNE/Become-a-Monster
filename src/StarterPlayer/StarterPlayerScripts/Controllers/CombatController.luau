@@ -35,7 +35,7 @@ local function toast(text: string, color: Color3, seconds: number?)
 	toastY = (toastY + 1) % 3 -- meerdere meldingen kort na elkaar: onder elkaar
 	local holder = Instance.new("Frame")
 	holder.AnchorPoint = Vector2.new(0.5, 0.5)
-	holder.Position = UDim2.new(0.5, 0, 0.38, toastY * 46 * fit)
+	holder.Position = UDim2.new(0.5, 0, 0.53, toastY * 46 * fit) -- onder de beloningskaart
 	holder.Size = UDim2.fromOffset(10, 10)
 	holder.BackgroundTransparency = 1
 	holder.Parent = gui

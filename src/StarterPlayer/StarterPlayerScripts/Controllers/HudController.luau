@@ -519,13 +519,13 @@ function HudController.init()
 			square(b, UDim2.fromOffset(70 + col * 116, 126 + row * 112), compact)
 		end
 		for i, b in mainBtns do
-			square(b, UDim2.new(1, -70, 0, 182 + (i - 1) * 112), compact)
+			square(b, UDim2.new(1, -70, 0, 159 + (i - 1) * 105), compact)
 		end
 		-- Invite, Codes en Top: groot scherm naast het tandwiel; telefoon als tweede kolom rechts
 		for i, b in rightBtns do
 			if compact then
 				-- de 4e knop (R$) zou op de springknop en BONK vallen: die staat naast het tandwiel
-				local pos = if i > 3 then UDim2.new(1, -186, 0, 62) else UDim2.new(1, -186, 0, 182 + (i - 1) * 112)
+				local pos = if i > 3 then UDim2.new(1, -186, 0, 52) else UDim2.new(1, -186, 0, 159 + (i - 1) * 105)
 				square(b, pos, true)
 			else
 				square(b, UDim2.new(1, -186 - (#right - i) * 116, 0, 34), true)

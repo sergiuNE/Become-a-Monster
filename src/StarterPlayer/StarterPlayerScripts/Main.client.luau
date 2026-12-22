@@ -23,6 +23,7 @@ for _, name in
 		"StatusController",
 		"PromptController",
 		"EventController",
+		"ChestController",
 	}
 do
 	task.spawn(function()

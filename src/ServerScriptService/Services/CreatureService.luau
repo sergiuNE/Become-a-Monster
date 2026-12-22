@@ -462,6 +462,8 @@ local function dropOrb(pos: Vector3, kind: string)
 	end)
 end
 
+CreatureService.dropOrb = dropOrb -- ook de schatkist laat een krachtbol vallen
+
 -- Verslagen: altijd snoep voor wie tikte. Tembaar = eerst duizelig met een Tame-prompt.
 local function defeat(c: Creature, attacker: Player)
 	local def = Config.Creatures[c.kind]

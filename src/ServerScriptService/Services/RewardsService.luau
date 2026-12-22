@@ -55,6 +55,8 @@ local function addBoost(player: Player, seconds: number)
 	setBoostAttr(player)
 end
 
+RewardsService.addBoost = addBoost -- ook voor de schatkist
+
 -- ---------- daily ----------
 local function claimDaily(player: Player)
 	if limited(player, "daily", 1) then

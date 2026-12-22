@@ -40,6 +40,7 @@ export type Data = {
 	xp: number, -- ervaring (zeemonsters verslaan)
 	skins: { [string]: boolean }, -- verdiende skins (bv. haaien)
 	home: boolean, -- eigen huis vrijgespeeld
+	lastChest: number, -- schatkist in de stad: laatst geopend (os.time)
 	homeLast: number, -- laatste farm-opbrengst (os.time), voor snoep terwijl je weg was
 	bosses: { [string]: boolean }, -- verslagen bazen (poortbazen openen het volgende eiland)
 	farm: { [string]: any }, -- happyUntil = { [kind] = os.time }, levels = { [shopId] = niveau }
@@ -69,6 +70,7 @@ local EXTRA = {
 	inviteBonus = false,
 	invitesRewarded = 0,
 	receipts = {},
+	lastChest = 0,
 }
 
 local DataService = {}
@@ -97,6 +99,7 @@ local function default(): Data
 		codes = {},
 		inviteBonus = false,
 		invitesRewarded = 0,
+		lastChest = 0,
 		receipts = {},
 		goal = 1,
 		starter = false,

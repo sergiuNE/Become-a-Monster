@@ -100,7 +100,7 @@ local function makeButton(parent: Instance, kind: string): GuiObject
 		-- de lip onderaan: zo zie je dat het een toets is
 		local lip = UiBits.new("Frame", {
 			AnchorPoint = Vector2.new(0.5, 0),
-			Position = UDim2.new(0.5, 0, 1, -84),
+			Position = UDim2.new(0.5, 0, 1, -12),
 			Size = UDim2.new(1, -8, 0, 10),
 			BackgroundColor3 = hex("C9C3D9"),
 			BorderSizePixel = 0,
@@ -170,9 +170,17 @@ local function showCard(power: string)
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "PowerHint"
 	gui.ResetOnSpawn = false
-	gui.DisplayOrder = 40
+	gui.DisplayOrder = 14
 	gui.IgnoreGuiInset = true
 	gui.Parent = pg
+
+	-- een knop (kist, ketel, poort) of een venster gaat voor: dan even weg, zodat niets over elkaar valt
+	task.spawn(function()
+		while gui.Parent do
+			gui.Enabled = not player:GetAttribute("PromptBusy") and not player:GetAttribute("MenuOpen")
+			task.wait(0.1)
+		end
+	end)
 
 	local hasKey = kind == "hop" or kind == "glide" or kind == "bounce"
 	local W = if hasKey then 470 else 260
@@ -180,7 +188,7 @@ local function showCard(power: string)
 	UiBits.corner(card, 24)
 	-- kleine schermen (gsm liggend): kaart kleiner, zodat de knoppen zichtbaar blijven
 	local cam = workspace.CurrentCamera
-	local fitScale = if cam and cam.ViewportSize.Y < 520 then 0.62 else 1
+	local fitScale = if cam and cam.ViewportSize.Y < 520 then 0.5 else 0.72
 	card.AnchorPoint = Vector2.new(0.5, 1)
 	card.Position = UDim2.new(0.5, 0, 1, -96)
 	local scale = UiBits.new("UIScale", { Scale = 0 }, card)

@@ -130,6 +130,8 @@ function PromptController.init()
 				end
 			end
 			player:SetAttribute("MenuOpen", open)
+			local gate = pg:FindFirstChild("GateButton") :: ScreenGui?
+			player:SetAttribute("PromptBusy", slot:FindFirstChild("Prompt") ~= nil or (gate ~= nil and gate.Enabled))
 			gui.Enabled = not open
 			local event = pg:FindFirstChild("EventHud") :: ScreenGui?
 			if event then

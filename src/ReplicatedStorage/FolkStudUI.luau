@@ -26,7 +26,7 @@ M.ART = {
 	arrow = "rbxassetid://133041450497410",
 	shop = "rbxassetid://79989192301898",
 	rebirth = "rbxassetid://15254183826",
-	rays = "rbxassetid://101267161684975",
+	rays = "", -- de oude stralen-afbeelding is niet van onze groep (laadfout); leeg = geen stralen
 	quest = "rbxassetid://135835336296696",
 }
 -- burning colours only: never pale, pastel or greyed. Dark shades are for lips and outlines.

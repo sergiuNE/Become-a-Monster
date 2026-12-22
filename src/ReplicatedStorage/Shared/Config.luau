@@ -1279,6 +1279,20 @@ Config.Afk = {
 	radius = 11, -- studs rond het midden (Workspace.AfkZone, de grote groene pot)
 }
 
+-- Schatkist in de stad (Props.DailyChest): om de paar minuten open, per speler. Er valt altijd snoep en een
+-- krachtbol uit, soms ook een 2x-boost of de jackpot. Snoep groeit mee met je hoogste eiland (potionPrice x share).
+Config.Chest = {
+	cooldown = 180, -- seconden tot hij weer open mag
+	minCandy = 60,
+	share = 0.1,
+	reach = 16, -- zo dichtbij moet je staan (studs)
+	jackpotChance = 0.08,
+	jackpotMult = 5,
+	boostChance = 0.15,
+	boostSeconds = 3 * 60,
+	orbKind = "BatBuddy",
+}
+
 -- Starter Pack na de tutorial (TikTok-tip: een flinke beloning in de eerste 5 minuten). Eenmalig.
 Config.Starter = { candy = 500, boostSeconds = 10 * 60 }
 
