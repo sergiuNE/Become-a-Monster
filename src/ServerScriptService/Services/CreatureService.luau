@@ -186,7 +186,7 @@ function CreatureService.build(kind: string, scale: number, withHumanoid: boolea
 		-- v3-monsters met losse ledematen: armen/benen/staart/vleugels krijgen een scharnier aan het lijf
 		for _, d in c:GetDescendants() do
 			if d:IsA("BasePart") and LimbRig.isBody(d.Name) then
-				LimbRig.rig(c, d)
+				LimbRig.rig(c, d, root.CFrame)
 				break
 			end
 		end

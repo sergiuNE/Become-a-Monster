@@ -372,6 +372,14 @@ local function applyMorph(player: Player, char: Model, name: string)
 			m.CanQuery = false
 			m.CanTouch = false
 			m.Massless = true
+			-- vastgelaste versiering (Deco) mag nooit vaststaan: dat zou de speler meetrekken
+			for _, x in m:GetDescendants() do
+				if x:IsA("BasePart") then
+					x.Anchored = false
+					x.CanCollide = false
+					x.Massless = true
+				end
+			end
 			if multi then
 				m.CFrame = hrp.CFrame * CFrame.new(0, feetY, 0) * bottom:ToObjectSpace(src.CFrame)
 				if not LimbRig.isBody(src.Name) then
@@ -388,16 +396,15 @@ local function applyMorph(player: Player, char: Model, name: string)
 			motor.Part0 = hrp
 			motor.Part1 = m
 			-- scharnier op de voeten: waggelen en leunen draaien rond de onderkant (stappen, niet tollen)
-			local feet = if multi
-				then CFrame.new(m.CFrame:PointToObjectSpace((hrp.CFrame * CFrame.new(0, feetY, 0)).Position))
-				else CFrame.new(0, -m.Size.Y / 2, 0)
-			motor.C0 = hrp.CFrame:ToObjectSpace(m.CFrame * feet)
-			motor.C1 = feet
+			-- in de kijkrichting van de speler: zo kantelt ook een gedraaide mesh de juiste kant op
+			local feet = hrp.CFrame * CFrame.new(0, feetY, 0)
+			motor.C0 = hrp.CFrame:ToObjectSpace(feet)
+			motor.C1 = m.CFrame:ToObjectSpace(feet)
 			motor.Parent = m
 			m.Parent = folder
 		end
 		if bodyClone then
-			LimbRig.rig(folder, bodyClone)
+			LimbRig.rig(folder, bodyClone, hrp.CFrame)
 		end
 	elseif current ~= name then
 		local hl = Instance.new("Highlight")

@@ -787,8 +787,12 @@ local function buildTop(pg: Instance)
 				st.Thickness = 0
 			end
 			local value =
-				UiBits.label(row, "", 20, UDim2.fromOffset(336, 18), 6, if i <= 3 then hex("FF9A00") else hex("19A23A"))
+				UiBits.label(row, "", 20, UDim2.fromOffset(336, 18), 6, if i <= 3 then hex("D9660A") else hex("148A30"))
 			value.AnchorPoint = Vector2.new(1, 0.5)
+			local vst = value:FindFirstChildOfClass("UIStroke")
+			if vst then
+				vst.Thickness = 0
+			end
 			rows[i] = { name = name, value = value }
 		end
 		topCols[b.id] = rows
@@ -1053,9 +1057,9 @@ function RewardsController.init()
 			for i, r in topCols[b.id] do
 				local e = list[i]
 				r.name.Text = if e then e.name else "---"
-				r.value.Text = if e then tostring(e.value) else ""
+				r.value.Text = if e then Format.short(e.value) else ""
 			end
-			topMine[b.id].Text = "YOU: " .. tostring(mine and mine[b.id] or 0)
+			topMine[b.id].Text = "YOU: " .. Format.short(mine and mine[b.id] or 0)
 		end
 	end)
 	-- tellers (daily/spin-tijd) elke seconde bijwerken

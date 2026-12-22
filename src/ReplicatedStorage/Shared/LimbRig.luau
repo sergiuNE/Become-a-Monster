@@ -8,7 +8,8 @@
 
 local LimbRig = {}
 
-export type Limb = { motor: Motor6D, kind: string, side: number, back: boolean, len: number }
+-- step: +1 of -1, welke poten samen naar voren gaan
+export type Limb = { motor: Motor6D, kind: string, side: number, back: boolean, len: number, step: number, z: number }
 
 -- "JungleKing_ArmL" -> "ArmL"
 local function partName(n: string): string
@@ -65,8 +66,10 @@ local function jointOf(part: BasePart, kind: string, body: BasePart): Vector3
 end
 
 -- Koppelt alle ledematen in `container` aan `body`. Bestaande lassen op de ledematen worden vervangen.
-function LimbRig.rig(container: Instance, body: BasePart): number
+-- facing: kijkrichting van het monster (de mesh zelf kan gedraaid zijn), anders die van het lijf.
+function LimbRig.rig(container: Instance, body: BasePart, facing: CFrame?): number
 	local n = 0
+	local rot = (facing or body.CFrame).Rotation
 	for _, d in container:GetDescendants() do
 		if d:IsA("BasePart") and d ~= body then
 			local kind = LimbRig.kindOf(d.Name)
@@ -76,7 +79,7 @@ function LimbRig.rig(container: Instance, body: BasePart): number
 						w:Destroy()
 					end
 				end
-				local j = CFrame.new(jointOf(d, kind, body)) * body.CFrame.Rotation
+				local j = CFrame.new(jointOf(d, kind, body)) * rot
 				local m = Instance.new("Motor6D")
 				m.Name = "Limb"
 				m.Part0 = body
@@ -120,16 +123,37 @@ function LimbRig.rig(container: Instance, body: BasePart): number
 end
 
 function LimbRig.collect(container: Instance): { Limb }
-	local out = {}
+	local out: { Limb } = {}
 	for _, d in container:GetDescendants() do
 		if d:IsA("Motor6D") and d.Name == "Limb" and d.Part1 then
-			local kind, side, back = LimbRig.kindOf((d.Part1 :: BasePart).Name)
+			local kind, side = LimbRig.kindOf((d.Part1 :: BasePart).Name)
 			if kind then
-				table.insert(
-					out,
-					{ motor = d, kind = kind, side = side, back = back, len = (d.Part1 :: BasePart).Size.Y }
-				)
+				-- links/rechts en voor/achter uit de echte plek halen: de namen in de modellen kloppen niet altijd
+				local at = d.C0.Rotation:Inverse() * d.C0.Position
+				if side ~= 0 and math.abs(at.X) > 0.05 then
+					side = if at.X > 0 then 1 else -1
+				end
+				table.insert(out, {
+					motor = d,
+					kind = kind,
+					side = side,
+					back = at.Z > 0,
+					len = (d.Part1 :: BasePart).Size.Y,
+					step = side,
+					z = at.Z,
+				})
 			end
+		end
+	end
+	-- poten om en om: per kant van voor naar achter wisselen (4 poten = diagonaal draven, 8 = spinnenloop)
+	table.sort(out, function(a, b)
+		return a.z < b.z
+	end)
+	local seen = { [-1] = 0, [0] = 0, [1] = 0 }
+	for _, l in out do
+		if l.kind == "Leg" then
+			l.step = l.side * (if seen[l.side] % 2 == 0 then 1 else -1)
+			seen[l.side] += 1
 		end
 	end
 	return out
@@ -164,11 +188,10 @@ function LimbRig.pose(
 	for _, l in limbs do
 		local t: CFrame
 		if l.kind == "Leg" then
-			-- links en rechts tegengesteld; bij vier poten lopen de diagonalen samen
-			local s = l.side * (if l.back then -1 else 1)
-			local a = math.sin(phase) * reach * w * s * ground + fly * (if l.back then -0.7 else 0.6)
-			local lift = math.max(0, math.cos(phase) * s) * 0.22 * w * ground
-			t = CFrame.Angles(a - lift, 0, 0)
+			-- naar voren zwaaien met de voet van de grond, naar achter met de voet op de grond
+			local a = math.sin(phase) * reach * w * l.step * ground + fly * (if l.back then -0.7 else 0.6)
+			local lift = math.max(0, math.cos(phase) * l.step) * w * ground
+			t = CFrame.new(0, lift * l.len * 0.14, 0) * CFrame.Angles(a + lift * 0.12, 0, 0)
 		elseif l.kind == "Arm" then
 			local a = -math.sin(phase) * reach * 0.75 * w * l.side * ground - fly * 0.9
 			local idle = math.sin(now * 1.8 + l.side) * 0.05 * (1 - w)

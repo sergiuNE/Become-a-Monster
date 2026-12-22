@@ -6,6 +6,7 @@
 
 local DataStoreService = game:GetService("DataStoreService")
 local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -47,6 +48,10 @@ local function valueOf(player: Player, id: string): number?
 end
 
 local function writeOne(player: Player, id: string)
+	-- testen in Studio mag de echte ranglijst nooit veranderen
+	if RunService:IsStudio() then
+		return
+	end
 	local v = valueOf(player, id)
 	if not v then
 		return
@@ -124,18 +129,19 @@ local function boardGui(part: BasePart, title: string): Frame
 		g.Parent = part
 		local root = Instance.new("Frame")
 		root.Name = "Root"
-		root.AnchorPoint = Vector2.new(0.5, 0.5)
-		root.Position = UDim2.fromScale(0.5, 0.52)
-		root.Size = UDim2.fromScale(0.8, 0.74)
+		root.Size = UDim2.fromScale(1, 1)
 		root.BackgroundTransparency = 1
 		root.Parent = g
 		local t = Instance.new("TextLabel")
 		t.Name = "Title"
-		t.Size = UDim2.fromScale(1, 0.17)
+		-- maten volgen het model: balk bovenaan voor de titel, donker vlak eronder voor de rijen
+		t.AnchorPoint = Vector2.new(0.5, 0)
+		t.Position = UDim2.fromScale(0.5, 0.135)
+		t.Size = UDim2.fromScale(0.84, 0.1)
 		t.BackgroundTransparency = 1
 		t.Font = Enum.Font.FredokaOne
 		t.TextScaled = true
-		t.TextColor3 = Color3.fromRGB(255, 214, 60)
+		t.TextColor3 = Color3.new(1, 1, 1)
 		t.Text = title
 		local st = Instance.new("UIStroke")
 		st.Thickness = 4
@@ -147,6 +153,33 @@ local function boardGui(part: BasePart, title: string): Frame
 	return (gui :: SurfaceGui):FindFirstChild("Root") :: Frame
 end
 
+local ROW_TOP, ROW_H, ROWS = 0.25, 0.08, 6
+local ROW_COLORS = { Color3.fromRGB(255, 214, 60), Color3.fromRGB(220, 230, 255), Color3.fromRGB(255, 170, 110) }
+
+local function cell(root: Frame, name: string, r: number, x: number, w: number, align: Enum.TextXAlignment): TextLabel
+	local old = root:FindFirstChild(name .. r)
+	if old then
+		return old :: TextLabel
+	end
+	local l = Instance.new("TextLabel")
+	l.Name = name .. r
+	l.Position = UDim2.fromScale(x, ROW_TOP + (r - 1) * ROW_H)
+	l.Size = UDim2.fromScale(w, ROW_H)
+	l.BackgroundTransparency = 1
+	l.Font = Enum.Font.FredokaOne
+	l.TextSize = 50 -- overal even groot
+	l.TextTruncate = Enum.TextTruncate.AtEnd
+	l.TextXAlignment = align
+	l.TextColor3 = ROW_COLORS[r] or Color3.new(1, 1, 1)
+	l.Text = ""
+	local st = Instance.new("UIStroke")
+	st.Thickness = 3
+	st.LineJoinMode = Enum.LineJoinMode.Bevel
+	st.Parent = l
+	l.Parent = root
+	return l
+end
+
 local function drawBoards()
 	local props = workspace:FindFirstChild("PumpkinTown") and workspace.PumpkinTown:FindFirstChild("Props")
 	if not props then
@@ -156,33 +189,14 @@ local function drawBoards()
 		local part = props:FindFirstChild("Leaderboard" .. i)
 		if part and part:IsA("BasePart") then
 			local root = boardGui(part, b.title)
-			for _, c in root:GetChildren() do
-				if c.Name == "Row" then
-					c:Destroy()
-				end
-			end
 			local list = listFor(b.id)
-			for r = 1, math.min(#list, 6) do
+			-- rijen hergebruiken (niet weggooien en opnieuw maken): zo knippert het bord niet
+			for r = 1, ROWS do
 				local e = list[r]
-				local row = Instance.new("TextLabel")
-				row.Name = "Row"
-				row.Position = UDim2.fromScale(0, 0.18 + (r - 1) * 0.137)
-				row.Size = UDim2.fromScale(1, 0.125)
-				row.BackgroundTransparency = 1
-				row.Font = Enum.Font.FredokaOne
-				row.TextScaled = true
-				row.TextXAlignment = Enum.TextXAlignment.Left
-				row.TextColor3 = if r == 1
-					then Color3.fromRGB(255, 214, 60)
-					elseif r == 2 then Color3.fromRGB(220, 230, 255)
-					elseif r == 3 then Color3.fromRGB(255, 170, 110)
-					else Color3.new(1, 1, 1)
-				row.Text = ("%d. %s  -  %s"):format(r, string.sub(e.name, 1, 16), fmtNum(e.value))
-				local st = Instance.new("UIStroke")
-				st.Thickness = 3
-				st.LineJoinMode = Enum.LineJoinMode.Bevel
-				st.Parent = row
-				row.Parent = root
+				cell(root, "Name", r, 0.1, 0.58, Enum.TextXAlignment.Left).Text = if e
+					then ("%d. %s"):format(r, e.name)
+					else ""
+				cell(root, "Value", r, 0.68, 0.22, Enum.TextXAlignment.Right).Text = if e then fmtNum(e.value) else ""
 			end
 		end
 	end

@@ -55,6 +55,26 @@ local GAITS: { [string]: Gait } = {
 	default = { rate = 3, hop = 0.13, waddle = 0.14, pitch = 0.04 },
 }
 
+-- Monsters zonder gewone poten hebben hun eigen manier van bewegen:
+--   hop = springen als een slijm, float = zweven, swim = zwemmen in de lucht, slither = kronkelen, glide = glijden
+local STYLES: { [string]: string } = {
+	Slimey = "hop",
+	Jelly = "hop",
+	LavaJelly = "hop",
+	KingSlime = "hop",
+	Mimic = "hop",
+	Ghosty = "float",
+	EyeOrb = "float",
+	ChainWisp = "float",
+	CrystalOrbit = "float",
+	EmberSpirit = "float",
+	CandyShark = "swim",
+	DuneSerpent = "slither",
+	LavaSerpent = "slither",
+	SandWorm = "slither",
+	CandySnail = "glide",
+}
+
 local function yawOf(cf: CFrame): number
 	local look = cf.LookVector
 	return math.atan2(-look.X, -look.Z)
@@ -266,20 +286,27 @@ function CreatureAnimController.init()
 				local monster = if (e :: any).isPlayer
 					then game:GetService("Players"):GetPlayerFromCharacter(m)
 					else nil
-				local kindName = if monster then (monster:GetAttribute("Monster") :: string?) or "" else m.Name;
-				(e :: any).slither = string.find(kindName, "Serpent") ~= nil
-					or string.find(kindName, "Worm") ~= nil
-					or string.find(kindName, "Shark") ~= nil
-					or string.find(kindName, "Snail") ~= nil
-				if not (e :: any).isPlayer and e.limbs then
+				local kindName = if monster then (monster:GetAttribute("Monster") :: string?) or "" else m.Name
+				local style = STYLES[kindName]
+				if e.limbs and not style then
 					local wings, legs = false, false
 					for _, l in e.limbs do
 						wings = wings or l.kind == "Wing"
 						legs = legs or l.kind == "Leg" or l.kind == "Legs"
 					end
 					if wings and not legs then
-						e.flyer = true
+						-- in het wild hoog fladderen, als speler vlak boven de grond
+						if monster then
+							style = "float"
+						else
+							e.flyer = true
+						end
 					end
+				end
+				(e :: any).style = style
+				if monster then
+					e.gait = if style == "hop" then GAITS.Jelly else GAITS.default;
+					(e :: any).amp = if style == "hop" then 1.2 else 1.9
 				end
 			end
 
@@ -405,8 +432,30 @@ function CreatureAnimController.init()
 				y *= 0.4
 				waddle *= if legs > 0 then 0.3 else 0.5
 			end
-			local slither = if (e :: any).slither then math.sin(e.phase) * 0.28 * e.w else 0
-			local rot = CFrame.Angles(0, e.yawOff + idleYaw + slither, 0)
+			local style = (e :: any).style
+			local wave = 0
+			if style == "float" or style == "swim" then
+				-- zweven: rustig dobberen, voorover bij vaart, overhellen in de bocht
+				y = s * 0.24 + math.sin(now * 2.4 + e.seed) * s * 0.08 + dip
+				waddle = math.sin(now * 1.7 + e.seed) * 0.06
+				pitch = pitch * 0.2 - (if style == "swim" then 0.02 else 0.12) * e.w
+				roll = math.clamp(e.yawVel * 0.14, -0.4, 0.4)
+				if style == "swim" then
+					wave = math.sin(now * (3 + 4 * e.w)) * (0.08 + 0.16 * e.w)
+				end
+			elseif style == "slither" then
+				-- kronkelen: kop zwaait, lijf schuift er tegenin, nooit los van de grond
+				y = dip
+				waddle = math.sin(e.phase + 0.8) * 0.06 * e.w
+				pitch = pitch * 0.2 + math.sin(now * 1.6 + e.seed) * 0.03
+				wave = math.sin(e.phase) * 0.24 * e.w
+				knockOff += Vector3.new(math.cos(e.phase) * s * 0.1 * e.w, 0, 0)
+			elseif style == "glide" then
+				y = dip
+				waddle = math.sin(e.phase * 0.5) * 0.03 * e.w
+				pitch = math.sin(e.phase) * 0.045 * e.w
+			end
+			local rot = CFrame.Angles(0, e.yawOff + idleYaw + wave, 0)
 				* CFrame.Angles(e.lean + pitch, 0, waddle + roll + jiggle)
 			if (e :: any).isPlayer or e.flyer then
 				e.motor.Transform = CFrame.new(knockOff + Vector3.new(0, y, 0)) * rot
